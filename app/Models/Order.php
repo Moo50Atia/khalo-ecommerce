@@ -36,6 +36,7 @@ class Order extends Model
         'order_number',
         'user_id',
         'coupon_id',
+        'coupon_code_snapshot',
         'expires_at',
         'stock_deducted_at',
         'stock_restored_at',

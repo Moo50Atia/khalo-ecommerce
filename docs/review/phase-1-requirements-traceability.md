@@ -1,22 +1,33 @@
-# Phase 1 Requirements Traceability — Khalo E-commerce
+# Phase 1 Requirements Traceability Matrix
 
-| Requirement | Implementation Files | Test Coverage | Status |
-|---|---|---|---|
-| Guest checkout redirects to login (`TC-01`) | `routes/user.php`, `RoleMiddleware` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Order awaiting approval on checkout (`TC-02`, `TC-20`) | `SubmitOrderAction`, `CheckoutRequest`, `user/checkout.blade.php` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Unavailable variant rejected (`TC-03`) | `AddToCartAction`, `SubmitOrderAction` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Server-authoritative integer-piastre pricing (`TC-04`) | `CalculateOrderTotalsAction`, `AddToCartAction` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Duplicate checkout protection (`TC-05`) | `SubmitOrderAction`, `orders.idempotency_key` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Customer cancel before approval (`TC-06`, `TC-14`) | `CancelOrderAction`, `OrderCancellationController`, `RestoreOrderStockAction` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Customer cancel blocked after approval (`TC-07`) | `CancelOrderAction`, `OrderStatus::canCustomerCancel()` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Admin cancel pre-dispatch (`TC-08`) | `CancelOrderAction`, `OrderLifecycleController` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Admin reject with stock restore (`TC-09`) | `RejectOrderAction`, `OrderLifecycleController` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Customer order/cart isolation (`TC-10`, `TC-11`) | `OrderPolicy`, `CartPolicy`, `OrderController`, `CartController` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Concurrent approval/cancel & last-unit lock (`TC-12`, `TC-13`) | `ApproveOrderAction`, `CancelOrderAction`, `SubmitOrderAction` (`lockForUpdate`) | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending MySQL lock test) |
-| Expired coupon rejected (`TC-15`) | `CouponValidationService`, `SubmitOrderAction` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Historical product/address snapshots (`TC-16`, `TC-17`) | `SubmitOrderAction`, `orders.address_snapshot` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Notification failure isolation (`TC-18`) | `OrderNotificationService`, `notification_logs` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Suspended account session invalidation (`TC-19`) | `EnsureAccountActive`, `bootstrap/app.php` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Owner-only ops protection (`TC-21`) | `RequireOwnerRole`, `Admin\UserController`, `Owner\*` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Submitted order deletion denied (`TC-22`) | `Admin\OrderController::destroy()`, `OrderPolicy::delete()` | `OrderLifecycleAcceptanceTest` | IMPLEMENTED BUT UNVERIFIED (pending CI run) |
-| Payment gateway, shipping, returns/refunds | Deferred per business plan | N/A | INTENTIONALLY DEFERRED |
+Classifications used strictly:
+- `IMPLEMENTED AND VERIFIED`
+- `IMPLEMENTED BUT UNVERIFIED`
+- `PARTIALLY IMPLEMENTED`
+- `BLOCKED`
+- `INTENTIONALLY DEFERRED`
+
+| Requirement | Implementation | Automated Test | Verification Status | Remaining Gap |
+|---|---|---|---|---|
+| CI PHP syntax validation | `.github/workflows/ci.yml` (`php-syntax`) | GitHub Actions `php -l` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Fix line 290 fatal error | `tests/Feature/Phase1/OrderLifecycleAcceptanceTest.php` | `TC-16 & TC-17` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Laravel Pint clean (66 issues) | 12 seeders/tests formatted | `.github/workflows/ci.yml` (`pint`) | `PARTIALLY IMPLEMENTED` | ~54 untouched legacy files require `./vendor/bin/pint` locally |
+| Persistent `carts`/`cart_items` | `Cart`, `CartItem`, `AddToCartAction`, `CartController` | `CartAndCouponTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Legacy `HandleOrdersTest.php` needs CI alignment |
+| Legacy pending-order cart migration | `2026_12_23_000001_phase1_completion_schema.php` | Migration CI job | `IMPLEMENTED BUT UNVERIFIED` | Needs SQLite + MySQL upgrade test |
+| Atomic checkout & snapshots | `SubmitOrderAction::executeFromCart` | `OrderLifecycleAcceptanceTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Paymentless checkout (TC-20) | `CheckoutRequest`, `SubmitOrderAction`, `checkout.blade.php` | `TC-02 & TC-20` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Idempotency key protection (TC-05) | `SubmitOrderAction::executeFromCart` | `TC-05` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Order lifecycle & single history | `Approve/Reject/Cancel/Advance*Action`, `OrderObserver` | `TC-06`–`TC-09`, `TC-14` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Inventory invariants & locking | `RestoreOrderStockAction`, `SubmitOrderAction` | `OrderConcurrencyTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Needs MySQL 8.0 CI/local run |
+| Integer-piastre coupon lifecycle | `CouponValidationService` | `TC-15`, `CartAndCouponTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Egyptian address validation | `CheckoutRequest`, `checkout.blade.php` | `OrderLifecycleAcceptanceTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI & browser check |
+| Suspended account enforcement | `EnsureAccountActive` | `TC-19` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI run |
+| Owner-only restrictions & UI | `StaffController`, `StoreSettingsController`, Blade views | `TC-21` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI & browser check |
+| Admin/Owner TOTP MFA | `MfaService`, `EnsureMfaVerified`, `MfaController`, views | `AdminMfaTest.php` | `IMPLEMENTED BUT UNVERIFIED` | Pending CI & browser check |
+| Submitted order deletion denied | `OrderPolicy::delete`, `Admin\OrderController::destroy` | `TC-22` | `IMPLEMENTED BUT UNVERIFIED` | Legacy `Admin/OrderTest.php` needs update |
+| Concurrency (TC-12, TC-13) | `tests/Concurrency/{OrderConcurrencyTest,worker}.php` | MySQL 8.0 CI job | `IMPLEMENTED BUT UNVERIFIED` | Needs MySQL 8.0 execution |
+| Browser automation (Playwright) | `playwright.config.js`, `tests/e2e/khalo-phase1.spec.js` | Manual/local Playwright | `PARTIALLY IMPLEMENTED` | Core journeys covered; expand to all 15 journeys after local run |
+| HttpRunner workflows | `tests/httprunner/khalo_phase1_flow.yml` | Local HttpRunner | `PARTIALLY IMPLEMENTED` | Expand authenticated CSRF flows locally |
+| Payment gateway / COD / Shipping | — | — | `INTENTIONALLY DEFERRED` | Pending owner business decision |
+| Returns, refunds, WhatsApp, SMS | — | — | `INTENTIONALLY DEFERRED` | Outside Phase 1 scope |
+| Load / stress / perf testing | — | — | `INTENTIONALLY DEFERRED` | Outside Phase 1 scope |
