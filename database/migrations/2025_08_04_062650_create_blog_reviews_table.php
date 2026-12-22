@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('blog_reviews', function (Blueprint $table) {
             $table->id();
+            $table->index('blog_id');
             $table->foreignId('blog_id')->constrained()->onDelete('cascade'); // كل تقييم مرتبط بمقال
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null'); // المقيِّم ممكن يكون زائر
             $table->unsignedTinyInteger('rate'); // رقم من 1 لـ 5 مثلاً

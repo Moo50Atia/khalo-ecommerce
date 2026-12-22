@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('order_id')->constrained()->onDelete('cascade');
             $table->string('from_status', 50)->nullable(); // null for initial creation
             $table->string('to_status', 50);
-            $table->foreignId('changed_by')->constrained('users')->onDelete('cascade');
+            $table->foreignId('changed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('notes')->nullable();
             $table->timestamp('created_at')->useCurrent();
 

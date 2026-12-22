@@ -11,13 +11,13 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
 {
     protected function getModel(): Coupon
     {
-        return new Coupon();
+        return new Coupon;
     }
 
     public function getWithProducts(): Collection
     {
         return $this->resetQuery()
-            ->with(['products'])
+            ->with(['product'])
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -25,9 +25,13 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function getActive(): Collection
     {
         return $this->resetQuery()
-            ->where('status', 'active')
-            ->where('expires_at', null)
-            ->orWhere('expires_at', '>', now())
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('valid_from')->orWhere('valid_from', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('valid_to')->orWhere('valid_to', '>=', now());
+            })
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -35,15 +39,15 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function getExpired(): Collection
     {
         return $this->resetQuery()
-            ->where('expires_at', '<', now())
-            ->orderBy('expires_at', 'desc')
+            ->where('valid_to', '<', now())
+            ->orderBy('valid_to', 'desc')
             ->get();
     }
 
     public function getByType(string $type): Collection
     {
         return $this->resetQuery()
-            ->where('type', $type)
+            ->where('discount_type', $type)
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -51,7 +55,7 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function getByStatus(string $status): Collection
     {
         return $this->resetQuery()
-            ->where('status', $status)
+            ->where('is_active', $status === 'active')
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -66,8 +70,8 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function search(string $query): Collection
     {
         return $this->resetQuery()
-            ->where('code', 'like', '%' . $query . '%')
-            ->orWhere('description', 'like', '%' . $query . '%')
+            ->where('code', 'like', '%'.$query.'%')
+            ->orWhere('description', 'like', '%'.$query.'%')
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -78,51 +82,53 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
 
         return [
             'total_coupons' => $allCoupons->count(),
-            'active_coupons' => $allCoupons->where('status', 'active')->count(),
-            'inactive_coupons' => $allCoupons->where('status', 'inactive')->count(),
+            'active_coupons' => $allCoupons->where('is_active', true)->count(),
+            'inactive_coupons' => $allCoupons->where('is_active', false)->count(),
             'expired_coupons' => $allCoupons->filter(function ($coupon) {
-                return $coupon->expires_at && $coupon->expires_at < now();
+                return $coupon->valid_to && $coupon->valid_to < now();
             })->count(),
-            'percentage_coupons' => $allCoupons->where('type', 'percentage')->count(),
-            'fixed_coupons' => $allCoupons->where('type', 'fixed')->count(),
-            'free_shipping_coupons' => $allCoupons->where('type', 'free_shipping')->count(),
+            'percentage_coupons' => $allCoupons->where('discount_type', 'percentage')->count(),
+            'fixed_coupons' => $allCoupons->where('discount_type', 'fixed_amount')->count(),
         ];
     }
 
     public function getForAdmin(array $filters = []): LengthAwarePaginator
     {
         $query = $this->resetQuery()
-            ->with(['products']);
+            ->with(['product']);
 
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
-            $query->where('code', 'like', '%' . $filters['search'] . '%')
-                ->orWhere('description', 'like', '%' . $filters['search'] . '%');
+            $query->where(function ($q) use ($filters) {
+                $q->where('code', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['search'].'%');
+            });
         }
 
         if (isset($filters['status']) && $filters['status']) {
-            $query->where('status', $filters['status']);
+            $query->where('is_active', $filters['status'] === 'active');
         }
 
         if (isset($filters['type']) && $filters['type']) {
-            $query->where('type', $filters['type']);
+            $query->where('discount_type', $filters['type']);
         }
 
         if (isset($filters['expired'])) {
             if ($filters['expired'] === 'yes') {
-                $query->where('expires_at', '<', now());
+                $query->where('valid_to', '<', now());
             } elseif ($filters['expired'] === 'no') {
-                $query->where('expires_at', null)
-                    ->orWhere('expires_at', '>', now());
+                $query->where(function ($q) {
+                    $q->whereNull('valid_to')->orWhere('valid_to', '>', now());
+                });
             }
         }
 
         if (isset($filters['min_discount']) && $filters['min_discount']) {
-            $query->where('discount', '>=', $filters['min_discount']);
+            $query->where('discount_value', '>=', $filters['min_discount']);
         }
 
         if (isset($filters['max_discount']) && $filters['max_discount']) {
-            $query->where('discount', '<=', $filters['max_discount']);
+            $query->where('discount_value', '<=', $filters['max_discount']);
         }
 
         // Default sorting
@@ -134,11 +140,13 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function getValidForDate(string $date): Collection
     {
         return $this->resetQuery()
-            ->where('status', 'active')
-            ->where('starts_at', null)
-            ->orWhere('starts_at', '<=', $date)
-            ->where('expires_at', null)
-            ->orWhere('expires_at', '>=', $date)
+            ->where('is_active', true)
+            ->where(function ($query) use ($date) {
+                $query->whereNull('valid_from')->orWhere('valid_from', '<=', $date);
+            })
+            ->where(function ($query) use ($date) {
+                $query->whereNull('valid_to')->orWhere('valid_to', '>=', $date);
+            })
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -146,16 +154,16 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     public function getByMinimumAmount(float $amount): Collection
     {
         return $this->resetQuery()
-            ->where('minimum_amount', '<=', $amount)
-            ->where('status', 'active')
-            ->orderBy('minimum_amount', 'desc')
+            ->where('min_order_amount', '<=', $amount)
+            ->where('is_active', true)
+            ->orderBy('min_order_amount', 'desc')
             ->get();
     }
 
     public function getByUsageLimit(int $limit): Collection
     {
         return $this->resetQuery()
-            ->where('usage_limit', $limit)
+            ->where('max_uses', $limit)
             ->get();
     }
 
@@ -163,7 +171,12 @@ class CouponRepository extends BaseRepository implements CouponRepositoryInterfa
     {
         return $this->resetQuery()
             ->where('is_active', true)
-            ->where('valid_to', '>=', now())
+            ->where(function ($query) {
+                $query->whereNull('valid_from')->orWhere('valid_from', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('valid_to')->orWhere('valid_to', '>=', now());
+            })
             ->orderBy('created_at', 'desc')
             ->take($limit)
             ->get();

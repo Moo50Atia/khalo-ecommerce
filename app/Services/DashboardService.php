@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use App\Models\Vendor;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * DashboardService — replaces the 30-query AdminController::dashboard() pattern.
@@ -22,13 +22,13 @@ class DashboardService
     /**
      * Get all admin dashboard data in one call.
      *
-     * @param User $admin  The current admin user
-     * @return array  ['stats' => [...], 'charts' => [...], 'recent' => [...]]
+     * @param  User  $admin  The current admin user
+     * @return array ['stats' => [...], 'charts' => [...], 'recent' => [...]]
      */
     public function getAdminDashboard(User $admin): array
     {
         return [
-            'stats'  => $this->getStats(),
+            'stats' => $this->getStats(),
             'charts' => $this->getChartData(),
             'recent' => $this->getRecentItems(),
         ];
@@ -41,7 +41,7 @@ class DashboardService
     {
         return Cache::remember('dashboard:stats', 300, function () {
             // Single query per table using SQL aggregates
-            $productStats = DB::selectOne("
+            $productStats = DB::selectOne('
                 SELECT
                     COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END), 0) AS active,
@@ -49,14 +49,14 @@ class DashboardService
                     COALESCE(SUM(CASE WHEN is_featured = 1 THEN 1 ELSE 0 END), 0) AS featured,
                     COALESCE(AVG(price), 0) AS avg_price
                 FROM products
-            ");
+            ');
 
             $orderStats = DB::selectOne("
                 SELECT
                     COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) AS pending,
                     COALESCE(SUM(CASE WHEN status = 'processing' THEN 1 ELSE 0 END), 0) AS processing,
-                    COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) AS completed,
+                    COALESCE(SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END), 0) AS completed,
                     COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled,
                     COALESCE(SUM(CASE WHEN status != 'cancelled' THEN grand_total ELSE 0 END), 0) AS total_revenue,
                     COALESCE(AVG(CASE WHEN status != 'cancelled' THEN grand_total END), 0) AS avg_order_value
@@ -72,19 +72,19 @@ class DashboardService
                 FROM users
             ");
 
-            $vendorStats = DB::selectOne("
+            $vendorStats = DB::selectOne('
                 SELECT
                     COUNT(*) AS total,
                     COALESCE(AVG(rating), 0) AS avg_rating,
                     COALESCE(AVG(commission_rate), 0) AS avg_commission
                 FROM vendors
-            ");
+            ');
 
             return [
                 'products' => (array) $productStats,
-                'orders'   => (array) $orderStats,
-                'users'    => (array) $userStats,
-                'vendors'  => (array) $vendorStats,
+                'orders' => (array) $orderStats,
+                'users' => (array) $userStats,
+                'vendors' => (array) $vendorStats,
             ];
         });
     }
@@ -95,23 +95,27 @@ class DashboardService
     protected function getChartData(): array
     {
         return Cache::remember('dashboard:charts', 3600, function () {
-            $monthlyOrders = DB::select("
-                SELECT
-                    DATE_FORMAT(created_at, '%Y-%m') AS month_key,
-                    DATE_FORMAT(created_at, '%b %Y') AS label,
-                    COUNT(*) AS order_count,
-                    COALESCE(SUM(CASE WHEN status != 'cancelled' THEN grand_total ELSE 0 END), 0) AS revenue
-                FROM orders
-                WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
-                GROUP BY month_key, label
-                ORDER BY month_key ASC
-            ");
+            $since = now()->subMonths(5)->startOfMonth();
+            $monthlyOrders = Order::query()
+                ->where('created_at', '>=', $since)
+                ->get(['created_at', 'status', 'grand_total'])
+                ->groupBy(fn (Order $order) => $order->created_at->format('Y-m'))
+                ->map(function ($orders, $month) {
+                    return (object) [
+                        'month_key' => $month,
+                        'label' => Carbon::createFromFormat('Y-m', $month)->format('M Y'),
+                        'order_count' => $orders->count(),
+                        'revenue' => $orders->where('status', '!=', 'cancelled')->sum('grand_total'),
+                    ];
+                })
+                ->values()
+                ->all();
 
-            $ordersByStatus = DB::select("
+            $ordersByStatus = DB::select('
                 SELECT status, COUNT(*) AS count
                 FROM orders
                 GROUP BY status
-            ");
+            ');
 
             return [
                 'monthly_orders' => $monthlyOrders,
@@ -126,7 +130,7 @@ class DashboardService
     protected function getRecentItems(): array
     {
         return [
-            'recent_orders'   => Order::with('user:id,name')
+            'recent_orders' => Order::with('user:id,name')
                 ->select('id', 'order_number', 'status', 'grand_total', 'user_id', 'created_at')
                 ->latest()
                 ->limit(5)

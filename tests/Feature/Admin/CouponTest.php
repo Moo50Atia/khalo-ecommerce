@@ -23,11 +23,12 @@ class CouponTest extends TestCase
     {
         $coupon = Coupon::create([
             'code' => 'SAVE50',
+            'description' => 'Half off',
             'discount_type' => 'percentage',
             'discount_value' => 50,
             'is_active' => true,
-            'starts_at' => now(),
-            'expires_at' => now()->addDays(7)
+            'valid_from' => now(),
+            'valid_to' => now()->addDays(7),
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.coupons.index'));
@@ -41,11 +42,12 @@ class CouponTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->post(route('admin.coupons.store'), [
                 'code' => 'WELCOME10',
-                'discount_type' => 'fixed',
+                'description' => 'Welcome discount',
+                'discount_type' => 'fixed_amount',
                 'discount_value' => 10,
                 'is_active' => true,
-                'starts_at' => now()->toDateString(),
-                'expires_at' => now()->addDays(30)->toDateString()
+                'valid_from' => now()->toDateString(),
+                'valid_to' => now()->addDays(30)->toDateString(),
             ]);
 
         $response->assertRedirect(route('admin.coupons.index'));
@@ -57,8 +59,9 @@ class CouponTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->post(route('admin.coupons.store'), [
                 'code' => 'BAD',
+                'description' => 'Invalid coupon',
                 'discount_type' => 'percentage',
-                'discount_value' => 150 // > 100
+                'discount_value' => 150, // > 100
             ]);
 
         $response->assertSessionHasErrors('discount_value');
@@ -68,9 +71,10 @@ class CouponTest extends TestCase
     {
         $coupon = Coupon::create([
             'code' => 'DELETE_ME',
-            'discount_type' => 'fixed',
+            'description' => 'Delete me',
+            'discount_type' => 'fixed_amount',
             'discount_value' => 5,
-            'is_active' => true
+            'is_active' => true,
         ]);
 
         $this->actingAs($this->admin)->delete(route('admin.coupons.destroy', $coupon->id));

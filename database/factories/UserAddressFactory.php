@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
+use App\Models\UserAddress;
+/**
+ * @extends Factory<UserAddress>
+ */
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\UserAddress>
- * 
- */
-use Illuminate\Support\Str;
 class UserAddressFactory extends Factory
 {
     /**
@@ -17,16 +17,18 @@ class UserAddressFactory extends Factory
      * @return array<string, mixed>
      */
     public function definition(): array
-    { 
+    {
         $name = fake()->unique()->word();
+
         return [
+            'user_id' => User::factory(),
             'address_line1' => fake()->streetAddress(),
             'address_line2' => fake()->secondaryAddress(),
             'city' => fake()->city(),
             'state' => fake()->state(),
             'country' => fake()->country(),
             'postal_code' => fake()->postcode(),
-            'is_primary' => fake()->boolean(30),
+            'is_default' => fake()->boolean(30),
         ];
     }
 }

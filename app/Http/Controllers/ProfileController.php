@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
-use App\Models\UserAddress;
 
 class ProfileController extends Controller
 {
@@ -18,10 +17,11 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        
+
         return view('profile.edit', [
             'user' => $request->user(),
-            
+            'address' => $request->user()->addresses()->oldest('id')->first(),
+
         ]);
     }
 
@@ -32,19 +32,13 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        UserAddress::updateOrCreate(
-            ["user_id" => $user->id], // الشرط
-            [ // القيم اللي هتتحدث
-                "address_line1" => $request->address_line1,
-                "address_line2" => $request->address_line2,
-                "city" => $request->city,
-                "state" => $request->state,
-                "country" => $request->country,
-                "postal_code" => $request->postal_code,
-            ]
-        );
+        // Staff cities determine authorization and cannot be self-assigned.
+        abort_unless($user->role === 'user', 403);
+        $address = $user->addresses()->oldest('id')->firstOrNew();
+        $address->fill($request->validated());
+        $user->addresses()->save($address);
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated')->with('form_data', $request->all());
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     public function updatePersonal(UpdatePersonalInfoRequest $request): RedirectResponse
@@ -59,9 +53,8 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated')->with('form_data', $request->all());
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
-
 
     /**
      * Delete the user's account.

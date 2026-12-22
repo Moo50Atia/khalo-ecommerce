@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ProductVariant>
+ * @extends Factory<ProductVariant>
  */
 class ProductVariantFactory extends Factory
 {
@@ -18,10 +19,11 @@ class ProductVariantFactory extends Factory
     public function definition(): array
     {
         return [
-             'option_name' => 'Size',
+            'product_id' => Product::factory(),
+            'option_name' => 'Size',
             'option_value' => fake()->randomElement(['S', 'M', 'L', 'XL']),
             'price_modifier' => fake()->randomFloat(2, 0, 20),
-              'stock' => fake()->numberBetween(0, 50),
+            'stock' => fake()->numberBetween(0, 50),
         ];
     }
 }

@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\Plan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Plan>
+ * @extends Factory<Plan>
  */
 class PlanFactory extends Factory
 {
@@ -17,7 +18,12 @@ class PlanFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake()->unique()->words(2, true),
+            'type' => fake()->randomElement(['user', 'vendor']),
+            'price' => fake()->randomFloat(2, 1, 100),
+            'duration_days' => 30,
+            'features' => [],
+            'is_active' => true,
         ];
     }
 }

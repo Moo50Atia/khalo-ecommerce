@@ -25,9 +25,13 @@ class ActivityLogTest extends TestCase
     public function test_admin_can_view_activity_logs()
     {
         ActivityLog::create([
-            'user_id' => $this->admin->id,
-            'action' => 'Logged in',
-            'ip_address' => '127.0.0.1'
+            'log_type' => 'user',
+            'event' => 'Logged in',
+            'trackable_type' => User::class,
+            'trackable_id' => $this->admin->id,
+            'causer_type' => User::class,
+            'causer_id' => $this->admin->id,
+            'ip_address' => '127.0.0.1',
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.activity-logs.index'));
@@ -46,8 +50,10 @@ class ActivityLogTest extends TestCase
         InventoryMovement::create([
             'product_id' => $product->id,
             'quantity' => 10,
-            'type' => 'in',
-            'user_id' => $this->admin->id
+            'movement_type' => 'in',
+            'previous_stock' => 0,
+            'new_stock' => 10,
+            'created_by' => $this->admin->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.inventory.index'));

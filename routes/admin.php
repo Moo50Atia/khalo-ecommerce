@@ -1,8 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     // Dashboard
@@ -13,23 +20,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::resource('/users', UserController::class);
 
     // Product management
-    Route::resource('/products', \App\Http\Controllers\Admin\ProductController::class);
+    Route::resource('/products', ProductController::class);
 
     // Order management
-    Route::resource('/orders', \App\Http\Controllers\Admin\OrderController::class);
+    Route::resource('/orders', OrderController::class)->except(['create', 'store']);
 
     // Category management
-    Route::resource('/categories', \App\Http\Controllers\Admin\CategoryController::class);
+    Route::resource('/categories', CategoryController::class);
 
     // Coupon management
-    Route::resource('/coupons', \App\Http\Controllers\Admin\CouponController::class);
+    Route::resource('/coupons', CouponController::class);
 
     // Blog management
-    Route::resource('/blogs', \App\Http\Controllers\Admin\BlogController::class);
+    Route::resource('/blogs', BlogController::class);
 
     // Activity Log management
-    Route::get('/activity-logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
     // Global Inventory management
-    Route::get('/inventory', [\App\Http\Controllers\Admin\InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
 });

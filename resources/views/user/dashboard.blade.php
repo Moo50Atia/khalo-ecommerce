@@ -1,14 +1,13 @@
 @extends('layouts.app')
-
-@section('style')
-<style>
-      .dashboard-card { @apply bg-white p-6 rounded-lg shadow hover:shadow-lg transition; }
-    </style>
-@endsection
-
 @section('content')
-@section('style')
-    <style>
-      .dashboard-card { @apply bg-white p-6 rounded-lg shadow hover:shadow-lg transition; }
-    </style>
+    <h1 class="text-2xl font-semibold">Welcome, {{ $user->name }}</h1>
+    <a href="{{ route('user.wishlist') }}" class="underline">Wishlist ({{ $wishlistCount }})</a>
+    <h2 class="mt-6 text-xl">Recent orders</h2>
+    @forelse($recentOrders as $order)
+        <a class="block py-2 underline" href="{{ route('user.order-details', $order->id) }}">
+            {{ $order->order_number }} · {{ $order->status }}
+        </a>
+    @empty
+        <p>No orders yet.</p>
+    @endforelse
 @endsection

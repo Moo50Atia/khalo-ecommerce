@@ -39,3 +39,10 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect('/');
 });
+
+test('inactive accounts cannot sign in', function (string $status) {
+    $user = User::factory()->create(['status' => $status]);
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+    $this->assertGuest();
+})->with(['suspended', 'banned']);

@@ -3,17 +3,20 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use App\Models\Image;
 use App\Traits\AdminScopeable;
 use App\Traits\HasActivityLog;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, AdminScopeable, HasActivityLog;
+    /** @use HasFactory<UserFactory> */
+    use AdminScopeable, HasActivityLog, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -24,8 +27,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        "phone",
-        "avatar",
+        'phone',
+        'avatar',
         'role',
         'status',
         'email_verified_at',
@@ -72,7 +75,7 @@ class User extends Authenticatable
     public function setPhoneAttribute($value)
     {
         // Remove all non-numeric characters except +
-        $this->attributes['phone'] = preg_replace('/[^0-9+]/', '', $value);
+        $this->attributes['phone'] = $value === null ? null : preg_replace('/[^0-9+]/', '', $value);
     }
 
     public function setAvatarAttribute($value)
@@ -84,43 +87,43 @@ class User extends Authenticatable
         }
     }
 
-    public function addresses()
+    public function addresses(): HasMany
     {
-        return $this->hasOne(UserAddress::class);
+        return $this->hasMany(UserAddress::class);
     }
 
-    public function vendor()
+    public function vendor(): HasOne
     {
         return $this->hasOne(Vendor::class);
     }
 
-    public function orders()
+    public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
-    public function subscription()
+    public function subscription(): HasOne
     {
         return $this->hasOne(Subscription::class);
     }
 
-    public function wishlists()
+    public function wishlists(): HasMany
     {
         return $this->hasMany(Wishlist::class);
     }
 
-    public function productReviews()
+    public function productReviews(): HasMany
     {
         return $this->hasMany(ProductReview::class);
     }
 
-    public function blogs()
+    public function blogs(): HasMany
     {
         return $this->hasMany(Blog::class, 'author_id');
     }
 
-    public function images()
+    public function images(): MorphMany
     {
-        return $this->morphMany(Image::class, "imageable");
+        return $this->morphMany(Image::class, 'imageable');
     }
 }

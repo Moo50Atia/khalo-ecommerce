@@ -43,6 +43,16 @@
             <div class="tracking-line"></div>
 
             <div class="space-y-12">
+                @if($order->statusHistory->isEmpty())
+                <div class="relative flex items-start gap-6 step-active">
+                    <div class="step-dot mt-2"></div>
+                    <div class="flex-1 pb-4">
+                        <h3 class="text-lg font-bold text-gray-900">{{ $order->status === 'processing' ? 'قيد التجهيز' : 'تم استلام الطلب' }}</h3>
+                        <p class="text-gray-600">حالة طلبك الحالية: {{ $order->status }}</p>
+                        <p class="text-sm text-gray-400 mt-2">{{ $order->updated_at?->format('Y-m-d H:i') }}</p>
+                    </div>
+                </div>
+                @endif
                 @foreach($order->statusHistory as $index => $history)
                 <div class="relative flex items-start gap-6 step-active">
                     <div class="step-dot mt-2"></div>
@@ -52,7 +62,8 @@
                                 {{ $history->to_status === 'pending' ? 'تم استلام الطلب' : 
                                    ($history->to_status === 'processing' ? 'قيد التجهيز' : 
                                    ($history->to_status === 'shipped' ? 'جاري التوصيل' : 
-                                   ($history->to_status === 'completed' ? 'تم التوصيل بنجاح' : 'تحديث الحالة'))) }}
+                                   ($history->to_status === 'delivered' ? 'تم التوصيل بنجاح' :
+                                   ($history->to_status === 'canceled' ? 'تم إلغاء الطلب' : 'تحديث الحالة')))) }}
                             </h3>
                             <span class="text-sm text-gray-400 font-medium">{{ $history->created_at->format('Y-m-d H:i') }}</span>
                         </div>

@@ -11,8 +11,9 @@
 
         <!-- Centered Links -->
         <div class="hidden md:flex flex-1 justify-center space-x-10 items-center">
-            <a href="/" class="text-primary font-bold text-xl">MyShop</a>
-            <a href="{{ route("blogs.index") }}" class="text-gray-700 hover:text-primary transition">Blog</a>
+            <a href="/" class="text-primary font-bold text-xl">{{ config('app.name') }}</a>
+            <a href="{{ route('products.index') }}">Products</a>
+            <a href="{{ route("blogs.index") }}"  class="text-gray-700 hover:text-primary transition">Blog</a>
             <a href="{{ route('login') }}" class="text-gray-700 hover:text-primary transition">Login</a>
             <a href="{{ route('register') }}" class="text-gray-700 hover:text-primary transition">Register</a>
         </div>
@@ -25,8 +26,9 @@
                 </x-slot>
 
                 <x-slot name="content">
-                    <a href="/" class="block px-4 py-2 hover:bg-gray-100">MyShop</a>
-                    <a href="/Blog" class="block px-4 py-2 hover:bg-gray-100">Blog</a>
+                    <a href="/" class="block px-4 py-2 hover:bg-gray-100">{{ config('app.name') }}</a>
+                    <a href="{{ route('products.index') }}" class="block px-4 py-2">Products</a>
+                    <a href="{{ route('blogs.index') }}"   class="block px-4 py-2 hover:bg-gray-100">Blog</a>
                     <a href="{{ route('login') }}" class="block px-4 py-2 hover:bg-gray-100">Login</a>
                     <a href="{{ route('register') }}" class="block px-4 py-2 hover:bg-gray-100">Register</a>
                 </x-slot>

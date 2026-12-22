@@ -15,7 +15,7 @@ class UpdateOrderRequest extends FormRequest
     {
         return [
             'status' => 'required|in:pending,processing,shipped,delivered,canceled,refunded',
-            'payment_status' => 'required|in:paid,unpaid,failed',
+            'payment_status' => 'sometimes|in:paid,unpaid,failed',
             'total_amount' => 'nullable|numeric|min:0',
             'discount_amount' => 'nullable|numeric|min:0',
             'shipping_amount' => 'nullable|numeric|min:0',
@@ -52,5 +52,3 @@ class UpdateOrderRequest extends FormRequest
         ];
     }
 }
-
-

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Blog;
-use App\Models\BlogReview;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,7 +21,7 @@ class PublicBlogTest extends TestCase
         $this->blog = Blog::factory()->create([
             'author_id' => $admin->id,
             'is_published' => true,
-            'published_at' => now()
+            'published_at' => now(),
         ]);
     }
 
@@ -48,14 +47,13 @@ class PublicBlogTest extends TestCase
 
         $response = $this->actingAs($user)
             ->post(route('blogs.rate', $this->blog->id), [
-                'rating' => 4,
-                'comment' => 'Interesting read'
+                'rate' => 4,
             ]);
 
         $this->assertDatabaseHas('blog_reviews', [
             'blog_id' => $this->blog->id,
             'user_id' => $user->id,
-            'rating' => 4
+            'rate' => 4,
         ]);
     }
 }

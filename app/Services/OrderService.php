@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Order;
-use App\Models\OrderStatusHistory;
 
 /**
  * Business logic for order operations — moved out of controllers.
@@ -15,7 +14,7 @@ class OrderService
      */
     public function calculateGrandTotal(Order $order): float
     {
-        $total = $order->total_amount;
+        $total = $order->items->sum(fn ($item) => (float) $item->price * (int) $item->quantity);
         $discount = $order->discount_amount ?? 0;
         $shipping = $order->shipping_amount ?? 0;
 
@@ -27,7 +26,7 @@ class OrderService
      */
     public function canDelete(Order $order): bool
     {
-        return in_array($order->status, ['pending', 'cancelled']);
+        return in_array($order->status, ['pending', 'canceled'], true);
     }
 
     /**
@@ -36,10 +35,9 @@ class OrderService
     public function isValidTransition(string $from, string $to): bool
     {
         $allowed = [
-            'pending'    => ['processing', 'cancelled'],
-            'processing' => ['shipped', 'cancelled'],
-            'shipped'    => ['delivered'],
-            'delivered'  => ['completed'],
+            'pending' => ['processing', 'canceled'],
+            'processing' => ['shipped', 'canceled'],
+            'shipped' => ['delivered'],
         ];
 
         return in_array($to, $allowed[$from] ?? []);

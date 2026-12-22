@@ -10,15 +10,12 @@
         <p><span class="font-semibold">date</span> {{$order->created_at}}</p>
         <p><span class="font-semibold">statues</span> <span class="text-green-600">{{$order->status}}</span></p>
         <p><span class="font-semibold">payment method</span> {{$order->payment_method}}</p>
-        {{-- <p><span class="font-semibold">address</span> {{$order->billing_address}}</p> --}}
         <div class="mb-4">
     <h3 class="font-bold">Billing Address</h3>
     @if(is_array($order->billing_address))
-        <p><span class="font-semibold">Street:</span> {{ $order->billing_address['street'] ?? '' }}</p>
-        <p><span class="font-semibold">City:</span> {{ $order->billing_address['city'] ?? '' }}</p>
-        <p><span class="font-semibold">State:</span> {{ $order->billing_address['state'] ?? '' }}</p>
-        <p><span class="font-semibold">Postal Code:</span> {{ $order->billing_address['postal_code'] ?? '' }}</p>
-        <p><span class="font-semibold">Country:</span> {{ $order->billing_address['country'] ?? '' }}</p>
+        <p>{{ $order->billing_address['address'] ?? $order->billing_address['street'] ?? '' }}</p>
+        @if(!empty($order->billing_address['name']))<p>{{ $order->billing_address['name'] }}</p>@endif
+        @if(!empty($order->billing_address['phone']))<p>{{ $order->billing_address['phone'] }}</p>@endif
     @else
         <p>{{ $order->billing_address }}</p>
     @endif
@@ -34,14 +31,14 @@
         <!-- منتج -->
         <div class="flex items-center justify-between border-b pb-4">
           <div class="flex items-center gap-4">
-            <img src="{{asset("storage" . $item->product->image->url)}}" alt="منتج" class="w-20 h-20 object-cover rounded">
+            @if($item->product?->image?->url)<img src="{{ asset('storage/'.$item->product->image->url) }}" alt="{{ $item->product->name }}" class="w-20 h-20 object-cover rounded">@endif
             <div>
               <h3 class="font-semibold">{{$item->product->name}}</h3>
               <p class="text-gray-500 text-sm">quantity : {{$item->quantity}}</p>
             </div>
           </div>
           <div class="text-right">
-            <p class="text-gray-700">price : {{$item->price}}</p>
+            <p class="text-gray-700">{{ number_format((float) $item->price, 2) }} ج.م</p>
           </div>
           
         </div>
@@ -51,7 +48,7 @@
 
       <!-- الإجمالي -->
       <div class="text-right mt-6 border-t pt-4">
-        <p class="text-lg font-bold">order total <span class="text-blue-600">{{$order->grand_total}}</span></p>
+        <p class="text-lg font-bold">order total <span class="text-blue-600">{{ number_format((float) $order->grand_total, 2) }}</span> ج.م</p>
       </div>
     </div>
   </div>

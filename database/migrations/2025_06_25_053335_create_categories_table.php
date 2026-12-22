@@ -12,14 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('slug')->unique();
-        $table->foreignId('parent_id')->nullable()->constrained('categories')->onDelete('set null');
-        $table->text('description')->nullable();
-        $table->string('image')->nullable();
-        $table->boolean('is_active')->default(true);
-        $table->timestamps();
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->index('parent_id');
+            $table->foreignId('parent_id')->nullable()->constrained('categories')->onDelete('set null');
+            $table->text('description')->nullable();
+            $table->string('image')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
     }
 
@@ -31,4 +32,3 @@ return new class extends Migration
         Schema::dropIfExists('categories');
     }
 };
-

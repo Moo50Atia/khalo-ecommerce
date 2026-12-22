@@ -2,41 +2,34 @@
 
 namespace App\Http\Middleware;
 
+use App\Traits\AdminScopeable;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth;
+
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-public function handle(Request $request, Closure $next, $role): Response
-{
-    if (!Auth::check()) {
-        return redirect()->route("login");
-    }
+    public function handle(Request $request, Closure $next, string $role): Response
+    {
+        $user = $request->user();
+        if (! $user) {
+            return redirect()->route('login');
+        }
 
-    $user = Auth::user();
+        $staff = $role === 'admin' && $user->role === 'superadmin';
+        abort_unless($user->status === 'active' && ($staff || $user->role === $role), 403);
 
-    // ✅ Super Admin له صلاحية كاملة
-    if ($user->role === "superadmin") {
+        // Direct record URLs must enforce the same city limits as the list.
+        if ($role === 'admin') {
+            foreach ($request->route()->parameters() as $record) {
+                if ($record instanceof Model &&
+                    in_array(AdminScopeable::class, class_uses_recursive($record), true)) {
+                    abort_unless($record->newQuery()->forAdmin($user)->whereKey($record->getKey())->exists(), 404);
+                }
+            }
+        }
+
         return $next($request);
     }
-
-    // ✅ Admin يقدر يدخل على vendor routes
-    if ($role === "vendor" && $user->role === "admin") {
-        return $next($request);
-    }
-
-    // ✅ لو مش نفس الدور المطلوب
-    if ($user->role !== $role) {
-        abort(403); // أو redirect لصفحة "غير مصرح بها"
-    }
-
-    return $next($request);
-}
-
 }

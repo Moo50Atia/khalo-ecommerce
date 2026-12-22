@@ -15,24 +15,24 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-$this->call([
-    UserSeeder::class,
-    UserAddressSeeder::class,
-    CategorySeeder::class,
-    VendorSeeder::class,
-    ProductSeeder::class,
-    ProductVariantSeeder::class,
-    OrderSeeder::class, // This already creates OrderItems
-    // OrderItemSeeder::class, // Removed to avoid duplication
-    CouponSeeder::class,
-    BlogSeeder::class,
-    SubscriptionSeeder::class,
-    WishlistSeeder::class,
-    ProductReviewSeeder::class,
-    CouponProductSeeder::class,
-    BlogReviewSeeder::class,
-    ImagesSeeder::class,
-]);
+        $this->call([
+            UserSeeder::class,
+            UserAddressSeeder::class,
+            CategorySeeder::class,
+            VendorSeeder::class,
+            ProductSeeder::class,
+            ProductVariantSeeder::class,
+            PlanSeeder::class,
+            OrderSeeder::class, // This already creates OrderItems
+            // OrderItemSeeder::class, // Removed to avoid duplication
+            CouponSeeder::class,
+            BlogSeeder::class,
+            SubscriptionSeeder::class,
+            WishlistSeeder::class,
+            ProductReviewSeeder::class,
+            BlogReviewSeeder::class,
+            ImagesSeeder::class,
+        ]);
 
     }
 }

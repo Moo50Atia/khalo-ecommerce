@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Order;
-use Illuminate\Http\Request;
-use App\Http\Requests\Admin\UpdateOrderRequest;
-use Illuminate\Support\Facades\Auth;
-use App\Services\SearchFilterService;
-use App\Repositories\Contracts\OrderRepositoryInterface;
 use App\Enums\OrderStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateOrderRequest;
+use App\Models\Order;
+use App\Repositories\Contracts\OrderRepositoryInterface;
+use App\Services\SearchFilterService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
     protected $searchFilterService;
+
     protected $orderRepository;
 
     public function __construct(
@@ -23,6 +24,7 @@ class OrderController extends Controller
         $this->searchFilterService = $searchFilterService;
         $this->orderRepository = $orderRepository;
     }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -37,7 +39,7 @@ class OrderController extends Controller
             'date_to' => $request->get('date_to'),
             'min_amount' => $request->get('min_amount'),
             'max_amount' => $request->get('max_amount'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
         // Get statistics using repository
@@ -47,6 +49,7 @@ class OrderController extends Controller
         $statuses = $this->orderRepository->getStatusesForAdmin($user);
         $paymentMethods = $this->orderRepository->getPaymentMethodsForAdmin($user);
         $paymentStatuses = $this->orderRepository->getPaymentStatusesForAdmin($user);
+
         // dd($orders, $statistics, $statuses, $paymentMethods, $paymentStatuses);
         return view('admin.manage-orders', compact(
             'orders',
@@ -60,6 +63,7 @@ class OrderController extends Controller
     public function show(Order $order)
     {
         $order->load(['user', 'vendor', 'items.product', 'items.variant']);
+
         return view('admin.orders.show', compact('order'));
     }
 
@@ -67,6 +71,7 @@ class OrderController extends Controller
     {
         $order->load(['user', 'items.product']);
         $cases = OrderStatus::cases();
+
         return view('admin.orders.edit', compact('order', 'cases'));
     }
 
@@ -79,14 +84,21 @@ class OrderController extends Controller
             'discount_amount',
             'shipping_amount',
             'payment_method',
-            'notes'
+            'notes',
         ]);
 
-        // Calculate grand total
-        $totalAmount = $request->total_amount ?? 0;
-        $discountAmount = $request->discount_amount ?? 0;
-        $shippingAmount = $request->shipping_amount ?? 0;
-        $data['grand_total'] = $totalAmount - $discountAmount + $shippingAmount;
+        foreach (['payment_status', 'total_amount', 'discount_amount', 'shipping_amount', 'payment_method', 'notes'] as $field) {
+            if (! $request->exists($field)) {
+                unset($data[$field]);
+            }
+        }
+
+        if ($request->exists('total_amount') || $request->exists('discount_amount') || $request->exists('shipping_amount')) {
+            $totalAmount = $request->input('total_amount', $order->total_amount);
+            $discountAmount = $request->input('discount_amount', $order->discount_amount);
+            $shippingAmount = $request->input('shipping_amount', $order->shipping_amount);
+            $data['grand_total'] = $totalAmount - $discountAmount + $shippingAmount;
+        }
 
         // Use repository to update order
         $this->orderRepository->update($order->id, $data);
@@ -103,6 +115,7 @@ class OrderController extends Controller
 
         // Use repository to delete order
         $this->orderRepository->delete($order->id);
+
         return redirect()->route('admin.orders.index')->with('success', 'تم حذف الطلب بنجاح');
     }
 }

@@ -37,7 +37,7 @@ class UserTest extends TestCase
                 'email' => 'john@example.com',
                 'password' => 'password123',
                 'role' => 'user',
-                'status' => 'active'
+                'status' => 'active',
             ]);
 
         $response->assertRedirect(route('admin.users.index'));
@@ -48,7 +48,7 @@ class UserTest extends TestCase
     {
         $user = User::factory()->create([
             'name' => 'Old Name',
-            'password' => Hash::make('old_password')
+            'password' => Hash::make('old_password'),
         ]);
 
         $response = $this->actingAs($this->admin)
@@ -57,7 +57,7 @@ class UserTest extends TestCase
                 'email' => $user->email,
                 'role' => 'user',
                 'status' => 'active',
-                'password' => '' // Empty password
+                'password' => '', // Empty password
             ]);
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'name' => 'New Name']);
@@ -69,11 +69,11 @@ class UserTest extends TestCase
     {
         User::factory()->create(['email' => 'taken@example.com']);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.users.checkEmail', ['email' => 'taken@example.com']));
+        $response = $this->actingAs($this->admin)->post(route('admin.check.email'), ['email' => 'taken@example.com']);
 
         $response->assertJson(['exists' => true]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.users.checkEmail', ['email' => 'free@example.com']));
+        $response = $this->actingAs($this->admin)->post(route('admin.check.email'), ['email' => 'free@example.com']);
         $response->assertJson(['exists' => false]);
     }
 }

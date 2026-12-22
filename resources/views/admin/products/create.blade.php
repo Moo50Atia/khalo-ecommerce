@@ -83,6 +83,34 @@
                         @enderror
                     </div>
 
+                    <div class="form-group">
+                        <label for="short_description" class="form-label">الوصف المختصر *</label>
+                        <input type="text" id="short_description" name="short_description" class="form-input" value="{{ old('short_description') }}" maxlength="255" required>
+                        @error('short_description')<p class="error-message">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category_id" class="form-label">التصنيف</label>
+                        <select id="category_id" name="category_id" class="form-input">
+                            <option value="">اختر التصنيف</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id')<p class="error-message">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vendor_id" class="form-label">المتجر</label>
+                        <select id="vendor_id" name="vendor_id" class="form-input">
+                            <option value="">اختر المتجر</option>
+                            @foreach($vendors as $vendor)
+                                <option value="{{ $vendor->id }}" @selected(old('vendor_id') == $vendor->id)>{{ $vendor->store_name }}</option>
+                            @endforeach
+                        </select>
+                        @error('vendor_id')<p class="error-message">{{ $message }}</p>@enderror
+                    </div>
+
                     <!-- Product Image -->
                     <div class="form-group">
                         <label for="image" class="form-label">صورة المنتج</label>
@@ -92,16 +120,12 @@
                         @enderror
                     </div>
 
-                    <!-- Product Status -->
                     <div class="form-group">
-                        <label for="status" class="form-label">حالة المنتج</label>
-                        <select id="status" name="status" class="form-input">
-                            <option value="active" {{ old('status') == 'active' ? 'selected' : '' }}>نشط</option>
-                            <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>غير نشط</option>
-                        </select>
-                        @error('status')
-                            <p class="error-message">{{ $message }}</p>
-                        @enderror
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
+                            <span class="form-label mb-0">منتج نشط</span>
+                        </label>
+                        @error('is_active')<p class="error-message">{{ $message }}</p>@enderror
                     </div>
                 </div>
 

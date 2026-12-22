@@ -2,20 +2,25 @@
 
 namespace App\Models;
 
+use Database\Factories\UserAddressFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserAddress extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserAddressFactory> */
+    /** @use HasFactory<UserAddressFactory> */
     use HasFactory;
+
     protected $fillable = [
-        "address_line1",
-        "address_line2",
-        "city",
-       "state",
-       "country",
-       "postal_code",
+        'address_line1',
+        'address_line2',
+        'city',
+        'state',
+        'country',
+        'postal_code',
+        'user_id',
+        'is_default',
     ];
 
     // Mutators
@@ -26,7 +31,7 @@ class UserAddress extends Model
 
     public function setAddressLine2Attribute($value)
     {
-        $this->attributes['address_line2'] = trim(ucwords(strtolower($value)));
+        $this->attributes['address_line2'] = $value === null ? null : trim(ucwords(strtolower($value)));
     }
 
     public function setCityAttribute($value)
@@ -48,9 +53,9 @@ class UserAddress extends Model
     {
         $this->attributes['postal_code'] = strtoupper(trim($value));
     }
-    public function user()
-{
-    return $this->belongsTo(User::class);
-}
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

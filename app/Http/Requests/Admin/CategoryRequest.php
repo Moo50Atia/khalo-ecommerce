@@ -16,11 +16,11 @@ class CategoryRequest extends FormRequest
         $categoryId = $this->route('category') ? $this->route('category')->id : null;
 
         return [
-            'name' => 'required|string|max:255|unique:categories,name,' . $categoryId,
+            'name' => 'required|string|max:255|unique:categories,name,'.$categoryId,
             'description' => 'nullable|string',
-            'parent_id' => 'nullable|exists:categories,id',
-            'status' => 'required|in:active,inactive',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'parent_id' => 'nullable|integer|exists:categories,id|not_in:'.$categoryId,
+            'is_active' => 'sometimes|boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
     }
 }

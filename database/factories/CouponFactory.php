@@ -2,12 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Coupon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use App\Models\Product;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Coupon>
+ * @extends Factory<Coupon>
  */
 class CouponFactory extends Factory
 {
@@ -27,8 +27,8 @@ class CouponFactory extends Factory
             'valid_to' => now()->addMonth(),
             'min_order_amount' => 50,
             'is_active' => true,
-            "description" => fake()->sentence(6, true),
-            'product_id' => Product::inRandomOrder()->first()?->id, // ✅ أضف دي
+            'description' => fake()->sentence(6, true),
+            'product_id' => null,
         ];
     }
 }

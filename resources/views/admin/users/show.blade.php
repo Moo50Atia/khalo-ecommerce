@@ -8,7 +8,7 @@
     <h2 class="text-2xl font-bold text-green-800 mb-6">User Details</h2>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-      @foreach (['name', 'email', 'email_verified_at', 'password', 'phone', 'role', 'status'] as $field)
+      @foreach (['name', 'email', 'email_verified_at', 'phone', 'role', 'status'] as $field)
         <div>
           <span class="font-semibold text-gray-700 capitalize">{{ str_replace('_', ' ', $field) }}:</span>
           <p class="text-gray-800 mt-1">

@@ -12,17 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_addresses', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade');
-        $table->string('address_line1')->nullable();
-        $table->string('address_line2')->nullable();
-        $table->string('city')->nullable();
-        $table->string('state')->nullable();
-        $table->string('country')->nullable();
-        $table->string('postal_code')->nullable();
-        $table->boolean('is_primary')->default(false);
-        $table->timestamps();
-        
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('address_line1')->nullable();
+            $table->string('address_line2')->nullable();
+            $table->string('city')->nullable();
+            $table->string('state')->nullable();
+            $table->string('country')->nullable();
+            $table->string('postal_code')->nullable();
+            $table->boolean('is_default')->default(false);
+            $table->timestamps();
+
         });
     }
 
@@ -34,7 +34,3 @@ return new class extends Migration
         Schema::dropIfExists('user_addresses');
     }
 };
-
-
-
-

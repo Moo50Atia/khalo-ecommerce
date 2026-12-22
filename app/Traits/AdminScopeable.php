@@ -3,8 +3,8 @@
 namespace App\Traits;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Unified admin scoping trait.
@@ -41,43 +41,17 @@ trait AdminScopeable
             return; // See all data
         }
 
-        // Admin city-based filtering
-        if ($user->role === 'admin') {
-            if ($user->addresses && $user->addresses->city) {
-                $city = $user->addresses->city;
-                $path = $this->getAdminCityRelationPath();
+        if ($user->role !== 'admin') {
+            $query->whereRaw('1 = 0');
 
-                // Build nested whereHas dynamically from dot-notation path
-                // e.g. "vendor.user.addresses" becomes whereHas('vendor', fn => whereHas('user', fn => whereHas('addresses', fn => where('city', $city))))
-                $query->where(function ($q) use ($city, $path) {
-                    $segments = explode('.', $path);
-                    $this->buildNestedWhereHas($q, $segments, $city);
-                });
-            }
             return;
         }
 
-        // Deny-all for unauthorized roles
-        $query->whereRaw('1 = 0');
-    }
-
-    /**
-     * Recursively build nested whereHas from relationship path segments.
-     */
-    private function buildNestedWhereHas(Builder $query, array $segments, string $city): void
-    {
-        if (count($segments) === 1) {
-            // Last segment — this is the addresses table, apply the city filter
-            $query->whereHas($segments[0], function ($q) use ($city) {
-                $q->where('city', $city);
-            });
-            return;
+        // Unassigned brand administrators retain the existing global scope.
+        $cities = $user->addresses->pluck('city')->filter()->unique();
+        if ($cities->isNotEmpty()) {
+            $query->whereHas($this->getAdminCityRelationPath(),
+                fn (Builder $addresses) => $addresses->whereIn('city', $cities));
         }
-
-        // Nest into the next relationship
-        $current = array_shift($segments);
-        $query->whereHas($current, function ($q) use ($segments, $city) {
-            $this->buildNestedWhereHas($q, $segments, $city);
-        });
     }
 }

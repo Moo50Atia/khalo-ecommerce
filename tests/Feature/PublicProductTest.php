@@ -2,12 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductReview;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Models\Wishlist;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -51,7 +48,7 @@ class PublicProductTest extends TestCase
 
         $this->assertDatabaseHas('wishlists', [
             'user_id' => $user->id,
-            'product_id' => $this->product->id
+            'product_id' => $this->product->id,
         ]);
     }
 
@@ -62,13 +59,13 @@ class PublicProductTest extends TestCase
         $response = $this->actingAs($user)
             ->post(route('products.review.store', $this->product->id), [
                 'rating' => 5,
-                'comment' => 'Excellent product!'
+                'comment' => 'Excellent product!',
             ]);
 
         $this->assertDatabaseHas('product_reviews', [
             'product_id' => $this->product->id,
             'user_id' => $user->id,
-            'rating' => 5
+            'rating' => 5,
         ]);
     }
 
@@ -76,7 +73,7 @@ class PublicProductTest extends TestCase
     {
         Product::factory()->create(['name' => 'Searchable Table', 'is_active' => true]);
 
-        $response = $this->get(route('products.search', ['search' => 'Table']));
+        $response = $this->get(route('product.search', ['search' => 'Table']));
 
         $response->assertStatus(200);
         $response->assertSee('Searchable Table');

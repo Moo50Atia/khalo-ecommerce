@@ -24,7 +24,7 @@ class OrderPolicy
 
         // Vendor can see orders containing their products
         if ($user->role === 'vendor') {
-            return $order->items()->where('vendor_id', $user->vendor->id)->exists();
+            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
         }
 
         // User can only see their own orders
@@ -43,13 +43,12 @@ class OrderPolicy
             return true;
         }
 
-        // Vendor can update order status if it's their product (simplified)
         if ($user->role === 'vendor') {
-            return $order->items()->where('vendor_id', $user->vendor->id)->exists();
+            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
         }
 
-        // Users cannot update orders after placement (usually)
-        return false;
+        // Customers can only edit their own pending cart before checkout.
+        return $user->id === $order->user_id && $order->status === 'pending';
     }
 
     public function delete(User $user, Order $order): bool

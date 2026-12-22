@@ -2,20 +2,28 @@
 
 namespace App\Models;
 
+use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Category extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoryFactory> */
+    /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
     protected $fillable = [
-        "name",
-        "slug",
-        "parent_id",
-        "description",
-        "image",
+        'name',
+        'slug',
+        'parent_id',
+        'description',
+        'image',
+        'is_active',
     ];
+
+    protected $casts = ['is_active' => 'boolean'];
 
     // Mutators
     public function setNameAttribute($value)
@@ -23,28 +31,27 @@ class Category extends Model
         $this->attributes['name'] = trim(ucwords(strtolower($value)));
         // Auto-generate slug if not provided
         if (empty($this->attributes['slug'])) {
-            $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+            $this->attributes['slug'] = Str::slug($value);
         }
     }
 
     public function setSlugAttribute($value)
     {
-        $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+        $this->attributes['slug'] = Str::slug($value);
     }
 
-    public function parent()
-{
-    return $this->belongsTo(Category::class, 'parent_id');
-}
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'parent_id');
+    }
 
-public function children()
-{
-    return $this->hasMany(Category::class, 'parent_id');
-}
+    public function children(): HasMany
+    {
+        return $this->hasMany(Category::class, 'parent_id');
+    }
 
-public function products()
-{
-    return $this->hasMany(Product::class);
-}
-
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
 }

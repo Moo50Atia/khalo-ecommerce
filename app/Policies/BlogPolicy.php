@@ -15,7 +15,7 @@ class BlogPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->role === 'admin' || $user->role === 'vendor' || $user->role === 'super_admin';
+        return $user->role === 'admin' || $user->role === 'superadmin';
     }
 
     /**
@@ -31,7 +31,7 @@ class BlogPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'admin' || $user->role === 'vendor' || $user->role === 'super_admin';
+        return $user->role === 'admin' || $user->role === 'superadmin';
     }
 
     /**

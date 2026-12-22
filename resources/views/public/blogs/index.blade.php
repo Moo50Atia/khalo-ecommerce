@@ -39,9 +39,11 @@ stars
        <header class="bg-gray-100 py-12 mb-8" data-aos="fade-down">
          <div class="max-w-7xl mx-auto px-4 flex justify-between items-center flex-wrap gap-4">
            <h1 class="text-3xl font-bold text-primary">📚 المدونة</h1>
+      @if(in_array(auth()->user()?->role, ['admin', 'superadmin'], true))
       <a href="{{route("blogs.create")}}" class="bg-primary text-white px-6 py-2 rounded-lg shadow hover:bg-blue-700 transition-all text-sm sm:text-base">
         ✍️ اكتب مقال
       </a>
+      @endif
     </div>
   </header>
 

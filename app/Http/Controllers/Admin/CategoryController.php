@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-
-use App\Models\Category;
-use Illuminate\Http\Request;
-use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Http\Requests\Admin\CategoryRequest;
+use App\Models\Category;
+use App\Repositories\Contracts\CategoryRepositoryInterface;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -17,6 +16,7 @@ class CategoryController extends Controller
     {
         $this->categoryRepository = $categoryRepository;
     }
+
     public function index(Request $request)
     {
         // Use repository for category filtering and pagination
@@ -25,7 +25,7 @@ class CategoryController extends Controller
             'status' => $request->get('status'),
             'parent_id' => $request->get('parent_id'),
             'has_products' => $request->get('has_products'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
         // Get statistics using repository
@@ -41,12 +41,14 @@ class CategoryController extends Controller
     {
         // Get parent categories for dropdown
         $parentCategories = $this->categoryRepository->getParentCategories();
+
         return view('admin.categories.create', compact('parentCategories'));
     }
 
     public function store(CategoryRequest $request)
     {
         $validated = $request->validated();
+        $validated['is_active'] = $request->boolean('is_active', true);
 
         // Use repository to create category
         $this->categoryRepository->create($validated);
@@ -58,6 +60,7 @@ class CategoryController extends Controller
     {
         // Load relationships using repository
         $category = $this->categoryRepository->find($category->id);
+
         return view('admin.categories.show', compact('category'));
     }
 
@@ -65,12 +68,14 @@ class CategoryController extends Controller
     {
         // Get parent categories for dropdown
         $parentCategories = $this->categoryRepository->getParentCategories();
+
         return view('admin.categories.edit', compact('category', 'parentCategories'));
     }
 
     public function update(CategoryRequest $request, Category $category)
     {
         $validated = $request->validated();
+        $validated['is_active'] = $request->boolean('is_active');
 
         // Use repository to update category
         $this->categoryRepository->update($category->id, $validated);
@@ -82,6 +87,7 @@ class CategoryController extends Controller
     {
         // Use repository to delete category
         $this->categoryRepository->delete($category->id);
+
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully');
     }
 }

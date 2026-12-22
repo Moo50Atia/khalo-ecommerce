@@ -51,7 +51,7 @@ interface RepositoryInterface
     /**
      * Apply where conditions
      */
-    public function where(string $column, $operator, $value = null): self;
+    public function where(string|\Closure $column, $operator = null, $value = null): self;
 
     /**
      * Apply order by

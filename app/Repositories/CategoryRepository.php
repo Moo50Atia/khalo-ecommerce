@@ -11,7 +11,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
 {
     protected function getModel(): Category
     {
-        return new Category();
+        return new Category;
     }
 
     public function getWithProductsCount(): Collection
@@ -33,7 +33,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     public function getByStatus(string $status): Collection
     {
         return $this->resetQuery()
-            ->where('status', $status)
+            ->where('is_active', $status === 'active')
             ->orderBy('name')
             ->get();
     }
@@ -51,7 +51,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     public function getWithSubcategories(): Collection
     {
         return $this->resetQuery()
-            ->with(['subcategories'])
+            ->with(['children'])
             ->where('parent_id', null)
             ->orderBy('name')
             ->get();
@@ -76,7 +76,7 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     public function getByName(string $name): Collection
     {
         return $this->resetQuery()
-            ->where('name', 'like', '%' . $name . '%')
+            ->where('name', 'like', '%'.$name.'%')
             ->orderBy('name')
             ->get();
     }
@@ -84,8 +84,8 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     public function search(string $query): Collection
     {
         return $this->resetQuery()
-            ->where('name', 'like', '%' . $query . '%')
-            ->orWhere('description', 'like', '%' . $query . '%')
+            ->where('name', 'like', '%'.$query.'%')
+            ->orWhere('description', 'like', '%'.$query.'%')
             ->orderBy('name')
             ->get();
     }
@@ -93,14 +93,14 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     public function getStatistics(): array
     {
         $allCategories = $this->resetQuery()->get();
-        
+
         return [
             'total_categories' => $allCategories->count(),
-            'active_categories' => $allCategories->where('status', 'active')->count(),
-            'inactive_categories' => $allCategories->where('status', 'inactive')->count(),
+            'active_categories' => $allCategories->where('is_active', true)->count(),
+            'inactive_categories' => $allCategories->where('is_active', false)->count(),
             'parent_categories' => $allCategories->whereNull('parent_id')->count(),
             'subcategories' => $allCategories->whereNotNull('parent_id')->count(),
-            'categories_with_products' => $allCategories->filter(function($category) {
+            'categories_with_products' => $allCategories->filter(function ($category) {
                 return $category->products->count() > 0;
             })->count(),
         ];
@@ -125,16 +125,18 @@ class CategoryRepository extends BaseRepository implements CategoryRepositoryInt
     {
         $query = $this->resetQuery()
             ->withCount(['products'])
-            ->with(['subcategories']);
+            ->with(['children']);
 
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
-            $query->where('name', 'like', '%' . $filters['search'] . '%')
-                  ->orWhere('description', 'like', '%' . $filters['search'] . '%');
+            $query->where(function ($q) use ($filters) {
+                $q->where('name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['search'].'%');
+            });
         }
 
         if (isset($filters['status']) && $filters['status']) {
-            $query->where('status', $filters['status']);
+            $query->where('is_active', $filters['status'] === 'active');
         }
 
         if (isset($filters['parent_id'])) {

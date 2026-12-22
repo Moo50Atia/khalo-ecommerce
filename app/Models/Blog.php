@@ -2,26 +2,30 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\Image;
-use App\Models\User;
 use App\Traits\AdminScopeable;
 use App\Traits\HasActivityLog;
+use Database\Factories\BlogFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Support\Str;
 
 class Blog extends Model
 {
-    /** @use HasFactory<\Database\Factories\BlogFactory> */
-    use HasFactory, AdminScopeable, HasActivityLog;
+    /** @use HasFactory<BlogFactory> */
+    use AdminScopeable, HasActivityLog, HasFactory;
 
     protected $fillable = [
-        "title",
-        "slug",
-        "content",
-        "short_description",
-        "author_id",
-        "is_published",
-        "published_at",
+        'title',
+        'slug',
+        'content',
+        'short_description',
+        'author_id',
+        'is_published',
+        'published_at',
     ];
 
     /**
@@ -39,13 +43,13 @@ class Blog extends Model
         $this->attributes['title'] = trim(ucwords(strtolower($value)));
         // Auto-generate slug if not provided
         if (empty($this->attributes['slug'])) {
-            $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+            $this->attributes['slug'] = Str::slug($value);
         }
     }
 
     public function setSlugAttribute($value)
     {
-        $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+        $this->attributes['slug'] = Str::slug($value);
     }
 
     public function setContentAttribute($value)
@@ -54,31 +58,31 @@ class Blog extends Model
     }
 
     protected $casts = [
-        "created_at" => "datetime",
-        "published_at" => "datetime",
+        'created_at' => 'datetime',
+        'published_at' => 'datetime',
     ];
 
-    public function author()
+    public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
     }
 
-    public function coverImage()
+    public function coverImage(): MorphOne
     {
         return $this->morphOne(Image::class, 'imageable')->where('type', 'cover');
     }
 
-    public function detailImages()
+    public function detailImages(): MorphMany
     {
         return $this->morphMany(Image::class, 'imageable')->where('type', 'detail');
     }
 
-    public function reviews()
+    public function reviews(): HasMany
     {
         return $this->hasMany(BlogReview::class);
     }
 
-    public function image()
+    public function image(): MorphOne
     {
         return $this->morphOne(Image::class, 'imageable');
     }
@@ -88,6 +92,7 @@ class Blog extends Model
         if ($this->is_published) {
             return 'published';
         }
+
         return 'draft';
     }
 

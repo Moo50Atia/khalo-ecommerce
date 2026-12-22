@@ -15,6 +15,7 @@ class OrderTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected Order $order;
 
     protected function setUp(): void
@@ -31,8 +32,9 @@ class OrderTest extends TestCase
 
         $this->order = Order::create([
             'user_id' => $user->id,
+            'order_number' => 'ORD-ADMIN-1',
             'status' => 'processing',
-            'grand_total' => 100
+            'grand_total' => 100,
         ]);
 
         OrderItem::create([
@@ -40,7 +42,7 @@ class OrderTest extends TestCase
             'product_id' => $product->id,
             'vendor_id' => $vendor->id,
             'quantity' => 2,
-            'price' => 50
+            'price' => 50,
         ]);
     }
 
@@ -49,7 +51,7 @@ class OrderTest extends TestCase
         $response = $this->actingAs($this->admin)->get(route('admin.orders.index'));
 
         $response->assertStatus(200);
-        $response->assertViewIs('admin.orders.index');
+        $response->assertViewIs('admin.manage-orders');
         $response->assertSee($this->order->id);
     }
 
@@ -59,19 +61,21 @@ class OrderTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewHas('order');
+        $response->assertSee('Order '.$this->order->order_number);
+        $response->assertSee('Customer');
     }
 
     public function test_admin_can_update_order_status()
     {
         $response = $this->actingAs($this->admin)
             ->put(route('admin.orders.update', $this->order->id), [
-                'status' => 'delivered'
+                'status' => 'delivered',
             ]);
 
         $response->assertRedirect(route('admin.orders.show', $this->order->id));
         $this->assertDatabaseHas('orders', [
             'id' => $this->order->id,
-            'status' => 'delivered'
+            'status' => 'delivered',
         ]);
     }
 
@@ -93,7 +97,7 @@ class OrderTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->delete(route('admin.orders.destroy', $this->order->id));
 
-        $response->assertSessionHas('error', 'لا يمكن حذف طلب قد تم شحنه أو تسليمه.');
+        $response->assertSessionHas('error', 'لا يمكن حذف الطلبات المكتملة أو المشحونة');
         $this->assertDatabaseHas('orders', ['id' => $this->order->id]);
     }
 }

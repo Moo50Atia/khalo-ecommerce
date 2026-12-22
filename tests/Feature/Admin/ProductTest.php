@@ -16,7 +16,9 @@ class ProductTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected Vendor $vendor;
+
     protected Category $category;
 
     protected function setUp(): void
@@ -34,25 +36,39 @@ class ProductTest extends TestCase
     public function test_admin_can_create_product_with_image()
     {
         Storage::fake('public');
-        $file = UploadedFile::fake()->image('product.jpg');
+        $file = UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/8ioAAAAASUVORK5CYII='));
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.products.store'), [
                 'name' => 'New Product',
                 'description' => 'Description goes here',
+                'short_description' => 'Short description',
                 'price' => 199.99,
                 'category_id' => $this->category->id,
                 'vendor_id' => $this->vendor->id,
                 'is_active' => true,
-                'image' => $file
+                'image' => $file,
             ]);
 
-        $response->assertRedirect(); // Likely redirects to variant creation
+        $response->assertRedirect(route('admin.products.index'));
         $this->assertDatabaseHas('products', ['name' => 'New Product', 'vendor_id' => $this->vendor->id]);
 
         $product = Product::where('name', 'New Product')->first();
         $this->assertNotNull($product->image);
         Storage::disk('public')->assertExists($product->image->url);
+    }
+
+    public function test_product_form_includes_required_catalog_fields()
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.products.create'));
+
+        $response->assertOk()
+            ->assertViewIs('admin.products.create')
+            ->assertSee('name="category_id"', false)
+            ->assertSee('name="vendor_id"', false)
+            ->assertSee('name="short_description"', false)
+            ->assertSee($this->category->name)
+            ->assertSee($this->vendor->store_name);
     }
 
     public function test_admin_can_update_product()
@@ -63,13 +79,15 @@ class ProductTest extends TestCase
             ->put(route('admin.products.update', $product->id), [
                 'name' => 'Updated Name',
                 'price' => 250.00,
-                'description' => 'New description'
+                'description' => 'New description',
+                'short_description' => 'Updated summary',
+                'category_id' => $this->category->id,
             ]);
 
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
             'name' => 'Updated Name',
-            'price' => 250.00
+            'price' => 250.00,
         ]);
     }
 

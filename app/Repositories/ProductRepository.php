@@ -12,7 +12,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
 {
     protected function getModel(): Product
     {
-        return new Product();
+        return new Product;
     }
 
     public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator
@@ -25,8 +25,8 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
             $query->where(function ($q) use ($filters) {
-                $q->where('name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('description', 'like', '%' . $filters['search'] . '%');
+                $q->where('name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['search'].'%');
             });
         }
 
@@ -79,6 +79,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function getTopRated(int $limit = 5): Collection
     {
         return $this->resetQuery()
+            ->where('is_active', true)
             ->withAvg('productReviews', 'rating')
             ->with(['image'])
             ->orderByDesc('product_reviews_avg_rating')
@@ -89,6 +90,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function getWithAverageRating(): Collection
     {
         return $this->resetQuery()
+            ->where('is_active', true)
             ->withAvg('productReviews', 'rating')
             ->orderByDesc('product_reviews_avg_rating')
             ->get();
@@ -97,6 +99,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function getByCategory(int $categoryId): Collection
     {
         return $this->resetQuery()
+            ->where('is_active', true)
             ->where('category_id', $categoryId)
             ->with(['vendor', 'category', 'image'])
             ->get();
@@ -105,6 +108,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function getByVendor(int $vendorId): Collection
     {
         return $this->resetQuery()
+            ->where('is_active', true)
             ->where('vendor_id', $vendorId)
             ->with(['category', 'variants', 'image'])
             ->get();
@@ -114,10 +118,11 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     {
         return $this->resetQuery()
             ->getQuery()
+            ->where('is_active', true)
             ->where(function ($q) use ($query) {
-                $q->where('name', 'like', '%' . $query . '%')
-                    ->orWhere('description', 'like', '%' . $query . '%')
-                    ->orWhere('short_description', 'like', '%' . $query . '%');
+                $q->where('name', 'like', '%'.$query.'%')
+                    ->orWhere('description', 'like', '%'.$query.'%')
+                    ->orWhere('short_description', 'like', '%'.$query.'%');
             })
             ->with(['vendor', 'category', 'image'])
             ->get();
@@ -127,6 +132,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     {
         return $this->resetQuery()
             ->getQuery()
+            ->where('is_active', true)
             ->whereHas('variants', function ($q) {
                 $q->where('stock', '>', 0);
             })
@@ -189,19 +195,19 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             ->with(['vendor.user', 'category', 'image', 'productReviews']);
 
         // Apply filters
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('description', 'like', '%' . $search . '%');
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('description', 'like', '%'.$search.'%');
             });
         }
 
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (!empty($filters['vendor_id'])) {
+        if (! empty($filters['vendor_id'])) {
             $query->where('vendor_id', $filters['vendor_id']);
         }
 
@@ -230,6 +236,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function getByPriceRange(float $minPrice, float $maxPrice): Collection
     {
         return $this->resetQuery()
+            ->where('is_active', true)
             ->where('price', '>=', $minPrice)
             ->where('price', '<=', $maxPrice)
             ->with(['vendor', 'category', 'image'])
@@ -257,8 +264,8 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
             $query->where(function ($q) use ($filters) {
-                $q->where('name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('description', 'like', '%' . $filters['search'] . '%');
+                $q->where('name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['search'].'%');
             });
         }
 
@@ -296,6 +303,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             ->get()
             ->map(function ($product) {
                 $product->total_stock = $product->variants->sum('stock');
+
                 return $product;
             });
     }

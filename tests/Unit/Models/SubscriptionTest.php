@@ -3,8 +3,8 @@
 namespace Tests\Unit\Models;
 
 use App\Models\Subscription;
-use PHPUnit\Framework\TestCase;
 use Carbon\Carbon;
+use Tests\TestCase;
 
 class SubscriptionTest extends TestCase
 {
@@ -12,7 +12,7 @@ class SubscriptionTest extends TestCase
     {
         $subscription = new Subscription([
             'status' => 'active',
-            'end_date' => Carbon::now()->addDays(5)
+            'end_date' => Carbon::now()->addDays(5),
         ]);
 
         $this->assertTrue($subscription->isActive());
@@ -22,7 +22,7 @@ class SubscriptionTest extends TestCase
     {
         $subscription = new Subscription([
             'status' => 'canceled',
-            'end_date' => Carbon::now()->addDays(5)
+            'end_date' => Carbon::now()->addDays(5),
         ]);
 
         $this->assertFalse($subscription->isActive());
@@ -32,7 +32,7 @@ class SubscriptionTest extends TestCase
     {
         $subscription = new Subscription([
             'status' => 'active',
-            'end_date' => Carbon::now()->subDay()
+            'end_date' => Carbon::now()->subDay(),
         ]);
 
         $this->assertFalse($subscription->isActive());

@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
         
         <div class="flex items-center space-x-8">
-            <a href="/" class="text-primary font-bold text-xl">MyShop</a>
+            <a href="/" class="text-primary font-bold text-xl">{{ config('app.name') }}</a>
 
             <div class="hidden md:flex space-x-6">
                 <a href="{{route("products.index")}}" class="hover:text-primary">Products</a>

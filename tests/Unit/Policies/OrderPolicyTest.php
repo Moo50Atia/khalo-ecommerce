@@ -17,7 +17,7 @@ class OrderPolicyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->policy = new OrderPolicy();
+        $this->policy = new OrderPolicy;
     }
 
     protected function tearDown(): void
@@ -26,57 +26,39 @@ class OrderPolicyTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_view_any_returns_true()
+    public function test_view_any_returns_true(): void
     {
-        $user = Mockery::mock(User::class);
-        $this->assertTrue($this->policy->viewAny($user));
+        $this->assertTrue($this->policy->viewAny(new User));
     }
 
-    public function test_view_returns_true_for_admin()
+    public function test_view_returns_true_for_admin(): void
     {
-        $user = Mockery::mock(User::class);
-        $user->role = 'admin';
-        $order = Mockery::mock(Order::class);
+        $this->assertTrue($this->policy->view(new User(['role' => 'admin']), new Order));
+    }
 
+    public function test_view_returns_true_for_order_owner(): void
+    {
+        $user = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $order = (new Order)->forceFill(['user_id' => 1]);
         $this->assertTrue($this->policy->view($user, $order));
     }
 
-    public function test_view_returns_true_for_order_owner()
+    public function test_view_returns_false_for_another_user(): void
     {
-        $user = Mockery::mock(User::class);
-        $user->role = 'user';
-        $user->id = 1;
-
-        $order = Mockery::mock(Order::class);
-        $order->user_id = 1;
-
-        $this->assertTrue($this->policy->view($user, $order));
-    }
-
-    public function test_view_returns_false_for_another_user()
-    {
-        $user = Mockery::mock(User::class);
-        $user->role = 'user';
-        $user->id = 1;
-
-        $order = Mockery::mock(Order::class);
-        $order->user_id = 2;
-
+        $user = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $order = (new Order)->forceFill(['user_id' => 2]);
         $this->assertFalse($this->policy->view($user, $order));
     }
 
-    public function test_view_returns_true_for_vendor_if_owns_product()
+    public function test_view_returns_true_for_vendor_if_owns_product(): void
     {
-        $vendor = Mockery::mock(Vendor::class);
+        $vendor = new Vendor;
         $vendor->id = 10;
-
-        $user = Mockery::mock(User::class);
-        $user->role = 'vendor';
-        $user->vendor = $vendor;
+        $user = new User(['role' => 'vendor']);
+        $user->setRelation('vendor', $vendor);
 
         $order = Mockery::mock(Order::class);
         $itemsRelation = Mockery::mock(HasMany::class);
-
         $order->shouldReceive('items')->andReturn($itemsRelation);
         $itemsRelation->shouldReceive('where')->with('vendor_id', 10)->andReturnSelf();
         $itemsRelation->shouldReceive('exists')->andReturn(true);
@@ -84,35 +66,22 @@ class OrderPolicyTest extends TestCase
         $this->assertTrue($this->policy->view($user, $order));
     }
 
-    public function test_update_returns_true_for_admin()
+    public function test_update_returns_true_for_admin(): void
     {
-        $user = Mockery::mock(User::class);
-        $user->role = 'admin';
-        $order = Mockery::mock(Order::class);
-
-        $this->assertTrue($this->policy->update($user, $order));
+        $this->assertTrue($this->policy->update((new User)->forceFill(['role' => 'admin']), new Order));
     }
 
-    public function test_update_returns_false_for_user()
+    public function test_customer_can_update_only_own_pending_order(): void
     {
-        $user = Mockery::mock(User::class);
-        $user->role = 'user';
-        $order = Mockery::mock(Order::class);
-
-        $this->assertFalse($this->policy->update($user, $order));
+        $customer = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $this->assertTrue($this->policy->update($customer, (new Order)->forceFill(['user_id' => 1, 'status' => 'pending'])));
+        $this->assertFalse($this->policy->update($customer, (new Order)->forceFill(['user_id' => 1, 'status' => 'processing'])));
+        $this->assertFalse($this->policy->update($customer, (new Order)->forceFill(['user_id' => 2, 'status' => 'pending'])));
     }
 
-    public function test_delete_returns_true_only_for_admin()
+    public function test_delete_returns_true_only_for_admin(): void
     {
-        $admin = Mockery::mock(User::class);
-        $admin->role = 'admin';
-
-        $user = Mockery::mock(User::class);
-        $user->role = 'user';
-
-        $order = Mockery::mock(Order::class);
-
-        $this->assertTrue($this->policy->delete($admin, $order));
-        $this->assertFalse($this->policy->delete($user, $order));
+        $this->assertTrue($this->policy->delete((new User)->forceFill(['role' => 'admin']), new Order));
+        $this->assertFalse($this->policy->delete((new User)->forceFill(['role' => 'user']), new Order));
     }
 }

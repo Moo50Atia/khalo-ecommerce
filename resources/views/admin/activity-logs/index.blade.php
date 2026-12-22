@@ -25,9 +25,9 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-700 font-bold text-xs">
-                                    {{ substr($log->user->name ?? 'S', 0, 1) }}
+                                    {{ substr($log->causer->name ?? 'S', 0, 1) }}
                                 </div>
-                                <span class="font-medium text-gray-900">{{ $log->user->name ?? 'System' }}</span>
+                                <span class="font-medium text-gray-900">{{ $log->causer->name ?? 'System' }}</span>
                             </div>
                         </td>
                         <td class="px-6 py-4">
@@ -42,7 +42,7 @@
                             {{ $log->created_at->diffForHumans() }}
                         </td>
                         <td class="px-6 py-4">
-                            @if($log->new_values)
+                            @if($log->properties)
                             <button onclick="showDetails('{{ $log->id }}')" class="text-indigo-600 hover:text-indigo-800 text-sm font-bold">عرض الـ JSON</button>
                             @else
                             <span class="text-gray-400 text-xs">لا توجد قيم</span>

@@ -1,0 +1,25 @@
+config:
+  name: Khalo public HTTP smoke
+  base_url: http://127.0.0.1:18934
+teststeps:
+  - name: Home
+    request:
+      method: GET
+      url: /
+    validate:
+      - eq: [status_code, 200]
+      - contains: [body, "Browse products"]
+  - name: Catalog
+    request:
+      method: GET
+      url: /products
+    validate:
+      - eq: [status_code, 200]
+      - contains: [body, "Search products"]
+  - name: Login
+    request:
+      method: GET
+      url: /login
+    validate:
+      - eq: [status_code, 200]
+      - contains: [body, 'name="email"']

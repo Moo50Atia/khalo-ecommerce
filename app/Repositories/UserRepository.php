@@ -6,13 +6,12 @@ use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Carbon\Carbon;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
     protected function getModel(): User
     {
-        return new User();
+        return new User;
     }
 
     public function getByRole(string $role): Collection
@@ -66,6 +65,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->with(['addresses', 'vendor'])
             ->get();
     }
+
     public function getByRoleAndStatus(string $role, string $status): Collection
     {
         return $this->resetQuery()
@@ -91,9 +91,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         return $this->resetQuery()
             ->getQuery()
             ->where(function ($q) use ($query) {
-                $q->where('name', 'like', '%' . $query . '%')
-                    ->orWhere('email', 'like', '%' . $query . '%')
-                    ->orWhere('phone', 'like', '%' . $query . '%');
+                $q->where('name', 'like', '%'.$query.'%')
+                    ->orWhere('email', 'like', '%'.$query.'%')
+                    ->orWhere('phone', 'like', '%'.$query.'%');
             })
             ->with(['addresses', 'vendor'])
             ->get();
@@ -162,7 +162,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         return $this->getByStatus('inactive');
     }
 
-    public function getForAdmin(\App\Models\User $user, array $filters = []): LengthAwarePaginator
+    public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator
     {
         $this->resetQuery();
 
@@ -174,9 +174,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
             $query->where(function ($q) use ($filters) {
-                $q->where('name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('email', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('phone', 'like', '%' . $filters['search'] . '%');
+                $q->where('name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('email', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('phone', 'like', '%'.$filters['search'].'%');
             });
         }
 
@@ -280,7 +280,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->with(['addresses', 'vendor'])
             ->get()
             ->map(function ($user) {
-                $user->email_verified = !is_null($user->email_verified_at);
+                $user->email_verified = ! is_null($user->email_verified_at);
+
                 return $user;
             });
     }
@@ -291,7 +292,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function getByPhonePattern(string $pattern): Collection
     {
         return $this->resetQuery()
-            ->where('phone', 'like', '%' . $pattern . '%')
+            ->where('phone', 'like', '%'.$pattern.'%')
             ->with(['addresses', 'vendor'])
             ->get();
     }
@@ -309,16 +310,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
     public function getRoles(): Collection
     {
-        return $this->model->newQuery()
+        return new Collection($this->model->newQuery()
             ->distinct()
-            ->pluck('role');
+            ->pluck('role')->all());
     }
 
     public function getStatuses(): Collection
     {
-        return $this->model->newQuery()
+        return new Collection($this->model->newQuery()
             ->distinct()
-            ->pluck('status');
+            ->pluck('status')->all());
     }
 
     public function getAuthorsList(): Collection
@@ -333,28 +334,38 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function getWishlist(int $userId): Collection
     {
         $user = $this->find($userId);
-        return $user ? $user->wishlists()->with('product')->get() : new Collection();
+
+        return $user ? $user->wishlists()->with('product')->get() : new Collection;
     }
 
     public function addToWishlist(int $userId, int $productId): bool
     {
         $user = $this->find($userId);
-        if (!$user) return false;
+        if (! $user) {
+            return false;
+        }
         $user->wishlists()->firstOrCreate(['product_id' => $productId]);
+
         return true;
     }
 
     public function removeFromWishlist(int $userId, int $productId): bool
     {
         $user = $this->find($userId);
-        if (!$user) return false;
+        if (! $user) {
+            return false;
+        }
+
         return $user->wishlists()->where('product_id', $productId)->delete() > 0;
     }
 
     public function inWishlist(int $userId, int $productId): bool
     {
         $user = $this->find($userId);
-        if (!$user) return false;
+        if (! $user) {
+            return false;
+        }
+
         return $user->wishlists()->where('product_id', $productId)->exists();
     }
 }

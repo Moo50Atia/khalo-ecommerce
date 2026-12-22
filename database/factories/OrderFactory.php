@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Order;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use App\Models\Vendor;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Order>
+ * @extends Factory<Order>
  */
 class OrderFactory extends Factory
 {
@@ -19,7 +20,8 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'order_number' => 'ORD-' . strtoupper(Str::random(8)),
+            'user_id' => User::factory(),
+            'order_number' => 'ORD-'.strtoupper(Str::random(8)),
             'status' => fake()->randomElement(['pending', 'processing', 'shipped', 'delivered', 'canceled', 'refunded']),
             'total_amount' => 0, // Will be calculated from order items
             'discount_amount' => 0, // Will be calculated

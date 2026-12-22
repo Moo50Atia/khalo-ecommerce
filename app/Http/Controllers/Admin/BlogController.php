@@ -3,18 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CreateBlogRequest;
 use App\Models\Blog;
 use App\Models\Image;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\CreateBlogRequest;
 use App\Models\User;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class BlogController extends Controller
 {
     protected $blogRepository;
+
     protected $userRepository;
 
     public function __construct(
@@ -24,6 +25,7 @@ class BlogController extends Controller
         $this->blogRepository = $blogRepository;
         $this->userRepository = $userRepository;
     }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -37,7 +39,7 @@ class BlogController extends Controller
             'author' => $request->get('author'),
             'date_from' => $request->get('date_from'),
             'date_to' => $request->get('date_to'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
         // Get statistics using repository
@@ -47,7 +49,7 @@ class BlogController extends Controller
         // Note: getAuthorsForAdmin in repo might strictly filter based on existing blogs.
         // User might want list of ALL potential authors here?
         // Existing code used getAuthorsForAdmin. Let's stick to it if it exists, or use getAuthorsList if general.
-        // getAuthorsForAdmin implies authors of EXISTING blogs. 
+        // getAuthorsForAdmin implies authors of EXISTING blogs.
         // Let's use getAuthorsForAdmin (assuming it uses the efficient query or we optimized it? We didn't check BlogRepository yet for that method).
         // Safest is to use the optimized users list if we want to filter by potentially ANY author.
         // But dashboard filter usually lists authors who actually have blogs.
@@ -84,8 +86,8 @@ class BlogController extends Controller
             'short_description' => $request->get('short_description'),
             'content' => $request->get('content'),
             'author_id' => $request->get('author_id') ?: $user->id,
-            'is_published' => $request->has('is_published'),
-            'published_at' => $request->has('is_published') ? now() : null,
+            'is_published' => $request->boolean('is_published'),
+            'published_at' => $request->boolean('is_published') ? now() : null,
         ]);
 
         // Handle cover image upload
@@ -96,7 +98,7 @@ class BlogController extends Controller
                 'url' => $imagePath,
                 'type' => 'cover',
                 'imageable_type' => Blog::class,
-                'imageable_id' => $blog->id
+                'imageable_id' => $blog->id,
             ]);
         }
 
@@ -107,14 +109,16 @@ class BlogController extends Controller
     {
         $this->authorize('view', $blog);
 
-        return view('public.blogs.show', compact('blog'));
+        return view('admin.blogs.show', compact('blog'));
     }
 
     public function edit(Blog $blog)
     {
         $this->authorize('update', $blog);
 
-        return view('public.blogs.edit', compact('blog'));
+        $authors = $this->userRepository->getAuthorsList();
+
+        return view('admin.blogs.edit', compact('blog', 'authors'));
     }
 
     public function update(CreateBlogRequest $request, Blog $blog)
@@ -128,8 +132,8 @@ class BlogController extends Controller
             'short_description' => $request->get('short_description'),
             'content' => $request->get('content'),
             'author_id' => $request->get('author_id') ?: $user->id,
-            'is_published' => $request->has('is_published'),
-            'published_at' => $request->has('is_published') ? now() : null,
+            'is_published' => $request->boolean('is_published'),
+            'published_at' => $request->boolean('is_published') ? now() : null,
         ]);
 
         // Handle cover image upload
@@ -145,7 +149,7 @@ class BlogController extends Controller
                 'url' => $imagePath,
                 'type' => 'cover',
                 'imageable_type' => Blog::class,
-                'imageable_id' => $blog->id
+                'imageable_id' => $blog->id,
             ]);
         }
 
@@ -158,6 +162,7 @@ class BlogController extends Controller
 
         // Use repository to delete blog
         $this->blogRepository->delete($blog->id);
+
         return redirect()->route('admin.blogs.index')->with('success', 'تم حذف المدونة بنجاح');
     }
 }

@@ -2,23 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\Image;
 use App\Traits\AdminScopeable;
 use App\Traits\HasActivityLog;
+use Database\Factories\VendorFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Support\Str;
 
 class Vendor extends Model
 {
-    /** @use HasFactory<\Database\Factories\VendorFactory> */
-    use HasFactory, AdminScopeable, HasActivityLog;
+    /** @use HasFactory<VendorFactory> */
+    use AdminScopeable, HasActivityLog, HasFactory;
 
     protected $fillable = [
-        "store_name",
-        "slug",
-        "description",
-        "commission_rate",
-        "rating",
+        'store_name',
+        'slug',
+        'description',
+        'commission_rate',
+        'rating',
         'email',
         'phone',
         'user_id',
@@ -39,13 +44,13 @@ class Vendor extends Model
         $this->attributes['store_name'] = trim(ucwords(strtolower($value)));
         // Auto-generate slug if not provided
         if (empty($this->attributes['slug'])) {
-            $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+            $this->attributes['slug'] = Str::slug($value);
         }
     }
 
     public function setSlugAttribute($value)
     {
-        $this->attributes['slug'] = \Illuminate\Support\Str::slug($value);
+        $this->attributes['slug'] = Str::slug($value);
     }
 
     public function setDescriptionAttribute($value)
@@ -53,25 +58,25 @@ class Vendor extends Model
         $this->attributes['description'] = trim(strip_tags($value));
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function products()
+    public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
 
-    public function image()
+    public function image(): MorphOne
     {
-        return $this->morphOne(Image::class, "imageable");
+        return $this->morphOne(Image::class, 'imageable');
     }
 
-    public function orders()
+    public function orders(): BelongsToMany
     {
-        return $this->belongsToMany(Order::class, "order_items", "vendor_id", "order_id")
-            ->withPivot(["product_id", "quantity", "price", "variant_id"])
+        return $this->belongsToMany(Order::class, 'order_items', 'vendor_id', 'order_id')
+            ->withPivot(['product_id', 'quantity', 'price', 'variant_id'])
             ->withTimestamps()
             ->distinct();
     }

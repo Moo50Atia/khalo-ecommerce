@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Plan;
 use Illuminate\Database\Seeder;
 
 class PlanSeeder extends Seeder
@@ -12,6 +12,7 @@ class PlanSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        Plan::factory()->create(['name' => 'Monthly', 'type' => 'user', 'duration_days' => 30]);
+        Plan::factory()->create(['name' => 'Annual', 'type' => 'vendor', 'duration_days' => 365]);
     }
 }

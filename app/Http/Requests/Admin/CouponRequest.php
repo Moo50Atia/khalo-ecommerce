@@ -16,16 +16,16 @@ class CouponRequest extends FormRequest
         $couponId = $this->route('coupon') ? $this->route('coupon')->id : null;
 
         return [
-            'code' => 'required|string|max:50|unique:coupons,code,' . $couponId,
+            'code' => 'required|string|max:50|unique:coupons,code,'.$couponId,
             'discount_type' => 'required|in:percentage,fixed_amount',
-            'discount_value' => 'required|numeric|min:0',
+            'discount_value' => 'required|numeric|min:0'.($this->input('discount_type') === 'percentage' ? '|max:100' : ''),
             'min_order_amount' => 'nullable|numeric|min:0',
             'max_uses' => 'nullable|integer|min:1',
             'valid_from' => 'nullable|date',
             'valid_to' => 'nullable|date|after_or_equal:valid_from',
-            'is_active' => 'required|boolean',
-            'description' => 'nullable|string|max:500',
-            'product_id' => 'nullable|exists:products,id'
+            'is_active' => 'sometimes|boolean',
+            'description' => 'required|string|max:255',
+            'product_id' => 'nullable|exists:products,id',
         ];
     }
 }

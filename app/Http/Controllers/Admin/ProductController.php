@@ -3,23 +3,26 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use App\Models\Vendor;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Product;
 use App\Http\Requests\CreateProductRequest;
-use App\Services\ImageUploadService;
-use App\Services\SearchFilterService;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Vendor;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Repositories\Contracts\VendorRepositoryInterface;
-
+use App\Services\ImageUploadService;
+use App\Services\SearchFilterService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
     protected $imageUploadService;
+
     protected $searchFilterService;
+
     protected $productRepository;
+
     protected $vendorRepository;
 
     public function __construct(
@@ -33,6 +36,7 @@ class ProductController extends Controller
         $this->productRepository = $productRepository;
         $this->vendorRepository = $vendorRepository;
     }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -46,7 +50,7 @@ class ProductController extends Controller
             'min_price' => $request->get('min_price'),
             'max_price' => $request->get('max_price'),
             'sort_by' => $request->get('sort_by'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
         // Get statistics using repository
@@ -68,7 +72,10 @@ class ProductController extends Controller
 
     public function create()
     {
-        return view('admin.products.create');
+        $categories = Category::orderBy('name')->get();
+        $vendors = Vendor::orderBy('store_name')->get();
+
+        return view('admin.products.create', compact('categories', 'vendors'));
     }
 
     public function store(CreateProductRequest $request)
@@ -77,14 +84,19 @@ class ProductController extends Controller
         $product = $this->productRepository->create([
             'name' => $request->get('name'),
             'description' => $request->get('description'),
+            'price' => $request->get('price'),
+            'category_id' => $request->get('category_id'),
             'vendor_id' => $request->get('vendor_id'),
-            'is_active' => $request->has('is_active'),
+            'is_active' => $request->boolean('is_active'),
             'short_description' => $request->get('short_description'),
         ]);
 
         // Handle image uploads using service
+        if ($request->hasFile('image')) {
+            $this->imageUploadService->uploadSingleImage($request->file('image'), $product, 'card');
+        }
         if ($request->hasFile('images')) {
-            $this->imageUploadService->uploadMultipleImages($request->file('images'), $product, 'product');
+            $this->imageUploadService->uploadMultipleImages($request->file('images'), $product, 'detail');
         }
 
         return redirect()->route('admin.products.index')->with('success', 'تم إنشاء المنتج بنجاح');
@@ -97,10 +109,10 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        // Get vendors using repository
-        $vendors1 = $this->vendorRepository->getVendorList();
+        $categories = Category::orderBy('name')->get();
+        $vendors = Vendor::orderBy('store_name')->get();
 
-        return view('public.products.edit', compact('product', "vendors1"));
+        return view('admin.products.edit', compact('product', 'categories', 'vendors'));
     }
 
     public function update(CreateProductRequest $request, Product $product)
@@ -109,17 +121,19 @@ class ProductController extends Controller
         $this->productRepository->update($product->id, [
             'name' => $request->get('name'),
             'description' => $request->get('description'),
+            'price' => $request->get('price'),
             'category_id' => $request->get('category_id'),
             'vendor_id' => $request->get('vendor_id'),
-            'is_active' => $request->has('is_active'),
-            'sku' => $request->get('sku'),
-            'meta_title' => $request->get('meta_title'),
-            'meta_description' => $request->get('meta_description'),
+            'is_active' => $request->boolean('is_active'),
+            'short_description' => $request->get('short_description'),
         ]);
 
         // Handle image uploads using service
+        if ($request->hasFile('image')) {
+            $this->imageUploadService->updateOrCreateImage($request->file('image'), $product, 'card');
+        }
         if ($request->hasFile('images')) {
-            $this->imageUploadService->uploadMultipleImages($request->file('images'), $product, 'product');
+            $this->imageUploadService->uploadMultipleImages($request->file('images'), $product, 'detail');
         }
 
         return redirect()->route('admin.products.show', $product)->with('success', 'تم تحديث المنتج بنجاح');
@@ -140,6 +154,7 @@ class ProductController extends Controller
 
         // Use repository to delete product
         $this->productRepository->delete($product->id);
+
         return redirect()->route('admin.products.index')->with('success', 'تم حذف المنتج بنجاح');
     }
 }

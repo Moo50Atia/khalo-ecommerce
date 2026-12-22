@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamp('valid_to')->nullable();
             $table->decimal('min_order_amount', 12, 2)->nullable();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('product_id')->constrained()->onDelete('cascade')->nullable();
+            $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamps();
         });
     }

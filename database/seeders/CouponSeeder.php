@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\Coupon;
@@ -12,10 +13,9 @@ class CouponSeeder extends Seeder
         $products = Product::pluck('id')->toArray();
 
         Coupon::factory(10)->create()->each(function ($coupon) use ($products) {
-            $randomProductId = fake()->randomElement($products);
-            $coupon->product_id = $randomProductId;
-            $coupon->save();
+            if ($products !== []) {
+                $coupon->update(['product_id' => fake()->randomElement($products)]);
+            }
         });
     }
 }
-

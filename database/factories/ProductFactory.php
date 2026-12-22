@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
+use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Product>
+ * @extends Factory<Product>
  */
 class ProductFactory extends Factory
 {
@@ -16,6 +17,7 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         $name = fake()->word();
+
         return [
             'name' => $name,
             'description' => fake()->paragraph(),
@@ -25,7 +27,8 @@ class ProductFactory extends Factory
             'weight' => fake()->randomFloat(2, 0.5, 5),
             'dimensions' => json_encode(['width' => 10, 'height' => 20, 'depth' => 5]),
             'short_description' => fake()->sentence(),
-            'category_id' => Category::inRandomOrder()->first()->id,
+            'category_id' => Category::factory(),
+            'vendor_id' => Vendor::factory(),
         ];
     }
 

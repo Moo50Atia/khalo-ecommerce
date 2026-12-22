@@ -54,8 +54,8 @@
                         <span class="text-sm font-bold text-indigo-600">{{ $category->products_count ?? 0 }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $category->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                            {{ $category->status === 'active' ? 'نشط' : 'غير نشط' }}
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $category->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                            {{ $category->is_active ? 'نشط' : 'غير نشط' }}
                         </span>
                     </td>
                     <td class="px-6 py-4">

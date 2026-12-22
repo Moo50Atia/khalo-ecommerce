@@ -3,18 +3,20 @@
 namespace App\Repositories;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
-use App\Repositories\Contracts\OrderRepositoryInterface;
 // use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Repositories\Contracts\OrderRepositoryInterface;
 use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class OrderRepository extends BaseRepository implements OrderRepositoryInterface
 {
     protected function getModel(): Order
     {
-        return new Order();
+        return new Order;
     }
 
     public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator
@@ -27,10 +29,10 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
             $query->where(function ($q) use ($filters) {
-                $q->where('order_number', 'like', '%' . $filters['search'] . '%')
+                $q->where('order_number', 'like', '%'.$filters['search'].'%')
                     ->orWhereHas('user', function ($userQuery) use ($filters) {
-                        $userQuery->where('name', 'like', '%' . $filters['search'] . '%')
-                            ->orWhere('email', 'like', '%' . $filters['search'] . '%');
+                        $userQuery->where('name', 'like', '%'.$filters['search'].'%')
+                            ->orWhere('email', 'like', '%'.$filters['search'].'%');
                     });
             });
         }
@@ -73,7 +75,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     {
         return $this->resetQuery()
             ->where('user_id', $userId)
-            ->with(['items.product', 'vendor'])
+            ->with(['items.product.image', 'items.variant', 'vendor', 'statusHistory'])
             ->orderBy('created_at', 'desc')
             ->get();
     }
@@ -190,7 +192,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->get();
     }
 
-    public function getTotalSales(User $user = null): float
+    public function getTotalSales(?User $user = null): float
     {
         $query = $this->resetQuery()->getQuery();
 
@@ -201,7 +203,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         return $query->sum('grand_total');
     }
 
-    public function getCountByStatus(string $status, User $user = null): int
+    public function getCountByStatus(string $status, ?User $user = null): int
     {
         $query = $this->resetQuery()->getQuery()->where('status', $status);
 
@@ -212,7 +214,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         return $query->count();
     }
 
-    public function getDashboardData(User $user = null): array
+    public function getDashboardData(?User $user = null): array
     {
         $query = $this->model->newQuery();
 
@@ -242,7 +244,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             'pending',
             $today,
             $startOfMonth,
-            $startOfMonth
+            $startOfMonth,
         ])
             ->first();
 
@@ -263,7 +265,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     public function updateStatus(int $orderId, string $status): bool
     {
         $order = $this->find($orderId);
-        if (!$order) {
+        if (! $order) {
             return false;
         }
 
@@ -273,7 +275,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     public function updatePaymentStatus(int $orderId, string $paymentStatus): bool
     {
         $order = $this->find($orderId);
-        if (!$order) {
+        if (! $order) {
             return false;
         }
 
@@ -321,46 +323,38 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->filter()
             ->values();
     }
-    public function getTotalRevenue(User $user = null): float
+
+    public function getTotalRevenue(?User $user = null): float
     {
         return $this->resetQuery()->getQuery()->where('status', '!=', 'cancelled')->sum('grand_total');
     }
 
-    public function getPendingOrder(int $userId): ?\App\Models\Order
+    public function getPendingOrder(int $userId): ?Order
     {
         return $this->resetQuery()
             ->where('user_id', $userId)
             ->where('status', 'pending')
-            ->with(['items.product', 'items.variant'])
+            ->with(['items.product.image', 'items.variant'])
             ->orderByDesc('created_at')
             ->first();
     }
 
-    public function createPendingOrder(int $userId): \App\Models\Order
+    public function createPendingOrder(int $userId): Order
     {
         return $this->create([
             'user_id' => $userId,
             'status' => 'pending',
-            'order_number' => 'ORD-' . strtoupper(\Illuminate\Support\Str::random(8)),
+            'order_number' => 'ORD-'.strtoupper(Str::random(8)),
             'total_amount' => 0,
             'grand_total' => 0,
             'expires_at' => now()->addDay(),
         ]);
     }
 
-    public function addItem(int $orderId, array $data): \App\Models\OrderItem
+    public function addItem(int $orderId, array $data): OrderItem
     {
         $order = $this->find($orderId);
+
         return $order->items()->create($data);
-    }
-
-    public function removeItem(int $itemId): bool
-    {
-        return \App\Models\OrderItem::where('id', $itemId)->delete() > 0;
-    }
-
-    public function updateItem(int $itemId, array $data): bool
-    {
-        return \App\Models\OrderItem::where('id', $itemId)->update($data) > 0;
     }
 }

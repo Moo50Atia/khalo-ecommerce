@@ -33,7 +33,6 @@ return new class extends Migration
 
         // ─── Categories ────────────────────────────────────────
         Schema::table('categories', function (Blueprint $table) {
-            $table->index('parent_id', 'idx_categories_parent_id');
             $table->index('is_active', 'idx_categories_is_active');
         });
 
@@ -57,7 +56,6 @@ return new class extends Migration
         // ─── Subscriptions ─────────────────────────────────────
         Schema::table('subscriptions', function (Blueprint $table) {
             $table->index('status', 'idx_subscriptions_status');
-            $table->index('user_id', 'idx_subscriptions_user_id');
         });
     }
 
@@ -80,7 +78,6 @@ return new class extends Migration
         });
 
         Schema::table('categories', function (Blueprint $table) {
-            $table->dropIndex('idx_categories_parent_id');
             $table->dropIndex('idx_categories_is_active');
         });
 
@@ -100,7 +97,6 @@ return new class extends Migration
 
         Schema::table('subscriptions', function (Blueprint $table) {
             $table->dropIndex('idx_subscriptions_status');
-            $table->dropIndex('idx_subscriptions_user_id');
         });
     }
 };

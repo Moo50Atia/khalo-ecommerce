@@ -2,10 +2,12 @@
 
 namespace App\Repositories\Contracts;
 
-use App\Models\User;
+use App\Models\Order;
 // use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Collection;
+use App\Models\OrderItem;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 interface OrderRepositoryInterface extends RepositoryInterface
 {
@@ -72,17 +74,17 @@ interface OrderRepositoryInterface extends RepositoryInterface
     /**
      * Get total sales amount
      */
-    public function getTotalSales(User $user = null): float;
+    public function getTotalSales(?User $user = null): float;
 
     /**
      * Get orders count by status
      */
-    public function getCountByStatus(string $status, User $user = null): int;
+    public function getCountByStatus(string $status, ?User $user = null): int;
 
     /**
      * Get orders for dashboard
      */
-    public function getDashboardData(User $user = null): array;
+    public function getDashboardData(?User $user = null): array;
 
     /**
      * Update order status
@@ -108,30 +110,21 @@ interface OrderRepositoryInterface extends RepositoryInterface
      * Get payment statuses for admin
      */
     public function getPaymentStatusesForAdmin(User $user): Collection;
-    public function getTotalRevenue(User $user = null): float;
+
+    public function getTotalRevenue(?User $user = null): float;
 
     /**
      * Get pending order (cart) for user
      */
-    public function getPendingOrder(int $userId): ?\App\Models\Order;
+    public function getPendingOrder(int $userId): ?Order;
 
     /**
      * Create a new pending order (cart) for user
      */
-    public function createPendingOrder(int $userId): \App\Models\Order;
+    public function createPendingOrder(int $userId): Order;
 
     /**
      * Add item to order
      */
-    public function addItem(int $orderId, array $data): \App\Models\OrderItem;
-
-    /**
-     * Remove item from order
-     */
-    public function removeItem(int $itemId): bool;
-
-    /**
-     * Update order item details
-     */
-    public function updateItem(int $itemId, array $data): bool;
+    public function addItem(int $orderId, array $data): OrderItem;
 }

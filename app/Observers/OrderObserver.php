@@ -18,11 +18,11 @@ class OrderObserver
 
         // Log the initial status
         OrderStatusHistory::create([
-            'order_id'    => $order->id,
+            'order_id' => $order->id,
             'from_status' => null,
-            'to_status'   => $order->status ?? 'pending',
-            'changed_by'  => Auth::id() ?? 1,
-            'notes'       => 'Order created',
+            'to_status' => $order->status ?? 'pending',
+            'changed_by' => Auth::id(),
+            'notes' => 'Order created',
         ]);
     }
 
@@ -36,11 +36,11 @@ class OrderObserver
         // If status changed, log in order_status_history
         if ($order->isDirty('status')) {
             OrderStatusHistory::create([
-                'order_id'    => $order->id,
+                'order_id' => $order->id,
                 'from_status' => $order->getOriginal('status'),
-                'to_status'   => $order->status,
-                'changed_by'  => Auth::id() ?? 1,
-                'notes'       => null,
+                'to_status' => $order->status,
+                'changed_by' => Auth::id(),
+                'notes' => null,
             ]);
         }
     }

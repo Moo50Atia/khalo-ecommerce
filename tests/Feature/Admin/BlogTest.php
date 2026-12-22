@@ -24,23 +24,23 @@ class BlogTest extends TestCase
     public function test_admin_can_create_blog_with_featured_image()
     {
         Storage::fake('public');
-        $file = UploadedFile::fake()->image('blog.jpg');
+        $file = UploadedFile::fake()->createWithContent('blog.jpg', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/8ioAAAAASUVORK5CYII='));
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.blogs.store'), [
                 'title' => 'Admin Blog Post',
-                'description' => 'Detailed description of the blog post',
-                'category' => 'Technology',
+                'short_description' => 'Detailed description of the blog post',
+                'content' => 'Blog post content',
                 'is_published' => true,
-                'featured_image' => $file
+                'cover_image' => $file,
             ]);
 
         $response->assertRedirect(route('admin.blogs.index'));
         $this->assertDatabaseHas('blogs', ['title' => 'Admin Blog Post']);
 
         $blog = Blog::where('title', 'Admin Blog Post')->first();
-        $this->assertNotNull($blog->image);
-        Storage::disk('public')->assertExists($blog->image->url);
+        $this->assertNotNull($blog->coverImage);
+        Storage::disk('public')->assertExists($blog->coverImage->url);
     }
 
     public function test_admin_can_update_blog()
@@ -50,13 +50,13 @@ class BlogTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->put(route('admin.blogs.update', $blog->id), [
                 'title' => 'Updated Blog Title',
-                'description' => 'Updated content',
-                'category' => 'Lifestyle'
+                'short_description' => 'Updated summary',
+                'content' => 'Updated content',
             ]);
 
         $this->assertDatabaseHas('blogs', [
             'id' => $blog->id,
-            'title' => 'Updated Blog Title'
+            'title' => 'Updated Blog Title',
         ]);
     }
 

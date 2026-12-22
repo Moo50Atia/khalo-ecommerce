@@ -34,7 +34,8 @@ class CategoryTest extends TestCase
         $response = $this->actingAs($this->admin)
             ->post(route('admin.categories.store'), [
                 'name' => 'Fashion',
-                'description' => 'Latest trends'
+                'description' => 'Latest trends',
+                'is_active' => true,
             ]);
 
         $response->assertRedirect(route('admin.categories.index'));
@@ -47,7 +48,7 @@ class CategoryTest extends TestCase
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.categories.store'), [
-                'name' => 'Books'
+                'name' => 'Books',
             ]);
 
         $response->assertSessionHasErrors('name');
@@ -59,7 +60,8 @@ class CategoryTest extends TestCase
 
         $response = $this->actingAs($this->admin)
             ->put(route('admin.categories.update', $category->id), [
-                'name' => 'New Name'
+                'name' => 'New Name',
+                'is_active' => true,
             ]);
 
         $response->assertRedirect(route('admin.categories.index'));
@@ -74,6 +76,6 @@ class CategoryTest extends TestCase
             ->delete(route('admin.categories.destroy', $category->id));
 
         $response->assertRedirect(route('admin.categories.index'));
-        $this->assertSoftDeleted('categories', ['id' => $category->id]);
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
     }
 }

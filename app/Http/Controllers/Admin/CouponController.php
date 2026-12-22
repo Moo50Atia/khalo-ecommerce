@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-
-use App\Models\Coupon;
-use Illuminate\Http\Request;
-use App\Repositories\Contracts\CouponRepositoryInterface;
 use App\Http\Requests\Admin\CouponRequest;
+use App\Models\Coupon;
+use App\Repositories\Contracts\CouponRepositoryInterface;
+use Illuminate\Http\Request;
 
 class CouponController extends Controller
 {
@@ -17,6 +16,7 @@ class CouponController extends Controller
     {
         $this->couponRepository = $couponRepository;
     }
+
     public function index(Request $request)
     {
         // Use repository for coupon filtering and pagination
@@ -27,7 +27,7 @@ class CouponController extends Controller
             'expired' => $request->get('expired'),
             'min_discount' => $request->get('min_discount'),
             'max_discount' => $request->get('max_discount'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
         // Get statistics using repository
@@ -44,6 +44,7 @@ class CouponController extends Controller
     public function store(CouponRequest $request)
     {
         $validated = $request->validated();
+        $validated['is_active'] = $request->boolean('is_active');
 
         // Use repository to create coupon
         $this->couponRepository->create($validated);
@@ -55,6 +56,7 @@ class CouponController extends Controller
     {
         // Load relationships using repository
         $coupon = $this->couponRepository->find($coupon->id);
+
         return view('admin.coupons.show', compact('coupon'));
     }
 
@@ -66,6 +68,7 @@ class CouponController extends Controller
     public function update(CouponRequest $request, Coupon $coupon)
     {
         $validated = $request->validated();
+        $validated['is_active'] = $request->boolean('is_active');
 
         // Use repository to update coupon
         $this->couponRepository->update($coupon->id, $validated);
@@ -77,6 +80,7 @@ class CouponController extends Controller
     {
         // Use repository to delete coupon
         $this->couponRepository->delete($coupon->id);
+
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon deleted successfully');
     }
 }

@@ -2,32 +2,35 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
 use App\Traits\AdminScopeable;
 use App\Traits\HasActivityLog;
+use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Order extends Model
 {
-    /** @use HasFactory<\Database\Factories\OrderFactory> */
-    use HasFactory, AdminScopeable, HasActivityLog;
+    /** @use HasFactory<OrderFactory> */
+    use AdminScopeable, HasActivityLog, HasFactory;
 
     protected $fillable = [
-        "status",
-        "total_amount",
-        "discount_amount",
-        "shipping_amount",
-        "grand_total",
-        "payment_method",
-        "payment_status",
-        "shipping_address",
-        "billing_address",
-        "notes",
-        "order_number",
-        "vendor_id",
-        "user_id",
-        "coupon_id",
+        'status',
+        'total_amount',
+        'discount_amount',
+        'shipping_amount',
+        'grand_total',
+        'payment_method',
+        'payment_status',
+        'shipping_address',
+        'billing_address',
+        'notes',
+        'order_number',
+        'user_id',
+        'expires_at',
     ];
 
     /**
@@ -42,57 +45,82 @@ class Order extends Model
     // Mutators
     public function setTotalAmountAttribute($value)
     {
-        $this->attributes['total_amount'] = round((float)$value, 2);
+        $this->attributes['total_amount'] = round((float) $value, 2);
     }
 
     public function setDiscountAmountAttribute($value)
     {
-        $this->attributes['discount_amount'] = round((float)$value, 2);
+        $this->attributes['discount_amount'] = round((float) $value, 2);
     }
 
     public function setShippingAmountAttribute($value)
     {
-        $this->attributes['shipping_amount'] = round((float)$value, 2);
+        $this->attributes['shipping_amount'] = round((float) $value, 2);
     }
 
     public function setGrandTotalAttribute($value)
     {
-        $this->attributes['grand_total'] = round((float)$value, 2);
+        $this->attributes['grand_total'] = round((float) $value, 2);
     }
 
     public function setOrderNumberAttribute($value)
     {
         if (empty($value)) {
-            $this->attributes['order_number'] = 'ORD-' . strtoupper(uniqid());
+            $this->attributes['order_number'] = 'ORD-'.strtoupper(uniqid());
         } else {
             $this->attributes['order_number'] = $value;
         }
     }
 
     protected $casts = [
-        "shipping_address" => "array",
-        "billing_address"  => "array",
+        'shipping_address' => 'array',
+        'billing_address' => 'array',
+        'total_amount' => 'float',
+        'discount_amount' => 'float',
+        'shipping_amount' => 'float',
+        'grand_total' => 'float',
     ];
 
-    public function user()
+    protected static function booted(): void
+    {
+        static::saving(function (Order $order): void {
+            if ($order->total_amount !== null) {
+                $order->grand_total = (float) $order->total_amount
+                    - (float) ($order->discount_amount ?? 0)
+                    + (float) ($order->shipping_amount ?? 0);
+            }
+        });
+    }
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function items()
+    public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    public function products()
+    public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'order_items')
             ->withPivot('quantity', 'price', 'variant_id')
             ->withTimestamps();
     }
 
-    public function vendor()
+    public function vendor(): HasOneThrough
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->hasOneThrough(Vendor::class, OrderItem::class, 'order_id', 'id', 'id', 'vendor_id');
+    }
+
+    public function vendors(): BelongsToMany
+    {
+        return $this->belongsToMany(Vendor::class, 'order_items', 'order_id', 'vendor_id')->distinct();
+    }
+
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at');
     }
 }

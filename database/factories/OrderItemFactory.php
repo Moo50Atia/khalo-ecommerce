@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\OrderItem>
+ * @extends Factory<OrderItem>
  */
 class OrderItemFactory extends Factory
 {
@@ -17,9 +20,13 @@ class OrderItemFactory extends Factory
     public function definition(): array
     {
         return [
+            'order_id' => Order::factory(),
+            'product_id' => Product::factory(),
+            'vendor_id' => fn (array $attributes) => Product::query()
+                ->findOrFail($attributes['product_id'])->vendor_id,
             'quantity' => fake()->numberBetween(1, 5),
             'price' => fake()->randomFloat(2, 10, 200), // Price range from 10 to 200
-            'variant_id' => null, // Will be set in seeder if variant exists
+            'variant_id' => null,
         ];
     }
 }

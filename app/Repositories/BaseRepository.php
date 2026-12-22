@@ -3,14 +3,15 @@
 namespace App\Repositories;
 
 use App\Repositories\Contracts\RepositoryInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
 
 abstract class BaseRepository implements RepositoryInterface
 {
     protected $model;
+
     protected $query;
 
     public function __construct()
@@ -30,6 +31,7 @@ abstract class BaseRepository implements RepositoryInterface
     protected function resetQuery(): self
     {
         $this->query = $this->model->newQuery();
+
         return $this;
     }
 
@@ -39,6 +41,7 @@ abstract class BaseRepository implements RepositoryInterface
         // If filters are needed, use where(...)->get()
         $result = $this->model->all();
         $this->resetQuery();
+
         return $result;
     }
 
@@ -46,6 +49,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->find($id);
         $this->resetQuery();
+
         return $result;
     }
 
@@ -53,6 +57,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->findOrFail($id);
         $this->resetQuery();
+
         return $result;
     }
 
@@ -60,28 +65,31 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $model = $this->model->create($data);
         $this->resetQuery();
+
         return $model;
     }
 
     public function update(int $id, array $data): bool
     {
         $model = $this->find($id);
-        if (!$model) {
+        if (! $model) {
             return false;
         }
         $result = $model->update($data);
         $this->resetQuery();
+
         return $result;
     }
 
     public function delete(int $id): bool
     {
         $model = $this->find($id);
-        if (!$model) {
+        if (! $model) {
             return false;
         }
         $result = $model->delete();
         $this->resetQuery();
+
         return $result;
     }
 
@@ -89,28 +97,34 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->paginate($perPage);
         $this->resetQuery();
+
         return $result;
     }
 
     public function with(array $relations): self
     {
         $this->query->with($relations);
+
         return $this;
     }
 
-    public function where(string $column, $operator, $value = null): self
+    public function where(string|\Closure $column, $operator = null, $value = null): self
     {
-        if (func_num_args() === 2) {
-            $value = $operator;
-            $operator = '=';
+        if ($column instanceof \Closure) {
+            $this->query->where($column);
+        } elseif (func_num_args() === 2) {
+            $this->query->where($column, $operator);
+        } else {
+            $this->query->where($column, $operator, $value);
         }
-        $this->query->where($column, $operator, $value);
+
         return $this;
     }
 
     public function orderBy(string $column, string $direction = 'asc'): self
     {
         $this->query->orderBy($column, $direction);
+
         return $this;
     }
 
@@ -118,6 +132,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->first();
         $this->resetQuery();
+
         return $result;
     }
 
@@ -125,15 +140,17 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->count();
         $this->resetQuery();
+
         return $result;
     }
 
     /**
      * Apply whereHas condition
      */
-    public function whereHas(string $relation, callable $callback = null): self
+    public function whereHas(string $relation, ?callable $callback = null): self
     {
         $this->query->whereHas($relation, $callback);
+
         return $this;
     }
 
@@ -143,6 +160,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function whereBetween(string $column, array $values): self
     {
         $this->query->whereBetween($column, $values);
+
         return $this;
     }
 
@@ -152,6 +170,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function take(int $limit): self
     {
         $this->query->take($limit);
+
         return $this;
     }
 
@@ -161,6 +180,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function withCount($relations): self
     {
         $this->query->withCount($relations);
+
         return $this;
     }
 
@@ -170,6 +190,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function withAvg($relation, string $column): self
     {
         $this->query->withAvg($relation, $column);
+
         return $this;
     }
 
@@ -179,6 +200,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function withSum($relation, string $column): self
     {
         $this->query->withSum($relation, $column);
+
         return $this;
     }
 
@@ -188,6 +210,7 @@ abstract class BaseRepository implements RepositoryInterface
     public function orderByDesc(string $column): self
     {
         $this->query->orderByDesc($column);
+
         return $this;
     }
 
@@ -198,6 +221,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->avg($column);
         $this->resetQuery();
+
         return $result;
     }
 
@@ -208,6 +232,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->sum($column);
         $this->resetQuery();
+
         return $result;
     }
 
@@ -221,15 +246,17 @@ abstract class BaseRepository implements RepositoryInterface
             $operator = '=';
         }
         $this->query->orWhere($column, $operator, $value);
+
         return $this;
     }
 
     /**
      * Apply whereDoesntHave condition
      */
-    public function whereDoesntHave(string $relation, callable $callback = null): self
+    public function whereDoesntHave(string $relation, ?callable $callback = null): self
     {
         $this->query->whereDoesntHave($relation, $callback);
+
         return $this;
     }
 
@@ -249,6 +276,7 @@ abstract class BaseRepository implements RepositoryInterface
     {
         $result = $this->query->get();
         $this->resetQuery();
+
         return $result;
     }
 }

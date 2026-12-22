@@ -1,30 +1,20 @@
 @extends('layouts.app')
-
-@section('style')
-<style>
-            .form-container { @apply bg-white rounded-lg shadow-md p-6; }
-            .form-group { @apply mb-6; }
-            .form-label { @apply block text-sm font-medium text-gray-700 mb-2; }
-            .form-input { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent; }
-            .form-textarea { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent h-32; }
-            .form-select { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent; }
-            .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-200; }
-            .btn-secondary { @apply bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-md transition-colors duration-200; }
-            .current-image { @apply max-w-xs rounded-lg border border-gray-300; }
-        </style>
-@endsection
-
 @section('content')
-@section('style')
-        <style>
-            .form-container { @apply bg-white rounded-lg shadow-md p-6; }
-            .form-group { @apply mb-6; }
-            .form-label { @apply block text-sm font-medium text-gray-700 mb-2; }
-            .form-input { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent; }
-            .form-textarea { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent h-32; }
-            .form-select { @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent; }
-            .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-200; }
-            .btn-secondary { @apply bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-md transition-colors duration-200; }
-            .current-image { @apply max-w-xs rounded-lg border border-gray-300; }
-        </style>
+    <h1 class="text-2xl font-semibold">Edit post</h1>
+    <form class="my-6 grid max-w-xl gap-4" method="post" enctype="multipart/form-data" action="{{ route('admin.blogs.update', $blog) }}">
+        @csrf
+        @method('put')
+        @foreach($errors->all() as $error)<p class="text-red-700">{{ $error }}</p>@endforeach
+        <label>Title <input class="block w-full rounded" name="title" required value="{{ old('title', $blog->title) }}"></label>
+        <label>Summary <textarea class="block w-full rounded" name="short_description">{{ old('short_description', $blog->short_description) }}</textarea></label>
+        <label>Content <textarea class="block w-full rounded" rows="10" name="content" required>{{ old('content', $blog->content) }}</textarea></label>
+        <label>Author <select name="author_id">
+            @foreach($authors as $author)
+                <option value="{{ $author->id }}" @selected(old('author_id', $blog->author_id) == $author->id)>{{ $author->name }}</option>
+            @endforeach
+        </select></label>
+        <label>Cover <input type="file" name="cover_image" accept="image/png,image/jpeg,image/gif"></label>
+        <label><input type="checkbox" name="is_published" value="1" @checked(old('is_published', $blog->is_published))> Published</label>
+        <button class="rounded bg-indigo-700 px-5 py-3 text-white">Save post</button>
+    </form>
 @endsection

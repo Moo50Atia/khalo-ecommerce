@@ -5,7 +5,6 @@ namespace Tests\Unit\Policies;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Policies\SubscriptionPolicy;
-use Mockery;
 use PHPUnit\Framework\TestCase;
 
 class SubscriptionPolicyTest extends TestCase
@@ -15,21 +14,15 @@ class SubscriptionPolicyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->policy = new SubscriptionPolicy();
-    }
-
-    protected function tearDown(): void
-    {
-        Mockery::close();
-        parent::tearDown();
+        $this->policy = new SubscriptionPolicy;
     }
 
     public function test_view_any_returns_true_for_admin()
     {
-        $admin = Mockery::mock(User::class);
+        $admin = new User;
         $admin->role = 'admin';
 
-        $user = Mockery::mock(User::class);
+        $user = new User;
         $user->role = 'user';
 
         $this->assertTrue($this->policy->viewAny($admin));
@@ -38,18 +31,18 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_view_returns_true_for_admin_or_owner()
     {
-        $admin = Mockery::mock(User::class);
+        $admin = new User;
         $admin->role = 'admin';
 
-        $owner = Mockery::mock(User::class);
+        $owner = new User;
         $owner->role = 'user';
         $owner->id = 1;
 
-        $other = Mockery::mock(User::class);
+        $other = new User;
         $other->role = 'user';
         $other->id = 2;
 
-        $subscription = Mockery::mock(Subscription::class);
+        $subscription = new Subscription;
         $subscription->user_id = 1;
 
         $this->assertTrue($this->policy->view($admin, $subscription));
@@ -59,19 +52,19 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_create_returns_true_for_everyone()
     {
-        $user = Mockery::mock(User::class);
+        $user = new User;
         $this->assertTrue($this->policy->create($user));
     }
 
     public function test_update_returns_true_only_for_admin()
     {
-        $admin = Mockery::mock(User::class);
+        $admin = new User;
         $admin->role = 'admin';
 
-        $user = Mockery::mock(User::class);
+        $user = new User;
         $user->role = 'user';
 
-        $subscription = Mockery::mock(Subscription::class);
+        $subscription = new Subscription;
 
         $this->assertTrue($this->policy->update($admin, $subscription));
         $this->assertFalse($this->policy->update($user, $subscription));
@@ -79,13 +72,13 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_delete_returns_true_only_for_admin()
     {
-        $admin = Mockery::mock(User::class);
+        $admin = new User;
         $admin->role = 'admin';
 
-        $user = Mockery::mock(User::class);
+        $user = new User;
         $user->role = 'user';
 
-        $subscription = Mockery::mock(Subscription::class);
+        $subscription = new Subscription;
 
         $this->assertTrue($this->policy->delete($admin, $subscription));
         $this->assertFalse($this->policy->delete($user, $subscription));

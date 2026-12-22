@@ -2,10 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Plan;
+use App\Models\Subscription;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Subscription>
+ * @extends Factory<Subscription>
  */
 class SubscriptionFactory extends Factory
 {
@@ -17,7 +20,8 @@ class SubscriptionFactory extends Factory
     public function definition(): array
     {
         return [
-            'plan_id' => 1,
+            'user_id' => User::factory(),
+            'plan_id' => Plan::factory(),
             'status' => 'active',
             'start_date' => now(),
             'end_date' => now()->addMonth(),

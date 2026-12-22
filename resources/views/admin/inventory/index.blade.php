@@ -34,10 +34,10 @@
                         {{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}
                     </td>
                     <td class="px-6 py-4">
-                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
-                            {{ $movement->type === 'in' ? 'bg-green-100 text-green-800' : 
-                               ($movement->type === 'out' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
-                            {{ strtoupper($movement->type) }}
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                            {{ $movement->movement_type === 'in' ? 'bg-green-100 text-green-800' :
+                               ($movement->movement_type === 'out' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
+                            {{ $movement->movement_type === 'in' ? 'Stock added' : strtoupper($movement->movement_type) }}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">
@@ -47,7 +47,7 @@
                         {{ $movement->created_at->format('Y-m-d H:i') }}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-400">
-                        {{ Str::limit($movement->notes, 30) }}
+                        {{ Str::limit($movement->reference_type, 30) }}
                     </td>
                 </tr>
                 @empty

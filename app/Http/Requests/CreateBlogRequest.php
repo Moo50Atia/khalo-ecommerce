@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateBlogRequest extends FormRequest
@@ -17,16 +18,16 @@ class CreateBlogRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
             //
             'title' => 'required|string|max:255',
-            'short_description' => 'nullable|string|max:500',
+            'short_description' => 'nullable|string|max:255',
             'content' => 'required|string',
-            'author_id' => 'nullable',
+            'author_id' => 'nullable|integer|exists:users,id',
             'is_published' => 'boolean',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
