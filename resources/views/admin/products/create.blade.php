@@ -100,17 +100,6 @@
                         @error('category_id')<p class="error-message">{{ $message }}</p>@enderror
                     </div>
 
-                    <div class="form-group">
-                        <label for="vendor_id" class="form-label">المتجر</label>
-                        <select id="vendor_id" name="vendor_id" class="form-input">
-                            <option value="">اختر المتجر</option>
-                            @foreach($vendors as $vendor)
-                                <option value="{{ $vendor->id }}" @selected(old('vendor_id') == $vendor->id)>{{ $vendor->store_name }}</option>
-                            @endforeach
-                        </select>
-                        @error('vendor_id')<p class="error-message">{{ $message }}</p>@enderror
-                    </div>
-
                     <!-- Product Image -->
                     <div class="form-group">
                         <label for="image" class="form-label">صورة المنتج</label>

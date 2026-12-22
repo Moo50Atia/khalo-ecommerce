@@ -268,8 +268,8 @@
                             </div>
                         </div>
                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
-                            {{ $product->vendor ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
-                            {{ $product->vendor ? 'متوفر' : 'غير متوفر' }}
+                            {{ $product->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
+                            {{ $product->is_active ? 'متوفر' : 'غير متوفر' }}
                         </span>
                     </div>
                     @empty

@@ -41,7 +41,7 @@
                         </span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">
-                        {{ $movement->product->vendor->store_name ?? 'N/A' }}
+                        Khalo
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
                         {{ $movement->created_at->format('Y-m-d H:i') }}
