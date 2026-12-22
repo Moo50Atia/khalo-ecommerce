@@ -58,7 +58,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['user', 'items.product', 'items.variant']);
+        $order->load(['user', 'items.product', 'items.variant', 'statusHistory.changer']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -66,49 +66,36 @@ class OrderController extends Controller
     public function edit(Order $order)
     {
         $order->load(['user', 'items.product']);
-        $cases = OrderStatus::cases();
+        $cases = OrderStatus::phaseOneCases();
 
         return view('admin.orders.edit', compact('order', 'cases'));
     }
 
     public function update(UpdateOrderRequest $request, Order $order)
     {
-        $data = $request->only([
-            'status',
-            'payment_status',
-            'total_amount',
-            'discount_amount',
-            'shipping_amount',
-            'payment_method',
-            'notes',
-        ]);
-
-        foreach (['payment_status', 'total_amount', 'discount_amount', 'shipping_amount', 'payment_method', 'notes'] as $field) {
-            if (! $request->exists($field)) {
-                unset($data[$field]);
-            }
+        // Legacy direct status and financial mutations are blocked for submitted orders.
+        // All status changes must go through approved lifecycle Actions.
+        $data = [];
+        if ($request->exists('notes')) {
+            $data['notes'] = $request->input('notes');
         }
 
-        if ($request->exists('total_amount') || $request->exists('discount_amount') || $request->exists('shipping_amount')) {
-            $totalAmount = $request->input('total_amount', $order->total_amount);
-            $discountAmount = $request->input('discount_amount', $order->discount_amount);
-            $shippingAmount = $request->input('shipping_amount', $order->shipping_amount);
-            $data['grand_total'] = $totalAmount - $discountAmount + $shippingAmount;
+        if ($request->filled('status') && $request->input('status') !== $order->status && $request->input('status') !== $order->lifecycle_status) {
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('error', 'استخدم إجراءات الموافقة أو الرفض أو الإلغاء أو تحديث المرحلة لتغيير حالة الطلب.');
         }
 
-        $this->orderRepository->update($order->id, $data);
+        if ($data !== []) {
+            $this->orderRepository->update($order->id, $data);
+        }
 
-        return redirect()->route('admin.orders.show', $order)->with('success', 'تم تحديث الطلب بنجاح');
+        return redirect()->route('admin.orders.show', $order)->with('success', 'تم تحديث ملاحظات الطلب بنجاح');
     }
 
     public function destroy(Order $order)
     {
-        if (in_array($order->status, ['delivered', 'shipped'])) {
-            return redirect()->route('admin.orders.index')->with('error', 'لا يمكن حذف الطلبات المكتملة أو المشحونة');
-        }
-
-        $this->orderRepository->delete($order->id);
-
-        return redirect()->route('admin.orders.index')->with('success', 'تم حذف الطلب بنجاح');
+        // TC-22: Submitted orders can never be permanently deleted through the admin panel.
+        abort(403, __('orders.messages.cannot_delete_submitted'));
     }
 }

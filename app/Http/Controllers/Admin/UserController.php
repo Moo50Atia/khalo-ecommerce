@@ -2,54 +2,47 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Database\QueryException;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Services\ImageUploadService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\ImageUploadService;
-use App\Repositories\Contracts\UserRepositoryInterface;
 
 class UserController extends Controller
 {
-    protected $imageUploadService;
-    protected $userRepository;
-
     public function __construct(
-        ImageUploadService $imageUploadService,
-        UserRepositoryInterface $userRepository
-    ) {
-        $this->imageUploadService = $imageUploadService;
-        $this->userRepository = $userRepository;
-    }
+        protected ImageUploadService $imageUploadService,
+        protected UserRepositoryInterface $userRepository
+    ) {}
+
     public function checkEmail(Request $request)
     {
         $exists = $this->userRepository->where('email', $request->email)->count() > 0;
 
         return response()->json([
-            'exists' => $exists
+            'exists' => $exists,
         ]);
     }
 
-    public function index(Request $request): \Illuminate\Contracts\View\View
+    public function index(Request $request): View
     {
         $user = Auth::user();
 
-        // Use repository for user filtering and pagination
         $users = $this->userRepository->getForAdmin($user, [
             'search' => $request->get('search'),
             'role' => $request->get('role'),
             'status' => $request->get('status'),
             'verified' => $request->get('verified'),
-            'has_vendor' => $request->get('has_vendor'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
-        // Get statistics using repository
         $statistics = $this->userRepository->getStatistics();
-
-        // Get filter options using repository
         $roles = $this->userRepository->getRoles();
         $statuses = $this->userRepository->getStatuses();
 
@@ -61,35 +54,38 @@ class UserController extends Controller
         ));
     }
 
-    public function create(): \Illuminate\Contracts\View\View
+    public function create(): View
     {
         return view('admin.users.create');
     }
 
-    public function store(UserRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(UserRequest $request): RedirectResponse
     {
         try {
+            $actor = Auth::user();
             $data = $request->validated();
-            // Default role if not provided
-            if (empty($data['role'])) {
-                $data['role'] = 'user';
+            $requestedRole = $data['role'] ?? UserRole::CUSTOMER->value;
+
+            // Only the Owner can provision administrator or owner accounts.
+            if (in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
+                abort(403, 'Only the store owner can provision administrative accounts.');
             }
-            // Normalize status from radio (accept 'active'/'suspended'/'banned')
+
+            $data['role'] = $requestedRole;
             $data['status'] = in_array($request->input('status'), ['active', 'suspended', 'banned'], true)
                 ? $request->input('status')
                 : 'active';
-            // Handle avatar upload using service
             unset($data['avatar']);
 
-            // Use repository to create user
             $user = $this->userRepository->create($data);
 
             if ($request->hasFile('avatar')) {
                 $this->imageUploadService->uploadSingleImage($request->file('avatar'), $user, 'avatar');
             }
+
             return redirect()->route('admin.users.index')->with('success', 'Created successfully');
         } catch (QueryException $e) {
-            if ($e->getCode() == 23000) { // unique constraint violation
+            if ($e->getCode() == 23000) {
                 return back()->with('error', 'This email already exists. Please use another one.');
             }
 
@@ -97,47 +93,73 @@ class UserController extends Controller
         }
     }
 
-
-    public function show(User $user): \Illuminate\Contracts\View\View
+    public function show(User $user): View
     {
         return view('admin.users.show', compact('user'));
     }
 
-    public function edit(User $user): \Illuminate\Contracts\View\View
+    public function edit(User $user): View
     {
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(UserRequest $request, User $user): \Illuminate\Http\RedirectResponse
+    public function update(UserRequest $request, User $user): RedirectResponse
     {
+        $actor = Auth::user();
+
+        // Protect the Owner account and prevent non-owners from modifying staff or promoting roles.
+        if ($user->role === UserRole::OWNER->value && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'Only the store owner can modify the owner account.');
+        }
+
         $data = $request->validated();
-        // dd($request->input('password'));
-        if ($request->input('password') === "" || $request->input("password") == null) {
+        if ($request->input('password') === '' || $request->input('password') === null) {
             $data['password'] = $user->password;
         }
-        // Default role if not provided (keep existing)
-        if (empty($data['role'])) {
-            $data['role'] = $user->role ?? 'user';
+
+        $requestedRole = $data['role'] ?? ($user->role ?? UserRole::CUSTOMER->value);
+        if ($requestedRole !== $user->role && in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'Only the store owner can promote accounts to administrator or owner.');
         }
-        // Normalize status from radio (accept 'active'/'suspended'/'banned')
+
+        $data['role'] = $requestedRole;
         $data['status'] = in_array($request->input('status'), ['active', 'suspended', 'banned'], true)
             ? $request->input('status')
             : ($user->status ?? 'active');
 
-        // Use repository to update user
+        if ($data['status'] === 'suspended' && $user->suspended_at === null) {
+            $data['suspended_at'] = now();
+        } elseif ($data['status'] === 'active') {
+            $data['suspended_at'] = null;
+        }
+
         $this->userRepository->update($user->id, $data);
 
-        // Handle avatar upload using service
         if ($request->hasFile('avatar')) {
             $this->imageUploadService->updateOrCreateImage($request->file('avatar'), $user, 'avatar');
         }
+
         return redirect()->route('admin.users.index')->with('success', 'Updated successfully');
     }
 
-    public function destroy(User $user): \Illuminate\Http\RedirectResponse
+    public function destroy(User $user): RedirectResponse
     {
-        // Use repository to delete user
+        $actor = Auth::user();
+
+        if ($user->id === $actor?->id) {
+            return redirect()->route('admin.users.index')->with('error', 'You cannot delete your own account.');
+        }
+
+        if ($user->role === UserRole::OWNER->value) {
+            abort(403, 'The store owner account cannot be deleted.');
+        }
+
+        if ($user->role === UserRole::ADMIN->value && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'Only the store owner can remove administrator accounts.');
+        }
+
         $this->userRepository->delete($user->id);
+
         return redirect()->route('admin.users.index')->with('success', 'Deleted successfully');
     }
 }

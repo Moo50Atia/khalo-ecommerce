@@ -26,10 +26,20 @@ class CheckoutRequest extends FormRequest
             'phone' => 'required|string|max:20',
             'address' => 'nullable|string|max:500',
             'shipping_address' => 'required|string|max:500',
+            'governorate' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'street' => 'nullable|string|max:255',
+            'building_number' => 'nullable|string|max:50',
+            'floor' => 'nullable|string|max:30',
+            'apartment' => 'nullable|string|max:30',
+            'instructions' => 'nullable|string|max:500',
             'same_as_shipping' => 'sometimes|boolean',
             'billing_address' => 'required_unless:same_as_shipping,1|nullable|string|max:500',
-            'payment_method' => 'required|in:credit_card,cod,bank_transfer',
+            // Payment integration is deferred in Phase 1 — never require payment_method or assume COD.
+            'payment_method' => 'nullable|in:credit_card,cod,bank_transfer',
             'notes' => 'nullable|string|max:1000',
+            'coupon_code' => 'nullable|string|max:100',
+            'idempotency_key' => 'nullable|string|max:128',
         ];
     }
 }

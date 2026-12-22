@@ -17,6 +17,8 @@ class Order extends Model
     /** @use HasFactory<OrderFactory> */
     use AdminScopeable, HasActivityLog, HasFactory;
 
+    public bool $skipObserverHistory = false;
+
     protected $fillable = [
         'status',
         'lifecycle_status',
@@ -47,36 +49,32 @@ class Order extends Model
         'cancellation_reason',
     ];
 
-    /**
-     * Relationship path from Order to user_addresses for admin city scoping.
-     * Order → User → Addresses
-     */
     protected function getAdminCityRelationPath(): string
     {
         return 'user.addresses';
     }
 
-    public function setTotalAmountAttribute($value)
+    public function setTotalAmountAttribute($value): void
     {
         $this->attributes['total_amount'] = round((float) $value, 2);
     }
 
-    public function setDiscountAmountAttribute($value)
+    public function setDiscountAmountAttribute($value): void
     {
         $this->attributes['discount_amount'] = round((float) $value, 2);
     }
 
-    public function setShippingAmountAttribute($value)
+    public function setShippingAmountAttribute($value): void
     {
         $this->attributes['shipping_amount'] = round((float) $value, 2);
     }
 
-    public function setGrandTotalAttribute($value)
+    public function setGrandTotalAttribute($value): void
     {
         $this->attributes['grand_total'] = round((float) $value, 2);
     }
 
-    public function setOrderNumberAttribute($value)
+    public function setOrderNumberAttribute($value): void
     {
         if (empty($value)) {
             $this->attributes['order_number'] = 'ORD-'.strtoupper(uniqid());
@@ -109,6 +107,11 @@ class Order extends Model
                     + (float) ($order->shipping_amount ?? 0);
             }
         });
+    }
+
+    public function isSubmitted(): bool
+    {
+        return $this->lifecycle_status !== null || $this->status !== 'pending';
     }
 
     public function user(): BelongsTo

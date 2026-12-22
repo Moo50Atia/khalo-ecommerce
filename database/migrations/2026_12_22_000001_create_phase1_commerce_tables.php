@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Extend users with MFA & suspension tracking (Sprint 2)
         Schema::table('users', function (Blueprint $table) {
             if (! Schema::hasColumn('users', 'mfa_enabled')) {
                 $table->boolean('mfa_enabled')->default(false);
@@ -21,7 +20,6 @@ return new class extends Migration
             }
         });
 
-        // Extend user_addresses for structured Egyptian addresses (Sprint 6)
         Schema::table('user_addresses', function (Blueprint $table) {
             foreach (['governorate', 'building_number', 'floor', 'apartment'] as $col) {
                 if (! Schema::hasColumn('user_addresses', $col)) {
@@ -33,7 +31,6 @@ return new class extends Migration
             }
         });
 
-        // Extend product_variants with unique SKU & availability flag (Sprint 3)
         Schema::table('product_variants', function (Blueprint $table) {
             if (! Schema::hasColumn('product_variants', 'sku')) {
                 $table->string('sku', 100)->nullable()->unique();
@@ -43,14 +40,12 @@ return new class extends Migration
             }
         });
 
-        // Extend inventory_movements with adjustment reason & movement reference (Sprint 4)
         Schema::table('inventory_movements', function (Blueprint $table) {
             if (! Schema::hasColumn('inventory_movements', 'reason')) {
                 $table->string('reason', 255)->nullable();
             }
         });
 
-        // Extend orders with Phase 1 approval lifecycle & idempotency metadata (Sprint 6 & 7)
         Schema::table('orders', function (Blueprint $table) {
             if (! Schema::hasColumn('orders', 'lifecycle_status')) {
                 $table->string('lifecycle_status', 40)->nullable()->index();
@@ -96,14 +91,12 @@ return new class extends Migration
             }
         });
 
-        // Extend coupons with per-customer limit (Sprint 5)
         Schema::table('coupons', function (Blueprint $table) {
             if (! Schema::hasColumn('coupons', 'per_customer_limit')) {
                 $table->unsignedInteger('per_customer_limit')->nullable();
             }
         });
 
-        // Product options definitions (Sprint 3)
         if (! Schema::hasTable('product_options')) {
             Schema::create('product_options', function (Blueprint $table) {
                 $table->id();
@@ -114,7 +107,6 @@ return new class extends Migration
             });
         }
 
-        // Persistent authenticated carts separated from orders (Sprint 5)
         if (! Schema::hasTable('carts')) {
             Schema::create('carts', function (Blueprint $table) {
                 $table->id();
@@ -139,7 +131,6 @@ return new class extends Migration
             });
         }
 
-        // Coupon redemptions ledger (Sprint 5)
         if (! Schema::hasTable('coupon_redemptions')) {
             Schema::create('coupon_redemptions', function (Blueprint $table) {
                 $table->id();
@@ -155,7 +146,6 @@ return new class extends Migration
             });
         }
 
-        // Centralized store settings (Sprint 9)
         if (! Schema::hasTable('store_settings')) {
             Schema::create('store_settings', function (Blueprint $table) {
                 $table->id();
@@ -167,7 +157,6 @@ return new class extends Migration
             });
         }
 
-        // Notification delivery & retry logs (Sprint 8)
         if (! Schema::hasTable('notification_logs')) {
             Schema::create('notification_logs', function (Blueprint $table) {
                 $table->id();
@@ -176,7 +165,7 @@ return new class extends Migration
                 $table->string('recipient', 255);
                 $table->string('notifiable_type', 150)->nullable();
                 $table->unsignedBigInteger('notifiable_id')->nullable();
-                $table->string('status', 30)->default('pending'); // pending, sent, failed
+                $table->string('status', 30)->default('pending');
                 $table->text('error_message')->nullable();
                 $table->unsignedInteger('attempts')->default(0);
                 $table->timestamp('sent_at')->nullable();
@@ -209,6 +198,15 @@ return new class extends Migration
                     $table->dropConstrainedForeignId($fk);
                 }
             }
+
+            // Explicitly drop indexes before dropping columns for SQLite compatibility.
+            if (Schema::hasIndex('orders', 'orders_lifecycle_status_index')) {
+                $table->dropIndex('orders_lifecycle_status_index');
+            }
+            if (Schema::hasIndex('orders', 'orders_idempotency_key_unique')) {
+                $table->dropUnique('orders_idempotency_key_unique');
+            }
+
             $cols = array_values(array_filter([
                 'lifecycle_status',
                 'idempotency_key',
@@ -234,7 +232,15 @@ return new class extends Migration
         });
 
         Schema::table('product_variants', function (Blueprint $table) {
-            $cols = array_values(array_filter(['sku', 'is_available'], fn (string $c) => Schema::hasColumn('product_variants', $c)));
+            if (Schema::hasIndex('product_variants', 'product_variants_sku_unique')) {
+                $table->dropUnique('product_variants_sku_unique');
+            }
+
+            $cols = array_values(array_filter(
+                ['sku', 'is_available'],
+                fn (string $c) => Schema::hasColumn('product_variants', $c),
+            ));
+
             if ($cols !== []) {
                 $table->dropColumn($cols);
             }
@@ -245,6 +251,7 @@ return new class extends Migration
                 ['governorate', 'building_number', 'floor', 'apartment', 'instructions'],
                 fn (string $c) => Schema::hasColumn('user_addresses', $c),
             ));
+
             if ($cols !== []) {
                 $table->dropColumn($cols);
             }
@@ -255,6 +262,7 @@ return new class extends Migration
                 ['mfa_enabled', 'mfa_confirmed_at', 'suspended_at'],
                 fn (string $c) => Schema::hasColumn('users', $c),
             ));
+
             if ($cols !== []) {
                 $table->dropColumn($cols);
             }

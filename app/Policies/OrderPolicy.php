@@ -35,12 +35,13 @@ class OrderPolicy
             return true;
         }
 
-        // Customers can only edit their own pending cart before checkout.
-        return $user->id === $order->user_id && $order->status === 'pending';
+        // Customers can only edit their own unsubmitted cart before checkout.
+        return $user->id === $order->user_id && ! $order->isSubmitted();
     }
 
     public function delete(User $user, Order $order): bool
     {
-        return in_array($user->role, ['admin', 'superadmin'], true);
+        // Submitted orders can never be permanently deleted by any role (TC-22).
+        return false;
     }
 }

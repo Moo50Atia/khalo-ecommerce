@@ -9,31 +9,43 @@ use Illuminate\Support\Facades\Auth;
 
 class OrderObserver
 {
-    /**
-     * When an order is created, log the initial status and invalidate dashboard cache.
-     */
     public function created(Order $order): void
     {
         DashboardService::clearCache();
 
-        // Log the initial status
+        if ($order->skipObserverHistory) {
+            return;
+        }
+
         OrderStatusHistory::create([
             'order_id' => $order->id,
             'from_status' => null,
-            'to_status' => $order->status ?? 'pending',
+            'to_status' => $order->lifecycle_status ?? $order->status ?? 'pending',
             'changed_by' => Auth::id(),
             'notes' => 'Order created',
         ]);
     }
 
-    /**
-     * When an order is updated, log status changes and invalidate dashboard cache.
-     */
     public function updated(Order $order): void
     {
         DashboardService::clearCache();
 
-        // If status changed, log in order_status_history
+        if ($order->skipObserverHistory) {
+            return;
+        }
+
+        if ($order->isDirty('lifecycle_status') && $order->lifecycle_status !== null) {
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'from_status' => $order->getOriginal('lifecycle_status') ?? $order->getOriginal('status'),
+                'to_status' => $order->lifecycle_status,
+                'changed_by' => Auth::id(),
+                'notes' => null,
+            ]);
+
+            return;
+        }
+
         if ($order->isDirty('status')) {
             OrderStatusHistory::create([
                 'order_id' => $order->id,
@@ -45,9 +57,6 @@ class OrderObserver
         }
     }
 
-    /**
-     * When an order is deleted, invalidate dashboard cache.
-     */
     public function deleted(Order $order): void
     {
         DashboardService::clearCache();
