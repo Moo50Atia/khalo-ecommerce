@@ -27,6 +27,7 @@ class ApproveOrderAction
                 ]);
             }
 
+            $order->skipObserverHistory = true;
             $order->forceFill([
                 'status' => OrderStatus::PROCESSING->value,
                 'lifecycle_status' => OrderStatus::PREPARING->value,

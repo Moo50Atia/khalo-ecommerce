@@ -41,6 +41,7 @@ class AdvanceOrderStatusAction
                 default => OrderStatus::PROCESSING->value,
             };
 
+            $order->skipObserverHistory = true;
             $order->forceFill([
                 'status' => $legacyStatus,
                 'lifecycle_status' => $targetStatus->value,

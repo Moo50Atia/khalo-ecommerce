@@ -36,6 +36,7 @@ class RejectOrderAction
                 ]);
             }
 
+            $order->skipObserverHistory = true;
             $order->forceFill([
                 'status' => OrderStatus::CANCELED->value,
                 'lifecycle_status' => OrderStatus::REJECTED->value,

@@ -13,13 +13,6 @@ use App\Services\OrderNotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Handles both customer and administrator order cancellation inside a locked DB transaction:
- * - Customers may cancel only their own orders while in awaiting_approval (TC-06, TC-07).
- * - Admins/Owners may cancel pre-dispatch orders (awaiting_approval, preparing, ready_for_delivery) (TC-08).
- * - Overlapping approval vs. cancellation resolves cleanly via lockForUpdate() (TC-12).
- * - Stock is restored at most once via RestoreOrderStockAction (TC-14).
- */
 class CancelOrderAction
 {
     public function __construct(
@@ -58,6 +51,7 @@ class CancelOrderAction
 
             $finalReason = trim((string) ($reason ?: ($isStaff ? 'Canceled by administrator' : 'Canceled by customer')));
 
+            $order->skipObserverHistory = true;
             $order->forceFill([
                 'status' => OrderStatus::CANCELED->value,
                 'lifecycle_status' => OrderStatus::CANCELED->value,
