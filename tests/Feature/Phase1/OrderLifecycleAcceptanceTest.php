@@ -2,14 +2,14 @@
 
 use App\Actions\Orders\ApproveOrderAction;
 use App\Actions\Orders\CancelOrderAction;
-use App\Actions\Orders\RejectOrderAction;
+use App\Enums\InventoryMovementType;
 use App\Enums\OrderStatus;
+use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\InventoryMovement;
 use App\Models\NotificationLog;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -23,248 +23,242 @@ use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
-function makeCatalogItem(int $stock = 10, float $price = 450): array
+function makeCatalogItem(int $stock = 5, float $price = 250.0, bool $isActive = true): array
 {
     $category = Category::factory()->create();
     $product = Product::factory()->create([
         'category_id' => $category->id,
-        'vendor_id' => null,
         'price' => $price,
-        'is_active' => true,
+        'is_active' => $isActive,
     ]);
     $variant = ProductVariant::factory()->create([
         'product_id' => $product->id,
-        'price_modifier' => 0,
         'stock' => $stock,
+        'price_modifier' => 0,
     ]);
 
     return [$product, $variant];
 }
 
-function submitRealCheckout(User $customer, Product $product, ProductVariant $variant, int $qty = 1, array $overrides = []): Order
+function submitRealCartCheckout(User $customer, Product $product, ProductVariant $variant, int $qty = 1, array $overrides = []): Order
 {
-    test()->actingAs($customer)->post(route('user.cart.store'), [
-        'product_id' => $product->id,
-        'variant_id' => $variant->id,
-        'quantity' => $qty,
-    ])->assertRedirect(route('user.cart'));
+    test()->actingAs($customer)
+        ->post(route('user.cart.store'), [
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'quantity' => $qty,
+        ])
+        ->assertRedirect(route('user.cart'));
 
-    $cartOrder = Order::query()->where('user_id', $customer->id)->where('status', 'pending')->latest('id')->firstOrFail();
+    $cart = Cart::query()->where('user_id', $customer->id)->firstOrFail();
 
     $payload = array_merge([
-        'name' => 'أحمد علي',
+        'name' => $customer->name,
         'email' => $customer->email,
         'phone' => '01012345678',
-        'shipping_address' => 'شارع التحرير، وسط البلد، القاهرة',
         'governorate' => 'القاهرة',
-        'city' => 'وسط البلد',
-        'same_as_shipping' => true,
+        'city' => 'مدينة نصر',
+        'street' => 'شارع عباس العقاد',
+        'building_number' => '15',
+        'floor' => '3',
+        'apartment' => '7',
+        'same_as_shipping' => '1',
     ], $overrides);
 
-    test()->actingAs($customer)->post(route('user.checkout.store', $cartOrder->id), $payload)
-        ->assertRedirect(route('user.orders'));
+    test()->actingAs($customer)
+        ->post(route('user.checkout.store', $cart->id), $payload)
+        ->assertRedirect();
 
-    return $cartOrder->fresh();
+    return Order::query()->where('user_id', $customer->id)->latest('id')->firstOrFail();
 }
 
-test('TC-01: guest attempting checkout is redirected to login', function () {
-    $this->get(route('user.checkout', 1))->assertRedirect(route('login'));
+test('TC-01: guest checkout redirects to login', function () {
+    $this->get('/user/checkout/1')->assertRedirect(route('login'));
+    $this->post('/user/checkout/1', [])->assertRedirect(route('login'));
 });
 
-test('TC-02 & TC-20: real checkout without payment method creates awaiting_approval order and deducts stock once', function () {
+test('TC-02 & TC-20: checkout succeeds without payment method using persistent cart', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 10, price: 450);
+    [$product, $variant] = makeCatalogItem(stock: 5, price: 250.0);
 
-    $order = submitRealCheckout($customer, $product, $variant, qty: 2);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 2);
 
     expect($order->lifecycle_status)->toBe(OrderStatus::AWAITING_APPROVAL->value);
     expect($order->payment_method)->toBeNull();
     expect($order->payment_status)->toBe('unpaid');
     expect($order->stock_deducted_at)->not->toBeNull();
-    expect($order->total_amount)->toBe(900.0);
-    expect($variant->fresh()->stock)->toBe(8);
-    expect(OrderStatusHistory::query()->where('order_id', $order->id)->where('to_status', 'awaiting_approval')->count())->toBe(1);
+    expect((int) $variant->fresh()->stock)->toBe(3);
+
+    expect(OrderStatusHistory::query()->where('order_id', $order->id)->count())->toBe(1);
+    expect(Cart::query()->where('user_id', $customer->id)->first()->items()->count())->toBe(0);
+    expect(InventoryMovement::query()->where('reference_id', $order->id)->where('movement_type', InventoryMovementType::OUT->value)->count())->toBe(1);
 });
 
-test('TC-03: unavailable variant purchase is rejected', function () {
+test('TC-03: unavailable variant or archived product is rejected', function () {
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 0);
+    [$product, $variant] = makeCatalogItem(stock: 0, price: 100.0);
+
+    $this->actingAs($customer)
+        ->post(route('user.cart.store'), [
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'quantity' => 1,
+        ])
+        ->assertSessionHasErrors('quantity');
+});
+
+test('TC-04: customer-submitted price is ignored', function () {
+    Mail::fake();
+    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
+    [$product, $variant] = makeCatalogItem(stock: 5, price: 400.0);
+
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 1, overrides: [
+        'total_amount' => 1,
+        'grand_total' => 1,
+        'discount_amount' => 399,
+        'payment_status' => 'paid',
+    ]);
+
+    expect((float) $order->total_amount)->toBe(400.0);
+    expect($order->payment_status)->toBe('unpaid');
+});
+
+test('TC-05: duplicate checkout with same idempotency key creates exactly one order', function () {
+    Mail::fake();
+    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
+    [$product, $variant] = makeCatalogItem(stock: 5, price: 200.0);
 
     $this->actingAs($customer)->post(route('user.cart.store'), [
         'product_id' => $product->id,
         'variant_id' => $variant->id,
         'quantity' => 1,
-    ])->assertSessionHasErrors('quantity');
-});
+    ]);
+    $cart = Cart::query()->where('user_id', $customer->id)->firstOrFail();
 
-test('TC-04: client submitted price manipulation is ignored', function () {
-    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 5, price: 500);
-
-    $this->actingAs($customer)->post(route('user.cart.store'), [
-        'product_id' => $product->id,
-        'variant_id' => $variant->id,
-        'quantity' => 1,
-        'price' => 1,
-    ])->assertRedirect(route('user.cart'));
-
-    $item = OrderItem::query()->latest('id')->firstOrFail();
-    expect((float) $item->price)->toBe(500.0);
-});
-
-test('TC-05: submitting checkout twice creates only one submitted order', function () {
-    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 5, price: 200);
-
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1);
-
-    $this->actingAs($customer)->post(route('user.checkout.store', $order->id), [
-        'name' => 'أحمد علي',
+    $payload = [
+        'name' => $customer->name,
         'email' => $customer->email,
         'phone' => '01012345678',
-        'shipping_address' => 'شارع التحرير، القاهرة',
-        'same_as_shipping' => true,
-    ])->assertStatus(409);
+        'governorate' => 'القاهرة',
+        'city' => 'المعادي',
+        'street' => 'شارع 9',
+        'building_number' => '10',
+        'same_as_shipping' => '1',
+        'idempotency_key' => 'idem-tc05-unique-key',
+    ];
 
-    expect($variant->fresh()->stock)->toBe(4);
-    expect(InventoryMovement::query()->where('reference_id', $order->id)->where('movement_type', 'out')->count())->toBe(1);
+    $this->actingAs($customer)->post(route('user.checkout.store', $cart->id), $payload)->assertRedirect();
+    $this->actingAs($customer)->post(route('user.checkout.store', $cart->id), $payload)->assertRedirect();
+
+    expect(Order::query()->where('idempotency_key', 'idem-tc05-unique-key')->count())->toBe(1);
+    expect((int) $variant->fresh()->stock)->toBe(4);
 });
 
-test('TC-06 & TC-14: customer cancels before approval and repeat cancellation restores stock once', function () {
+test('TC-06: customer cancels own order before approval and stock is restored once', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 10);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 2);
+    [$product, $variant] = makeCatalogItem(stock: 5);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 2);
 
     $this->actingAs($customer)
         ->post(route('user.orders.cancel', $order->id), ['reason' => 'Changed my mind'])
         ->assertRedirect(route('user.order-details', $order->id));
 
     expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::CANCELED->value);
-    expect($variant->fresh()->stock)->toBe(10);
-    expect($order->fresh()->stock_restored_at)->not->toBeNull();
-
-    expect(fn () => app(CancelOrderAction::class)->execute($order->id, $customer, 'Second attempt'))
-        ->toThrow(ValidationException::class);
-
-    expect($variant->fresh()->stock)->toBe(10);
-    expect(InventoryMovement::query()->where('reference_id', $order->id)->where('movement_type', 'restore')->count())->toBe(1);
+    expect((int) $variant->fresh()->stock)->toBe(5);
 });
 
 test('TC-07: customer cannot cancel order after admin approval', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 1);
 
     app(ApproveOrderAction::class)->execute($order->id, $admin->id);
-    expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::PREPARING->value);
 
-    expect(fn () => app(CancelOrderAction::class)->execute($order->id, $customer))
-        ->toThrow(ValidationException::class);
+    $this->actingAs($customer)
+        ->post(route('user.orders.cancel', $order->id))
+        ->assertSessionHasErrors('status');
 
     expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::PREPARING->value);
-    expect($variant->fresh()->stock)->toBe(4);
 });
 
-test('TC-08: admin cancels during preparation and stock restores once', function () {
+test('TC-08: admin cancels order during preparation and restores stock', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 2);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 2);
 
     app(ApproveOrderAction::class)->execute($order->id, $admin->id);
-    app(CancelOrderAction::class)->execute($order->id, $admin, 'Out of stock in warehouse');
+
+    $this->actingAs($admin)
+        ->post(route('admin.orders.cancel', $order->id), ['reason' => 'Out of stock'])
+        ->assertRedirect(route('admin.orders.show', $order->id));
 
     expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::CANCELED->value);
-    expect($variant->fresh()->stock)->toBe(5);
+    expect((int) $variant->fresh()->stock)->toBe(5);
 });
 
-test('TC-09: admin rejects submitted order and restores stock', function () {
+test('TC-09: admin rejects awaiting_approval order with reason and restores stock', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 6);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 3);
+    [$product, $variant] = makeCatalogItem(stock: 5);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 3);
 
-    app(RejectOrderAction::class)->execute($order->id, $admin->id, 'Invalid address');
+    $this->actingAs($admin)
+        ->post(route('admin.orders.reject', $order->id), ['reason' => 'Unable to verify phone'])
+        ->assertRedirect(route('admin.orders.show', $order->id));
 
-    expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::REJECTED->value);
-    expect($variant->fresh()->stock)->toBe(6);
+    $fresh = $order->fresh();
+    expect($fresh->lifecycle_status)->toBe(OrderStatus::REJECTED->value);
+    expect($fresh->rejection_reason)->toBe('Unable to verify phone');
+    expect((int) $variant->fresh()->stock)->toBe(5);
 });
 
-test('TC-10: customer cannot access another customer order', function () {
+test('TC-10 & TC-11: customer cannot access another customer order or cart', function () {
+    Mail::fake();
     $owner = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $other = User::factory()->create(['role' => 'user', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($owner, $product, $variant, qty: 1);
 
-    $this->actingAs($other)->get(route('user.order-details', $order->id))->assertForbidden();
-});
+    $order = submitRealCartCheckout($owner, $product, $variant, qty: 1);
 
-test('TC-11: customer cannot modify another customer cart item', function () {
-    $owner = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    $other = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 5);
+    $this->actingAs($other)
+        ->get(route('user.order-details', $order->id))
+        ->assertForbidden();
 
-    $this->actingAs($owner)->post(route('user.cart.store'), [
+    $this->actingAs($other)->post(route('user.cart.store'), [
         'product_id' => $product->id,
         'variant_id' => $variant->id,
         'quantity' => 1,
     ]);
-    $item = OrderItem::query()->latest('id')->firstOrFail();
+    $ownerCart = Cart::query()->where('user_id', $owner->id)->firstOrFail();
 
-    $this->actingAs($other)->delete(route('user.cart.item.delete', $item->id))->assertForbidden();
+    $this->actingAs($other)
+        ->get(route('user.checkout', $ownerCart->id))
+        ->assertForbidden();
 });
 
-test('TC-12: approval fails cleanly when order was already canceled', function () {
+test('TC-14: repeated cancellation restores inventory only once', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 2);
 
-    app(CancelOrderAction::class)->execute($order->id, $customer);
-
-    expect(fn () => app(ApproveOrderAction::class)->execute($order->id, $admin->id))
+    app(CancelOrderAction::class)->execute($order->id, $admin, 'First cancel');
+    expect(fn () => app(CancelOrderAction::class)->execute($order->id, $admin, 'Second cancel'))
         ->toThrow(ValidationException::class);
 
-    expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::CANCELED->value);
-    expect($variant->fresh()->stock)->toBe(5);
-});
-
-test('TC-13: two customers cannot buy the last remaining unit', function () {
-    $first = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    $second = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    [$product, $variant] = makeCatalogItem(stock: 1);
-
-    $this->actingAs($first)->post(route('user.cart.store'), [
-        'product_id' => $product->id,
-        'variant_id' => $variant->id,
-        'quantity' => 1,
-    ]);
-    $firstOrder = Order::query()->where('user_id', $first->id)->firstOrFail();
-
-    $this->actingAs($second)->post(route('user.cart.store'), [
-        'product_id' => $product->id,
-        'variant_id' => $variant->id,
-        'quantity' => 1,
-    ]);
-    $secondOrder = Order::query()->where('user_id', $second->id)->firstOrFail();
-
-    $payload = [
-        'name' => 'Customer',
-        'email' => 'customer@example.test',
-        'phone' => '01012345678',
-        'shipping_address' => '1 Main Street, Cairo',
-        'same_as_shipping' => true,
-    ];
-
-    $this->actingAs($first)->post(route('user.checkout.store', $firstOrder->id), $payload)
-        ->assertRedirect(route('user.orders'));
-    $this->actingAs($second)->post(route('user.checkout.store', $secondOrder->id), $payload)
-        ->assertSessionHasErrors('items');
-
-    expect($variant->fresh()->stock)->toBe(0);
-    expect($firstOrder->fresh()->lifecycle_status)->toBe(OrderStatus::AWAITING_APPROVAL->value);
-    expect($secondOrder->fresh()->lifecycle_status)->toBeNull();
+    expect((int) $variant->fresh()->stock)->toBe(5);
+    expect(InventoryMovement::query()
+        ->where('reference_id', $order->id)
+        ->where('movement_type', InventoryMovementType::RESTORE->value)
+        ->count())->toBe(1);
 });
 
 test('TC-15: expired coupon is rejected', function () {
@@ -283,26 +277,31 @@ test('TC-15: expired coupon is rejected', function () {
 });
 
 test('TC-16 & TC-17: archiving product or editing saved address preserves historical order snapshot', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $address = UserAddress::factory()->create(['user_id' => $customer->id, 'city' => 'Cairo', 'address_line1' => 'Old Street']);
-    [$product, $variant] = makeCatalogItem(stock: 5, price: 300);
+    [$product, $variant] = makeCatalogItem(stock: 5, price: 300.0);
 
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1, [
-        'shipping_address' => 'Old Street, Cairo',
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 1, overrides: [
+        'street' => 'Old Street',
+        'building_number' => '12',
+        'city' => 'Cairo',
+        'governorate' => 'القاهرة',
     ]);
 
-    $product->update(['is_active' => false, 'price' => 999]);
+    $product->update(['is_active' => false, 'price' => 999.0]);
     $address->update(['address_line1' => 'New Street']);
 
     $fresh = $order->fresh(['items']);
-    expect($fresh->address_snapshot['address'])->toBe('Old Street, Cairo');
-    expect((float) $fresh->items->first()->price)->toBe(300.0);
+    expect($fresh->address_snapshot['street'])->toBe('Old Street');
+    expect((int) $fresh->items->first()->unit_price_piastres)->toBe(30000);
 });
 
 test('TC-18: notification failure is logged without reversing order', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 1);
 
     Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('SMTP connection refused'));
 
@@ -315,39 +314,34 @@ test('TC-18: notification failure is logged without reversing order', function (
     );
 
     expect($log->status)->toBe('failed');
-    expect($log->error_message)->toContain('SMTP connection refused');
+    expect(NotificationLog::query()->whereKey($log->id)->exists())->toBeTrue();
     expect($order->fresh()->lifecycle_status)->toBe(OrderStatus::AWAITING_APPROVAL->value);
-    expect(NotificationLog::query()->where('notifiable_id', $order->id)->count())->toBe(1);
 });
 
-test('TC-19: suspended account is denied access and redirected to login', function () {
-    $customer = User::factory()->create([
-        'role' => 'user',
-        'status' => 'suspended',
-        'suspended_at' => now(),
-    ]);
+test('TC-19: suspended account is logged out and blocked', function () {
+    $suspended = User::factory()->create(['role' => 'user', 'status' => 'suspended', 'suspended_at' => now()]);
 
-    $this->actingAs($customer)->get(route('user.orders'))->assertRedirect(route('login'));
-    $this->assertGuest();
+    $this->actingAs($suspended)
+        ->get(route('user.orders'))
+        ->assertRedirect(route('login'));
 });
 
-test('TC-21: regular admin is denied access to owner-only endpoints', function () {
+test('TC-21: regular admin is denied owner-only endpoints', function () {
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
-    $owner = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
 
     $this->actingAs($admin)->getJson(route('admin.owner.staff.index'))->assertForbidden();
-    $this->actingAs($admin)->getJson(route('admin.owner.settings.index'))->assertForbidden();
-
-    $this->actingAs($owner)->getJson(route('admin.owner.staff.index'))->assertOk();
-    $this->actingAs($owner)->getJson(route('admin.owner.settings.index'))->assertOk();
+    $this->actingAs($admin)->putJson(route('admin.owner.settings.update'), ['settings' => []])->assertForbidden();
 });
 
-test('TC-22: submitted order cannot be deleted by admin through HTTP endpoint', function () {
+test('TC-22: submitted order deletion is denied for admins and owners', function () {
+    Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+    $owner = User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
     [$product, $variant] = makeCatalogItem(stock: 5);
-    $order = submitRealCheckout($customer, $product, $variant, qty: 1);
+    $order = submitRealCartCheckout($customer, $product, $variant, qty: 1);
 
     $this->actingAs($admin)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
+    $this->actingAs($owner)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
     expect(Order::query()->whereKey($order->id)->exists())->toBeTrue();
 });

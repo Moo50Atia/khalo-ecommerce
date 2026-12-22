@@ -1,0 +1,20 @@
+config:
+  name: Khalo Phase 1 Core Business Flow
+  base_url: "${ENV(HR_BASE_URL)}"
+  verify: false
+
+teststeps:
+  - name: Guest checkout redirects to login
+    request:
+      method: GET
+      url: /user/checkout/1
+      allow_redirects: false
+    validate:
+      - eq: [status_code, 302]
+
+  - name: Guest can browse storefront catalog
+    request:
+      method: GET
+      url: /products
+    validate:
+      - eq: [status_code, 200]
