@@ -17,6 +17,8 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'role:user'])->group(f
 
     Route::get('/cart', [CartController::class, 'index'])->name('cart');
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
+    Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+    Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
     Route::put('/cart/{id}', [CartController::class, 'update'])->whereNumber('id')->name('cart.update');
     Route::delete('/cart/{id}', [CartController::class, 'destroy'])->whereNumber('id')->name('cart.item.delete');
 

@@ -3,17 +3,22 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StoreSettingsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $settings = StoreSetting::query()->orderBy('group')->orderBy('key')->get();
 
-        return response()->json(['settings' => $settings]);
+        if ($request->expectsJson()) {
+            return response()->json(['settings' => $settings]);
+        }
+
+        return view('admin.owner.settings.index', compact('settings'));
     }
 
     public function update(Request $request)
@@ -36,6 +41,18 @@ class StoreSettingsController extends Controller
             );
         }
 
-        return response()->json(['message' => 'Store settings updated.']);
+        ActivityLog::query()->create([
+            'user_id' => Auth::id(),
+            'action' => 'owner_updated_settings',
+            'description' => 'Owner updated store settings ('.count($validated['settings']).' keys)',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Store settings updated.']);
+        }
+
+        return redirect()->route('admin.owner.settings.index')->with('success', 'تم حفظ إعدادات المتجر بنجاح.');
     }
 }
