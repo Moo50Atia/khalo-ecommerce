@@ -86,15 +86,19 @@ test('a brand product needs no marketplace seller to be purchased', function () 
     $this->actingAs($user)->post(route('user.cart.store'), [
         'product_id' => $product->id, 'variant_id' => $variant->id,
     ])->assertRedirect(route('user.cart'));
-    $order = $user->orders()->sole();
-    $line = $order->items()->sole();
-    $this->put(route('user.cart.update', $order), ['items' => [
+    $cart = $user->cart()->sole();
+    $line = $cart->items()->sole();
+    $this->put(route('user.cart.update', $cart), ['items' => [
         $line->id => ['quantity' => 2], 999999 => ['quantity' => 1],
     ]])->assertSessionHasErrors('items');
     expect($line->refresh()->quantity)->toBe(1);
-    $this->post(route('user.checkout.store', $order), [
+    $this->post(route('user.checkout.store', $cart), [
         'name' => 'Shopper', 'phone' => '01011112222', 'email' => 'shopper@example.test',
-        'shipping_address' => '1 Test Street', 'same_as_shipping' => true, 'payment_method' => 'cod',
-    ])->assertRedirect(route('user.orders'));
+        'governorate' => 'القاهرة', 'city' => 'المعادي', 'street' => '1 Test Street',
+        'building_number' => '1', 'same_as_shipping' => true,
+    ])->assertRedirect();
+    $order = $user->orders()->sole();
+    expect($order->lifecycle_status)->toBe('awaiting_approval');
+    expect($order->payment_status)->toBe('unpaid');
     expect($variant->refresh()->stock)->toBe(2);
 });

@@ -12,21 +12,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('orders', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade');
-        $table->timestamp("expires_at")->nullable();
-        $table->string('order_number')->unique();
-        $table->enum('status', ['pending', 'processing', 'shipped', 'delivered', 'canceled', 'refunded'])->default('pending');
-        $table->decimal('total_amount', 12, 2)->nullable();
-        $table->decimal('discount_amount', 12, 2)->default(0.00)->nullable();
-        $table->decimal('shipping_amount', 8, 2)->nullable();
-        $table->decimal('grand_total', 12, 2)->nullable();
-        $table->enum('payment_method', ['credit_card', 'cod', 'bank_transfer'])->nullable();
-        $table->enum('payment_status', ['paid', 'unpaid', 'failed'])->default('unpaid')->nullable();
-        $table->json('shipping_address')->nullable();
-        $table->json('billing_address')->nullable();
-        $table->text('notes')->nullable();
-        $table->timestamps();
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->timestamp('expires_at')->nullable();
+            $table->string('order_number')->unique();
+            $table->enum('status', ['pending', 'processing', 'shipped', 'delivered', 'canceled', 'refunded'])->default('pending');
+            $table->decimal('total_amount', 12, 2)->nullable();
+            $table->decimal('discount_amount', 12, 2)->default(0.00)->nullable();
+            $table->decimal('shipping_amount', 8, 2)->nullable();
+            $table->decimal('grand_total', 12, 2)->nullable();
+            $table->enum('payment_method', ['credit_card', 'cod', 'bank_transfer'])->nullable();
+            $table->enum('payment_status', ['paid', 'unpaid', 'failed'])->default('unpaid')->nullable();
+            $table->json('shipping_address')->nullable();
+            $table->json('billing_address')->nullable();
+            $table->text('notes')->nullable();
+            $table->timestamps();
         });
     }
 
@@ -38,5 +38,3 @@ return new class extends Migration
         Schema::dropIfExists('orders');
     }
 };
-
-

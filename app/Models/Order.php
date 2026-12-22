@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -101,6 +102,12 @@ class Order extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Order $order): void {
+            if (empty($order->order_number)) {
+                $order->order_number = 'ORD-'.strtoupper(Str::random(12));
+            }
+        });
+
         static::saving(function (Order $order): void {
             if ($order->total_amount !== null) {
                 $order->grand_total = (float) $order->total_amount

@@ -3,21 +3,21 @@
 namespace App\Http\Controllers\all_pages;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\ProductVariantRequest;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductVariantController extends Controller
 {
-    // create 
+    // create
     public function create(Request $request)
     {
         $product = Product::findOrFail($request->query('product'));
         $category = $request->query('category');
 
-        return view("public.products.creat_product_variant", compact("product", "category"));
+        return view('public.products.creat_product_variant', compact('product', 'category'));
     }
 
     // store
@@ -45,17 +45,18 @@ class ProductVariantController extends Controller
                 }
             });
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'حدث خطأ أثناء حفظ الخصائص: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'حدث خطأ أثناء حفظ الخصائص: '.$e->getMessage()]);
         }
 
         return redirect()->route('products.show', $validated['product_id'])->with('success', 'تم إضافة الخصائص بنجاح');
     }
+
     // edit
     public function edit(Request $request)
     {
         $variantIds = $request->query('variants', []);
         $variants = collect(); // Collection فاضية افتراضيًا
-        if (!empty($variantIds)) {
+        if (! empty($variantIds)) {
             $variants = ProductVariant::whereIn('id', $variantIds)->get();
         }
         // dd($variants);
@@ -63,13 +64,14 @@ class ProductVariantController extends Controller
         $category = $request->query('category');
         $variant = $product->variants->first();
 
-        if ($variants != "null") {
-            return view("public.products.edit_product_variant", compact("product", "category", "variants"));
+        if ($variants != 'null') {
+            return view('public.products.edit_product_variant', compact('product', 'category', 'variants'));
         } else {
-            return redirect(route("products.show"));
+            return redirect(route('products.show'));
         }
     }
-    // update 
+
+    // update
     public function update(ProductVariantRequest $request, $id)
     {
         $data = $request->input('variants', []);
@@ -81,12 +83,12 @@ class ProductVariantController extends Controller
         try {
             DB::transaction(function () use ($data) {
                 foreach ($data as $variantData) {
-                    if (!empty($variantData['id'])) {
+                    if (! empty($variantData['id'])) {
                         ProductVariant::where('id', $variantData['id'])->update([
-                            'option_name'   => $variantData['option_name'] ?? null,
-                            'option_value'  => $variantData['option_value'] ?? null,
+                            'option_name' => $variantData['option_name'] ?? null,
+                            'option_value' => $variantData['option_value'] ?? null,
                             'price_modifier' => $variantData['price_modifier'] ?? 0,
-                            'stock'         => $variantData['stock'] ?? 0,
+                            'stock' => $variantData['stock'] ?? 0,
                         ]);
                     }
                 }
@@ -95,6 +97,6 @@ class ProductVariantController extends Controller
             return back()->withErrors(['error' => 'حدث خطأ أثناء تحديث الخصائص']);
         }
 
-        return redirect(route("products.show", $id))->with('success', 'تم تحديث الاختيار بنجاح');
+        return redirect(route('products.show', $id))->with('success', 'تم تحديث الاختيار بنجاح');
     }
 }

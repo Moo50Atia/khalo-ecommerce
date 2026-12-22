@@ -12,7 +12,7 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
 {
     protected function getModel(): Blog
     {
-        return new Blog();
+        return new Blog;
     }
 
     public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator
@@ -24,7 +24,7 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
 
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
-            $query->where('title', 'like', '%' . $filters['search'] . '%');
+            $query->where('title', 'like', '%'.$filters['search'].'%');
         }
 
         if (isset($filters['status']) && $filters['status']) {
@@ -37,7 +37,7 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
 
         if (isset($filters['author']) && $filters['author']) {
             $query->whereHas('author', function ($q) use ($filters) {
-                $q->where('name', 'like', '%' . $filters['author'] . '%');
+                $q->where('name', 'like', '%'.$filters['author'].'%');
             });
         }
 
@@ -92,9 +92,9 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
     public function search(string $query): Collection
     {
         return $this->resetQuery()
-            ->where('title', 'like', '%' . $query . '%')
-            ->orWhere('content', 'like', '%' . $query . '%')
-            ->orWhere('short_description', 'like', '%' . $query . '%')
+            ->where('title', 'like', '%'.$query.'%')
+            ->orWhere('content', 'like', '%'.$query.'%')
+            ->orWhere('short_description', 'like', '%'.$query.'%')
             ->with(['author', 'reviews'])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -156,7 +156,7 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
             ->get();
     }
 
-    public function getCountByStatus(string $status, User $user = null): int
+    public function getCountByStatus(string $status, ?User $user = null): int
     {
         $query = $this->resetQuery()->getQuery();
 
@@ -165,6 +165,7 @@ class BlogRepository extends BaseRepository implements BlogRepositoryInterface
         }
 
         $isPublished = $status === 'published';
+
         return $query->where('is_published', $isPublished)->count();
     }
 

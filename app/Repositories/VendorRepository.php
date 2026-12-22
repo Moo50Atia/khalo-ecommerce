@@ -2,17 +2,18 @@
 
 namespace App\Repositories;
 
+use App\Models\User;
 use App\Models\Vendor;
 use App\Repositories\Contracts\VendorRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Carbon\Carbon;
 
 class VendorRepository extends BaseRepository implements VendorRepositoryInterface
 {
     protected function getModel(): Vendor
     {
-        return new Vendor();
+        return new Vendor;
     }
 
     public function getWithUser(): Collection
@@ -83,9 +84,9 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
         return $this->resetQuery()
             ->getQuery()
             ->where(function ($q) use ($query) {
-                $q->where('store_name', 'like', '%' . $query . '%')
-                    ->orWhere('description', 'like', '%' . $query . '%')
-                    ->orWhere('slug', 'like', '%' . $query . '%');
+                $q->where('store_name', 'like', '%'.$query.'%')
+                    ->orWhere('description', 'like', '%'.$query.'%')
+                    ->orWhere('slug', 'like', '%'.$query.'%');
             })
             ->with(['user', 'image'])
             ->get();
@@ -119,7 +120,7 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
         ];
     }
 
-    public function getForAdmin(\App\Models\User $user, array $filters = []): LengthAwarePaginator
+    public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator
     {
         $this->resetQuery();
 
@@ -133,11 +134,11 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {
             $query->where(function ($q) use ($filters) {
-                $q->where('store_name', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('description', 'like', '%' . $filters['search'] . '%')
+                $q->where('store_name', 'like', '%'.$filters['search'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['search'].'%')
                     ->orWhereHas('user', function ($userQuery) use ($filters) {
-                        $userQuery->where('name', 'like', '%' . $filters['search'] . '%')
-                            ->orWhere('email', 'like', '%' . $filters['search'] . '%');
+                        $userQuery->where('name', 'like', '%'.$filters['search'].'%')
+                            ->orWhere('email', 'like', '%'.$filters['search'].'%');
                     });
             });
         }

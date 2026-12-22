@@ -24,7 +24,7 @@ trait HasActivityLog
 
         static::updated(function ($model) {
             $dirty = $model->getDirty();
-            if (!empty($dirty)) {
+            if (! empty($dirty)) {
                 $original = array_intersect_key($model->getOriginal(), $dirty);
                 $model->logActivity('updated', $original, $dirty);
             }
@@ -41,17 +41,17 @@ trait HasActivityLog
     public function logActivity(string $event, array $old, array $new): void
     {
         $logType = $this->getLogType();
-        $eventName = $logType . '.' . $event;
+        $eventName = $logType.'.'.$event;
 
         // Filter to only tracked attributes if configured
         $tracked = $this->getTrackedAttributes();
-        if (!empty($tracked)) {
+        if (! empty($tracked)) {
             $old = array_intersect_key($old, array_flip($tracked));
             $new = array_intersect_key($new, array_flip($tracked));
         }
 
         // Remove sensitive attributes
-        $sensitive = ['password', 'remember_token'];
+        $sensitive = ['password', 'remember_token', 'mfa_secret', 'mfa_recovery_codes'];
         $old = array_diff_key($old, array_flip($sensitive));
         $new = array_diff_key($new, array_flip($sensitive));
 
@@ -63,8 +63,8 @@ trait HasActivityLog
             'causer_type' => auth()->check() ? get_class(auth()->user()) : null,
             'causer_id' => auth()->id(),
             'properties' => [
-                'old' => !empty($old) ? $old : null,
-                'new' => !empty($new) ? $new : null,
+                'old' => ! empty($old) ? $old : null,
+                'new' => ! empty($new) ? $new : null,
             ],
             'ip_address' => request()?->ip(),
             'user_agent' => request()?->userAgent(),

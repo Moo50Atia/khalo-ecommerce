@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite') {
+        if (DB::connection()->getDriverName() === 'sqlite') {
             return;
         }
 
@@ -97,7 +97,7 @@ return new class extends Migration
         ");
 
         // ─── 4. Product Statistics ─────────────────────────────
-        DB::unprepared("
+        DB::unprepared('
             DROP PROCEDURE IF EXISTS sp_product_statistics;
             CREATE PROCEDURE sp_product_statistics()
             BEGIN
@@ -111,7 +111,7 @@ return new class extends Migration
                     COALESCE(MAX(price), 0) AS max_price
                 FROM products;
             END
-        ");
+        ');
 
         // ─── 5. Apply Coupon (Atomic validation) ───────────────
         DB::unprepared("
@@ -242,7 +242,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite') {
+        if (DB::connection()->getDriverName() === 'sqlite') {
             return;
         }
 

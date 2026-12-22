@@ -66,7 +66,7 @@ interface BlogRepositoryInterface extends RepositoryInterface
     /**
      * Get blog count by status
      */
-    public function getCountByStatus(string $status, User $user = null): int;
+    public function getCountByStatus(string $status, ?User $user = null): int;
 
     /**
      * Get authors for admin

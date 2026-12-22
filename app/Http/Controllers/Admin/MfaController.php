@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\User;
 use App\Services\MfaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -164,9 +165,13 @@ class MfaController extends Controller
     private function audit(int $userId, string $action, string $description): void
     {
         ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $action,
-            'description' => $description,
+            'log_type' => 'mfa',
+            'event' => $action,
+            'trackable_type' => User::class,
+            'trackable_id' => $userId,
+            'causer_type' => User::class,
+            'causer_id' => $userId,
+            'properties' => ['description' => $description],
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
         ]);

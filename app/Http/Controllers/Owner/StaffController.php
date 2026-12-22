@@ -45,9 +45,13 @@ class StaffController extends Controller
         ]);
 
         ActivityLog::query()->create([
-            'user_id' => Auth::id(),
-            'action' => 'owner_created_admin',
-            'description' => 'Owner created administrator account: '.$admin->email,
+            'log_type' => 'owner_staff',
+            'event' => 'owner_created_admin',
+            'trackable_type' => User::class,
+            'trackable_id' => $admin->id,
+            'causer_type' => User::class,
+            'causer_id' => Auth::id(),
+            'properties' => ['description' => 'Owner created administrator account: '.$admin->email],
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
@@ -74,9 +78,13 @@ class StaffController extends Controller
         ])->save();
 
         ActivityLog::query()->create([
-            'user_id' => Auth::id(),
-            'action' => $suspending ? 'owner_suspended_admin' : 'owner_activated_admin',
-            'description' => ($suspending ? 'Suspended' : 'Activated').' administrator account: '.$target->email,
+            'log_type' => 'owner_staff',
+            'event' => $suspending ? 'owner_suspended_admin' : 'owner_activated_admin',
+            'trackable_type' => User::class,
+            'trackable_id' => $target->id,
+            'causer_type' => User::class,
+            'causer_id' => Auth::id(),
+            'properties' => ['description' => ($suspending ? 'Suspended' : 'Activated').' administrator account: '.$target->email],
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);

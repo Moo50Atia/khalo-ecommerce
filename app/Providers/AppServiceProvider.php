@@ -2,28 +2,33 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Auth;
-use App\Repositories\Contracts\RepositoryInterface;
-use App\Repositories\Contracts\ProductRepositoryInterface;
-use App\Repositories\Contracts\OrderRepositoryInterface;
-use App\Repositories\Contracts\UserRepositoryInterface;
-use App\Repositories\Contracts\VendorRepositoryInterface;
+use App\Models\Blog;
+use App\Models\Order;
+use App\Models\Product;
+use App\Observers\OrderObserver;
+use App\Observers\ProductObserver;
+use App\Policies\BlogPolicy;
+use App\Repositories\BaseRepository;
+use App\Repositories\BlogRepository;
+use App\Repositories\CategoryRepository;
 use App\Repositories\Contracts\BlogRepositoryInterface;
 use App\Repositories\Contracts\CategoryRepositoryInterface;
 use App\Repositories\Contracts\CouponRepositoryInterface;
-use App\Repositories\BaseRepository;
-use App\Repositories\ProductRepository;
+use App\Repositories\Contracts\OrderRepositoryInterface;
+use App\Repositories\Contracts\ProductRepositoryInterface;
+use App\Repositories\Contracts\RepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\Contracts\VendorRepositoryInterface;
+use App\Repositories\CouponRepository;
 use App\Repositories\OrderRepository;
+use App\Repositories\ProductRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\VendorRepository;
-use App\Repositories\BlogRepository;
-use App\Repositories\CategoryRepository;
-use App\Repositories\CouponRepository;
 use App\Services\ImageUploadService;
 use App\Services\ReviewManagementService;
 use App\Services\SearchFilterService;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -56,10 +61,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Register Observers
-        \App\Models\Order::observe(\App\Observers\OrderObserver::class);
-        \App\Models\Product::observe(\App\Observers\ProductObserver::class);
+        Order::observe(OrderObserver::class);
+        Product::observe(ProductObserver::class);
 
         // Register Policies
-        \Illuminate\Support\Facades\Gate::policy(\App\Models\Blog::class, \App\Policies\BlogPolicy::class);
+        Gate::policy(Blog::class, BlogPolicy::class);
     }
 }

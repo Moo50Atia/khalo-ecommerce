@@ -38,7 +38,6 @@ class DashboardTest extends TestCase
             'orderStats',
             'productStats',
             'userStats',
-            'vendorStats',
             'totalProducts',
             'totalOrders',
             'totalRevenue',

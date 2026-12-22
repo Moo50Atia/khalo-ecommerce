@@ -51,7 +51,7 @@ class ProductTest extends TestCase
             ]);
 
         $response->assertRedirect(route('admin.products.index'));
-        $this->assertDatabaseHas('products', ['name' => 'New Product', 'vendor_id' => $this->vendor->id]);
+        $this->assertDatabaseHas('products', ['name' => 'New Product', 'category_id' => $this->category->id]);
 
         $product = Product::where('name', 'New Product')->first();
         $this->assertNotNull($product->image);
@@ -65,10 +65,9 @@ class ProductTest extends TestCase
         $response->assertOk()
             ->assertViewIs('admin.products.create')
             ->assertSee('name="category_id"', false)
-            ->assertSee('name="vendor_id"', false)
             ->assertSee('name="short_description"', false)
             ->assertSee($this->category->name)
-            ->assertSee($this->vendor->store_name);
+            ->assertDontSee('name="vendor_id"', false);
     }
 
     public function test_admin_can_update_product()

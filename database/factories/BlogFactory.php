@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Blog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Blog>
+ * @extends Factory<Blog>
  */
 class BlogFactory extends Factory
 {
@@ -20,6 +21,7 @@ class BlogFactory extends Factory
     {
 
         $title = fake()->sentence();
+
         return [
             'title' => $title,
             'content' => fake()->paragraph(5),

@@ -265,7 +265,7 @@ test('TC-15: expired coupon is rejected', function () {
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
     Coupon::factory()->create([
         'code' => 'EXPIRED50',
-        'discount_type' => 'fixed',
+        'discount_type' => 'fixed_amount',
         'discount_value' => 50,
         'is_active' => true,
         'valid_from' => now()->subDays(10),

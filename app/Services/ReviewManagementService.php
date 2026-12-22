@@ -2,12 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\ProductReview;
+use App\Models\Blog;
 use App\Models\BlogReview;
 use App\Models\Product;
-use App\Models\Blog;
-use Illuminate\Support\Facades\Auth;
+use App\Models\ProductReview;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ReviewManagementService
 {
@@ -17,10 +17,10 @@ class ReviewManagementService
     public function createProductReview(Request $request, Product $product): array
     {
         // Check if user is authenticated and has 'user' role
-        if (!Auth::check() || Auth::user()->role !== 'user') {
+        if (! Auth::check() || Auth::user()->role !== 'user') {
             return [
                 'success' => false,
-                'message' => 'يجب تسجيل الدخول كعميل لإضافة تقييم'
+                'message' => 'يجب تسجيل الدخول كعميل لإضافة تقييم',
             ];
         }
 
@@ -32,7 +32,7 @@ class ReviewManagementService
         if ($existingReview) {
             return [
                 'success' => false,
-                'message' => 'لقد قمت بتقييم هذا المنتج من قبل'
+                'message' => 'لقد قمت بتقييم هذا المنتج من قبل',
             ];
         }
 
@@ -47,7 +47,7 @@ class ReviewManagementService
 
         return [
             'success' => true,
-            'message' => 'تم إضافة تقييمك بنجاح'
+            'message' => 'تم إضافة تقييمك بنجاح',
         ];
     }
 
@@ -58,7 +58,7 @@ class ReviewManagementService
     {
         // Check if user already rated this blog
         $existingReview = $blog->reviews()->where('user_id', Auth::user()->id)->first();
-        
+
         if ($existingReview) {
             // Update existing review
             $existingReview->update(['rate' => $request->rate]);
@@ -67,14 +67,14 @@ class ReviewManagementService
             // Create new review
             $blog->reviews()->create([
                 'user_id' => Auth::user()->id,
-                'rate' => $request->rate
+                'rate' => $request->rate,
             ]);
             $message = 'تم إضافة تقييمك بنجاح';
         }
 
         return [
             'success' => true,
-            'message' => $message
+            'message' => $message,
         ];
     }
 
@@ -87,7 +87,7 @@ class ReviewManagementService
         if (Auth::user()->role !== 'admin' && Auth::user()->id !== $review->user_id) {
             return [
                 'success' => false,
-                'message' => 'غير مصرح لك بحذف هذا التقييم'
+                'message' => 'غير مصرح لك بحذف هذا التقييم',
             ];
         }
 
@@ -95,7 +95,7 @@ class ReviewManagementService
 
         return [
             'success' => true,
-            'message' => 'تم حذف التقييم بنجاح'
+            'message' => 'تم حذف التقييم بنجاح',
         ];
     }
 
@@ -146,11 +146,11 @@ class ReviewManagementService
     public function getProductReviewStats(Product $product): array
     {
         $reviews = $product->productReviews()->where('is_approved', true);
-        
+
         return [
             'total_reviews' => $reviews->count(),
             'average_rating' => $reviews->avg('rating') ?? 0,
-            'rating_distribution' => $this->getRatingDistribution($reviews->get())
+            'rating_distribution' => $this->getRatingDistribution($reviews->get()),
         ];
     }
 
@@ -160,11 +160,11 @@ class ReviewManagementService
     public function getBlogReviewStats(Blog $blog): array
     {
         $reviews = $blog->reviews();
-        
+
         return [
             'total_reviews' => $reviews->count(),
             'average_rating' => $reviews->avg('rate') ?? 0,
-            'rating_distribution' => $this->getBlogRatingDistribution($reviews->get())
+            'rating_distribution' => $this->getBlogRatingDistribution($reviews->get()),
         ];
     }
 
@@ -174,14 +174,14 @@ class ReviewManagementService
     private function getRatingDistribution($reviews): array
     {
         $distribution = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-        
+
         foreach ($reviews as $review) {
             $rating = (int) $review->rating;
             if (isset($distribution[$rating])) {
                 $distribution[$rating]++;
             }
         }
-        
+
         return $distribution;
     }
 
@@ -191,14 +191,14 @@ class ReviewManagementService
     private function getBlogRatingDistribution($reviews): array
     {
         $distribution = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-        
+
         foreach ($reviews as $review) {
             $rating = (int) $review->rate;
             if (isset($distribution[$rating])) {
                 $distribution[$rating]++;
             }
         }
-        
+
         return $distribution;
     }
 

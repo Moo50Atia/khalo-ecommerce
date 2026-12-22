@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Owner;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\StoreSetting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -42,9 +43,13 @@ class StoreSettingsController extends Controller
         }
 
         ActivityLog::query()->create([
-            'user_id' => Auth::id(),
-            'action' => 'owner_updated_settings',
-            'description' => 'Owner updated store settings ('.count($validated['settings']).' keys)',
+            'log_type' => 'store_settings',
+            'event' => 'owner_updated_settings',
+            'trackable_type' => User::class,
+            'trackable_id' => (int) Auth::id(),
+            'causer_type' => User::class,
+            'causer_id' => Auth::id(),
+            'properties' => ['description' => 'Owner updated store settings ('.count($validated['settings']).' keys)'],
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);

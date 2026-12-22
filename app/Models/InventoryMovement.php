@@ -19,6 +19,7 @@ class InventoryMovement extends Model
         'previous_stock',
         'new_stock',
         'created_by',
+        'reason',
     ];
 
     protected $casts = [

@@ -16,7 +16,6 @@ if (! function_exists('vite_asset')) {
         }
 
         // نرجّع لينك relative عشان يشتغل عالـ localhost أو ngrok أو أي دومين
-        return '/build/' . $manifest[$path]['file'];
+        return '/build/'.$manifest[$path]['file'];
     }
 }
- 

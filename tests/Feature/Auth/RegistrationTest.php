@@ -15,7 +15,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    expect(auth()->user()->role)->toBe("user");
+    expect(auth()->user()->role)->toBe('user');
     $response->assertRedirect(route('index', absolute: false));
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -15,11 +16,11 @@ class SearchFilterService
         // Search filter
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', function($userQuery) use ($search) {
-                      $userQuery->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -52,19 +53,19 @@ class SearchFilterService
         // Search filter
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('vendor', function($vendorQuery) use ($search) {
-                      $vendorQuery->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('vendor', function ($vendorQuery) use ($search) {
+                        $vendorQuery->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         // Category filter
         if ($request->filled('category')) {
             $category = $request->get('category');
-            $query->whereHas('category', function($q) use ($category) {
+            $query->whereHas('category', function ($q) use ($category) {
                 $q->where('name', 'like', "%{$category}%");
             });
         }
@@ -72,7 +73,7 @@ class SearchFilterService
         // Vendor filter
         if ($request->filled('vendor')) {
             $vendor = $request->get('vendor');
-            $query->whereHas('vendor', function($q) use ($vendor) {
+            $query->whereHas('vendor', function ($q) use ($vendor) {
                 $q->where('name', 'like', "%{$vendor}%");
             });
         }
@@ -114,7 +115,7 @@ class SearchFilterService
         // Author filter
         if ($request->filled('author')) {
             $author = $request->get('author');
-            $query->whereHas('author', function($q) use ($author) {
+            $query->whereHas('author', function ($q) use ($author) {
                 $q->where('name', 'like', "%{$author}%");
             });
         }
@@ -130,9 +131,9 @@ class SearchFilterService
         // Search filter
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -157,9 +158,9 @@ class SearchFilterService
     public function applyVendorFilters(Builder $query, Request $request): Builder
     {
         $status = $request->get('status');
-        
+
         if ($status && in_array($status, ['active', 'inactive', 'suspended'])) {
-            $query->whereHas('user', function($q) use ($status) {
+            $query->whereHas('user', function ($q) use ($status) {
                 $q->where('status', $status);
             });
         }
@@ -170,7 +171,7 @@ class SearchFilterService
     /**
      * Get paginated results with query string preservation
      */
-    public function getPaginatedResults(Builder $query, int $perPage = 15): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    public function getPaginatedResults(Builder $query, int $perPage = 15): LengthAwarePaginator
     {
         return $query->latest()->paginate($perPage)->withQueryString();
     }
@@ -181,11 +182,11 @@ class SearchFilterService
     public function getFilterDropdowns(Builder $query, array $fields): array
     {
         $dropdowns = [];
-        
+
         foreach ($fields as $field) {
             $dropdowns[$field] = $query->distinct()->pluck($field)->filter()->values();
         }
-        
+
         return $dropdowns;
     }
 

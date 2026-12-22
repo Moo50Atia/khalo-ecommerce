@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\OrderStatus;
+use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -56,20 +58,25 @@ describe('User Role Permissions', function () {
         ]);
 
         $cartResponse->assertRedirect(route('user.cart'));
-        $order = Order::where('user_id', $user->id)->where('status', 'pending')->firstOrFail();
-        $response = $this->actingAs($user)->post(route('user.checkout.store', $order->id), [
-            'payment_method' => 'cod',
+        $cart = Cart::where('user_id', $user->id)->firstOrFail();
+        $response = $this->actingAs($user)->post(route('user.checkout.store', $cart->id), [
             'name' => $user->name,
             'email' => $user->email,
             'phone' => '01012345678',
-            'shipping_address' => 'Test Address',
+            'governorate' => 'القاهرة',
+            'city' => 'مدينة نصر',
+            'street' => 'شارع النصر',
+            'building_number' => '1',
             'same_as_shipping' => true,
         ]);
 
-        $response->assertRedirect(route('user.orders'));
+        $order = Order::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $response->assertRedirect(route('user.order-details', $order->id));
         $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
             'user_id' => $user->id,
-            'status' => 'processing',
+            'lifecycle_status' => OrderStatus::AWAITING_APPROVAL->value,
+            'payment_status' => 'unpaid',
         ]);
     });
 

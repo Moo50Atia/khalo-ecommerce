@@ -24,7 +24,7 @@ test('admin can enroll, confirm TOTP MFA, and receive recovery codes', function 
     $fresh = $admin->fresh();
     expect($fresh->mfa_enabled)->toBeTrue();
     expect($fresh->mfa_confirmed_at)->not->toBeNull();
-    expect(ActivityLog::query()->where('user_id', $admin->id)->where('action', 'mfa_enabled')->exists())->toBeTrue();
+    expect(ActivityLog::query()->where('causer_id', $admin->id)->where('event', 'mfa_enabled')->exists())->toBeTrue();
 });
 
 test('mfa-enabled admin is redirected to challenge until verified and rejects invalid codes', function () {

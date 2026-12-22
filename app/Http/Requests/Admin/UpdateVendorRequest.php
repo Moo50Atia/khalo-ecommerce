@@ -16,8 +16,8 @@ class UpdateVendorRequest extends FormRequest
         $vendorId = $this->route('vendor')?->id ?? 'NULL';
 
         return [
-            'store_name' => 'required|string|max:255|unique:vendors,store_name,' . $vendorId,
-            'email' => 'required|email|unique:vendors,email,' . $vendorId,
+            'store_name' => 'required|string|max:255|unique:vendors,store_name,'.$vendorId,
+            'email' => 'required|email|unique:vendors,email,'.$vendorId,
             'phone' => 'required|string|max:20',
             'description' => 'nullable|string|max:1000',
             'commission_rate' => 'nullable|numeric|min:0|max:100',
@@ -52,5 +52,3 @@ class UpdateVendorRequest extends FormRequest
         ];
     }
 }
-
-
