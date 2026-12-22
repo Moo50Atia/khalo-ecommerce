@@ -1,109 +1,109 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب — خالو</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen p-4 md:p-8">
+    <div class="max-w-3xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold">إتمام الطلب</h1>
+            <a href="{{ route('user.cart') }}" class="text-sm text-indigo-600 hover:underline">العودة إلى السلة</a>
+        </div>
 
-@section('content')
-<main dir="rtl" class="mx-auto max-w-3xl px-4 py-10 text-right">
-    <h1 class="mb-2 text-3xl font-bold">{{ __('checkout.title') }}</h1>
-    <p class="mb-4 text-gray-600">{{ $NumOfProduct }} قطعة · الإجمالي الحالي {{ number_format($order->grand_total ?? $order->items->sum(fn($item) => $item->price * $item->quantity), 2) }} {{ __('storefront.currency') }}</p>
+        @if($errors->any())
+            <div class="p-4 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        {{ __('checkout.payment_deferred_notice') }}
+        <div class="p-4 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm">
+            <strong>ملاحظة الدفع:</strong> وسائل الدفع الإلكتروني قيد المراجعة حالياً من قبل الإدارة. يمكنك إرسال طلبك الآن بدون اختيار وسيلة دفع، وسيبقى الطلب <strong>في انتظار الموافقة</strong> وبحالة <strong>غير مدفوع</strong> حتى تتواصل معك الإدارة.
+        </div>
+
+        <form method="POST" action="{{ route('user.checkout.store', $cart->id) }}" class="bg-white rounded-xl shadow p-6 space-y-5">
+            @csrf
+            <input type="hidden" name="same_as_shipping" value="1">
+            <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium mb-1">الاسم الكامل *</label>
+                    <input id="name" name="name" type="text" required value="{{ old('name', auth()->user()->name) }}"
+                           class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-medium mb-1">البريد الإلكتروني *</label>
+                    <input id="email" name="email" type="email" required value="{{ old('email', auth()->user()->email) }}" dir="ltr"
+                           class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="phone" class="block text-sm font-medium mb-1">رقم الهاتف المصري *</label>
+                    <input id="phone" name="phone" type="tel" required value="{{ old('phone', auth()->user()->phone) }}"
+                           placeholder="01012345678" dir="ltr" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="governorate" class="block text-sm font-medium mb-1">المحافظة *</label>
+                    <input id="governorate" name="governorate" type="text" required value="{{ old('governorate') }}"
+                           placeholder="القاهرة، الجيزة، الإسكندرية..." class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="city" class="block text-sm font-medium mb-1">المدينة / الحي *</label>
+                    <input id="city" name="city" type="text" required value="{{ old('city') }}" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="street" class="block text-sm font-medium mb-1">اسم الشارع *</label>
+                    <input id="street" name="street" type="text" required value="{{ old('street') }}" class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label for="building_number" class="block text-sm font-medium mb-1">رقم العمارة / المبنى *</label>
+                    <input id="building_number" name="building_number" type="text" required value="{{ old('building_number') }}"
+                           class="w-full border rounded-lg px-3 py-2">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="floor" class="block text-sm font-medium mb-1">الدور</label>
+                        <input id="floor" name="floor" type="text" value="{{ old('floor') }}" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label for="apartment" class="block text-sm font-medium mb-1">الشقة</label>
+                        <input id="apartment" name="apartment" type="text" value="{{ old('apartment') }}" class="w-full border rounded-lg px-3 py-2">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="instructions" class="block text-sm font-medium mb-1">تعليمات التوصيل (اختياري)</label>
+                <input id="instructions" name="instructions" type="text" value="{{ old('instructions') }}"
+                       class="w-full border rounded-lg px-3 py-2">
+            </div>
+
+            <div>
+                <label for="coupon_code" class="block text-sm font-medium mb-1">كود الخصم (اختياري)</label>
+                <input id="coupon_code" name="coupon_code" type="text" dir="ltr"
+                       value="{{ old('coupon_code', $cart->coupon?->code) }}" class="w-full border rounded-lg px-3 py-2 font-mono">
+            </div>
+
+            <div>
+                <label for="notes" class="block text-sm font-medium mb-1">ملاحظات الطلب (اختياري)</label>
+                <textarea id="notes" name="notes" rows="2" class="w-full border rounded-lg px-3 py-2">{{ old('notes') }}</textarea>
+            </div>
+
+            <div class="border-t pt-4 flex items-center justify-between">
+                <div class="text-lg font-bold">
+                    الإجمالي ({{ $NumOfProduct }} قطعة): {{ number_format($total, 2) }} ج.م
+                </div>
+                <button type="submit" class="bg-indigo-600 text-white rounded-lg px-6 py-2.5 font-semibold hover:bg-indigo-700">
+                    تأكيد وإرسال الطلب
+                </button>
+            </div>
+        </form>
     </div>
-
-    @if($errors->any())
-        <div class="mb-5 rounded bg-red-100 p-3 text-red-800">{{ $errors->first() }}</div>
-    @endif
-
-    <form method="POST" action="{{ route('user.checkout.store', $order->id) }}" class="space-y-5 rounded-lg border bg-white p-6">
-        @csrf
-        <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
-
-        <div>
-            <label for="name" class="mb-1 block font-medium">{{ __('checkout.fields.customer_name') }}</label>
-            <input id="name" name="name" value="{{ old('name', auth()->user()->name) }}" required maxlength="255" class="w-full rounded border p-3">
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-                <label for="email" class="mb-1 block font-medium">{{ __('checkout.fields.email') }}</label>
-                <input id="email" type="email" name="email" value="{{ old('email', auth()->user()->email) }}" required maxlength="255" class="w-full rounded border p-3">
-            </div>
-            <div>
-                <label for="phone" class="mb-1 block font-medium">{{ __('checkout.fields.phone') }}</label>
-                <input id="phone" name="phone" value="{{ old('phone', auth()->user()->phone) }}" required maxlength="20" class="w-full rounded border p-3">
-            </div>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-                <label for="governorate" class="mb-1 block font-medium">{{ __('checkout.fields.governorate') }}</label>
-                <input id="governorate" name="governorate" value="{{ old('governorate') }}" maxlength="100" class="w-full rounded border p-3">
-            </div>
-            <div>
-                <label for="city" class="mb-1 block font-medium">{{ __('checkout.fields.city') }}</label>
-                <input id="city" name="city" value="{{ old('city') }}" maxlength="100" class="w-full rounded border p-3">
-            </div>
-        </div>
-
-        <div>
-            <label for="shipping_address" class="mb-1 block font-medium">{{ __('checkout.fields.street') }}</label>
-            <textarea id="shipping_address" name="shipping_address" required maxlength="500" rows="3" class="w-full rounded border p-3">{{ old('shipping_address', $order->shipping_address['address'] ?? '') }}</textarea>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-3">
-            <div>
-                <label for="building_number" class="mb-1 block font-medium">{{ __('checkout.fields.building_number') }}</label>
-                <input id="building_number" name="building_number" value="{{ old('building_number') }}" maxlength="50" class="w-full rounded border p-3">
-            </div>
-            <div>
-                <label for="floor" class="mb-1 block font-medium">{{ __('checkout.fields.floor') }}</label>
-                <input id="floor" name="floor" value="{{ old('floor') }}" maxlength="30" class="w-full rounded border p-3">
-            </div>
-            <div>
-                <label for="apartment" class="mb-1 block font-medium">{{ __('checkout.fields.apartment') }}</label>
-                <input id="apartment" name="apartment" value="{{ old('apartment') }}" maxlength="30" class="w-full rounded border p-3">
-            </div>
-        </div>
-
-        <div>
-            <label for="instructions" class="mb-1 block font-medium">{{ __('checkout.fields.address_instructions') }}</label>
-            <input id="instructions" name="instructions" value="{{ old('instructions') }}" maxlength="500" class="w-full rounded border p-3">
-        </div>
-
-        <div>
-            <label for="coupon_code" class="mb-1 block font-medium">كود الخصم (اختياري)</label>
-            <input id="coupon_code" name="coupon_code" value="{{ old('coupon_code') }}" maxlength="100" class="w-full rounded border p-3">
-        </div>
-
-        <input type="hidden" name="address" value="{{ old('address') }}">
-        <div class="flex items-center gap-2">
-            <input id="same_as_shipping" type="checkbox" name="same_as_shipping" value="1" @checked(old('same_as_shipping', true))>
-            <label for="same_as_shipping">عنوان الفاتورة هو نفسه عنوان التوصيل</label>
-        </div>
-        <div id="billing-address-fields">
-            <label for="billing_address" class="mb-1 block font-medium">عنوان الفاتورة</label>
-            <textarea id="billing_address" name="billing_address" maxlength="500" rows="3" class="w-full rounded border p-3">{{ old('billing_address', $order->billing_address['address'] ?? '') }}</textarea>
-        </div>
-
-        <div>
-            <label for="notes" class="mb-1 block font-medium">{{ __('checkout.fields.customer_notes') }}</label>
-            <textarea id="notes" name="notes" maxlength="1000" rows="2" class="w-full rounded border p-3">{{ old('notes') }}</textarea>
-        </div>
-
-        <div class="flex justify-between">
-            <a href="{{ route('user.cart') }}" class="rounded border px-5 py-3">العودة للسلة</a>
-            <button class="rounded bg-indigo-600 px-5 py-3 font-semibold text-white" type="submit">{{ __('orders.actions.submit') }}</button>
-        </div>
-    </form>
-</main>
-@endsection
-
-@section('script')
-<script>
-const same = document.querySelector('#same_as_shipping');
-const billingFields = document.querySelector('#billing-address-fields');
-const billing = document.querySelector('#billing_address');
-function toggleBilling() { billingFields.hidden = same.checked; billing.required = !same.checked; }
-same.addEventListener('change', toggleBilling);
-toggleBilling();
-</script>
-@endsection
+</body>
+</html>
