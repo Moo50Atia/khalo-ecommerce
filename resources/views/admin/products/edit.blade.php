@@ -14,12 +14,6 @@
                 <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
             @endforeach
         </select></label>
-        <label>Store <select name="vendor_id">
-            <option value="">Brand</option>
-            @foreach($vendors as $vendor)
-                <option value="{{ $vendor->id }}" @selected(old('vendor_id', $product->vendor_id) == $vendor->id)>{{ $vendor->store_name }}</option>
-            @endforeach
-        </select></label>
         <label>Image <input type="file" name="image" accept="image/png,image/jpeg,image/gif"></label>
         <label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product->is_active))> Active</label>
         <button class="rounded bg-indigo-700 px-5 py-3 text-white">Save product</button>

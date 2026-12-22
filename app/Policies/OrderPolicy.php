@@ -17,17 +17,10 @@ class OrderPolicy
 
     public function view(User $user, Order $order): bool
     {
-        // Admin can see any order
-        if ($user->role === 'admin') {
+        if (in_array($user->role, ['admin', 'superadmin'], true)) {
             return true;
         }
 
-        // Vendor can see orders containing their products
-        if ($user->role === 'vendor') {
-            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
-        }
-
-        // User can only see their own orders
         return $user->id === $order->user_id;
     }
 
@@ -38,13 +31,8 @@ class OrderPolicy
 
     public function update(User $user, Order $order): bool
     {
-        // Admin can update any order
-        if ($user->role === 'admin') {
+        if (in_array($user->role, ['admin', 'superadmin'], true)) {
             return true;
-        }
-
-        if ($user->role === 'vendor') {
-            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
         }
 
         // Customers can only edit their own pending cart before checkout.
@@ -53,6 +41,6 @@ class OrderPolicy
 
     public function delete(User $user, Order $order): bool
     {
-        return $user->role === 'admin';
+        return in_array($user->role, ['admin', 'superadmin'], true);
     }
 }

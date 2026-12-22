@@ -29,7 +29,6 @@ class OrderController extends Controller
     {
         $user = Auth::user();
 
-        // Use repository for order filtering and pagination
         $orders = $this->orderRepository->getForAdmin($user, [
             'search' => $request->get('search'),
             'status' => $request->get('status'),
@@ -42,15 +41,12 @@ class OrderController extends Controller
             'per_page' => 15,
         ]);
 
-        // Get statistics using repository
         $statistics = $this->orderRepository->getAdminStatistics($user);
 
-        // Get filter options using repository
         $statuses = $this->orderRepository->getStatusesForAdmin($user);
         $paymentMethods = $this->orderRepository->getPaymentMethodsForAdmin($user);
         $paymentStatuses = $this->orderRepository->getPaymentStatusesForAdmin($user);
 
-        // dd($orders, $statistics, $statuses, $paymentMethods, $paymentStatuses);
         return view('admin.manage-orders', compact(
             'orders',
             'statistics',
@@ -62,7 +58,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['user', 'vendor', 'items.product', 'items.variant']);
+        $order->load(['user', 'items.product', 'items.variant']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -100,7 +96,6 @@ class OrderController extends Controller
             $data['grand_total'] = $totalAmount - $discountAmount + $shippingAmount;
         }
 
-        // Use repository to update order
         $this->orderRepository->update($order->id, $data);
 
         return redirect()->route('admin.orders.show', $order)->with('success', 'تم تحديث الطلب بنجاح');
@@ -108,12 +103,10 @@ class OrderController extends Controller
 
     public function destroy(Order $order)
     {
-        // Check if order can be deleted
         if (in_array($order->status, ['delivered', 'shipped'])) {
             return redirect()->route('admin.orders.index')->with('error', 'لا يمكن حذف الطلبات المكتملة أو المشحونة');
         }
 
-        // Use repository to delete order
         $this->orderRepository->delete($order->id);
 
         return redirect()->route('admin.orders.index')->with('success', 'تم حذف الطلب بنجاح');
