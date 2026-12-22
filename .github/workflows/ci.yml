@@ -4,17 +4,175 @@ on:
   push:
     branches: [main, 'sprint-*', 'feat/*', 'fix/*']
   pull_request:
-    branches: [main]
+    branches: [main, 'sprint-*']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: Pest & Database Tests
+  php-syntax:
+    name: PHP Syntax Validation
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Validate PHP syntax (php -l)
+        run: |
+          find app bootstrap config database routes tests \
+            -path 'bootstrap/cache' -prune -o \
+            -type f -name "*.php" -print0 \
+            | xargs -0 -n1 php -l
+
+  migrations:
+    name: Database Migration Verification
+    runs-on: ubuntu-latest
+    needs: php-syntax
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite, bcmath, intl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare SQLite environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+
+      - name: Migrate, rollback, and re-migrate
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+
+  pint:
+    name: Laravel Pint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Check code style with Laravel Pint
+        run: ./vendor/bin/pint --test
+
+  larastan:
+    name: Larastan
+    runs-on: ubuntu-latest
+    needs: php-syntax
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run Larastan (PHPStan)
+        run: ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install NPM dependencies and build
+        run: |
+          npm ci
+          npm run build
+
+  dependency-audits:
+    name: Dependency Audits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Composer security audit
+        run: composer audit --locked --no-interaction
+
+      - name: NPM security audit
+        run: npm audit --audit-level=high
+
+  regression-tests:
+    name: Application Regression Tests
+    runs-on: ubuntu-latest
+    needs: [php-syntax, frontend-build]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,11 +190,16 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
 
-      - name: Install NPM dependencies & build assets
+      - name: Install dependencies and build assets
         run: |
+          composer install --no-interaction --prefer-dist --optimize-autoloader
           npm ci
           npm run build
 
@@ -44,28 +207,28 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-          touch database/database.sqlite
 
-      - name: Run migrations and rollback check
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: database/database.sqlite
-        run: |
-          php artisan migrate --force
-          php artisan migrate:rollback --force
-          php artisan migrate --force
-
-      - name: Run automated test suite
+      - name: Run application regression tests
         env:
           APP_ENV: testing
           DB_CONNECTION: sqlite
           DB_DATABASE: ':memory:'
-        run: php artisan test --compact
+        run: |
+          mkdir -p build/reports
+          php artisan test --compact --log-junit=build/reports/regression-junit.xml
 
-  static-analysis:
-    name: Larastan & Pint
+      - name: Upload regression test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-test-report
+          path: build/reports/regression-junit.xml
+          if-no-files-found: warn
+
+  acceptance-tests:
+    name: Phase 1 Acceptance Tests
     runs-on: ubuntu-latest
-
+    needs: [php-syntax]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -74,32 +237,58 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
           coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
 
       - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Run Larastan (PHPStan)
+      - name: Prepare environment
         run: |
-          if [ -f vendor/bin/phpstan ]; then
-            ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-          else
-            echo "PHPStan not installed in composer.json yet; skipping."
-          fi
+          cp .env.example .env
+          php artisan key:generate
 
-      - name: Check code style with Laravel Pint
+      - name: Run Phase 1 acceptance tests
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
         run: |
-          if [ -f vendor/bin/pint ]; then
-            ./vendor/bin/pint --test
-          else
-            echo "Laravel Pint not installed in composer.json yet; skipping."
-          fi
+          mkdir -p build/reports
+          php artisan test tests/Feature/Phase1 --compact --log-junit=build/reports/phase1-junit.xml
 
-  security-audit:
-    name: Dependency Security Audits
+      - name: Upload Phase 1 acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-acceptance-report
+          path: build/reports/phase1-junit.xml
+          if-no-files-found: warn
+
+  mysql-concurrency:
+    name: Database Concurrency Tests (MySQL 8.0)
     runs-on: ubuntu-latest
-
+    needs: [php-syntax]
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: khalo_concurrency_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -108,15 +297,58 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, bcmath, intl
           coverage: none
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Cache Composer packages
+        uses: actions/cache@v4
         with:
-          node-version: '20'
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
 
-      - name: Composer security audit
-        run: composer audit --locked --no-interaction
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: NPM security audit
-        run: npm audit --audit-level=high
+      - name: Prepare MySQL environment and migrate
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: khalo_concurrency_test
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force
+
+      - name: Run genuine multi-process concurrency tests (TC-12 & TC-13)
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: khalo_concurrency_test
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+          RUN_MYSQL_CONCURRENCY: '1'
+        run: |
+          mkdir -p build/reports
+          if [ -f tests/Concurrency/OrderConcurrencyTest.php ]; then
+            php artisan test tests/Concurrency/OrderConcurrencyTest.php --compact --log-junit=build/reports/concurrency-junit.xml
+          else
+            echo "Concurrency test file missing" >&2
+            exit 1
+          fi
+
+      - name: Upload concurrency report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: concurrency-test-report
+          path: build/reports/concurrency-junit.xml
+          if-no-files-found: warn
