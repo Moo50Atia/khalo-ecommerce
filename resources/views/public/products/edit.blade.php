@@ -2,7 +2,7 @@
 
 @section('content')
   <div class="container mx-auto px-4 py-12">
-    <form action="{{ route("vendor.products.update", $product->id) }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-lg shadow-md">
+    <form action="{{ route("admin.products.update", $product->id) }}" method="POST" enctype="multipart/form-data" class="bg-white p-6 rounded-lg shadow-md">
       @csrf
       @method('PUT')
 

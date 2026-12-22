@@ -45,23 +45,6 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <!-- Role Selection -->
-        <div class="mt-4">
-            <x-input-label :value="__('Register as')" />
-            
-            <div class="mt-2 flex space-x-4">
-                <label class="inline-flex items-center">
-                    <input type="radio" name="role" value="user" class="form-radio text-indigo-600" checked>
-                    <span class="ml-2">Customer</span>
-                </label>
-                
-                <label class="inline-flex items-center">
-                    <input type="radio" name="role" value="vendor" class="form-radio text-indigo-600">
-                    <span class="ml-2">Vendor</span>
-                </label>
-            </div>
-            
-            <x-input-error :messages="$errors->get('role')" class="mt-2" />
         </div>
 
         <div class="flex items-center justify-end mt-4">

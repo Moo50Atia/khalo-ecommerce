@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\Product;
 
-class imagesSeeder extends Seeder
+class ImagesSeeder extends Seeder
 {
     public function run(): void
     {

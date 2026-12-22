@@ -4,15 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Profile\ProfileAddressUpdateRequest;
 use App\Http\Requests\Profile\UpdatePersonalInfoRequest;
-use App\Http\Requests\Profile\UpdateVendorInfoRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use App\Models\UserAddress;
-use App\Models\Vendor;
-use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -65,23 +62,6 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated')->with('form_data', $request->all());
     }
 
-    public function updateVendor(UpdateVendorInfoRequest $request): RedirectResponse
-    {
-        $user = $request->user();
-
-        Vendor::updateOrCreate(
-            ["user_id" => $user->id],
-            [
-                "store_name" => $request->store_name,
-                "description" => $request->description,
-                "commission_rate" => $request->commission_rate,
-                "user_id" => $request->user()->id,
-                "slug" => Str::slug($request->store_name),
-            ]
-        );
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated')->with('form_data', $request->all());
-    }
 
     /**
      * Delete the user's account.

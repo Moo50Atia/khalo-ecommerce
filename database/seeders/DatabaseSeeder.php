@@ -31,7 +31,7 @@ $this->call([
     ProductReviewSeeder::class,
     CouponProductSeeder::class,
     BlogReviewSeeder::class,
-    imagesSeeder::class,
+    ImagesSeeder::class,
 ]);
 
     }

@@ -1,6 +1,6 @@
 {{-- <div class="container">
 <h2>orders List</h2>
-<a href="{{ route('vendor.orders.create') }}" class="btn btn-primary mb-3">Create orders</a>
+<a href="{{ route('admin.orders.create') }}" class="btn btn-primary mb-3">Create orders</a>
 <table class="table">
     <thead>
         <tr><th>user_id</th><th>vendor_id</th><th>order_number</th><th>status</th><th>total_amount</th><th>discount_amount</th><th>shipping_amount</th><th>grand_total</th><th>payment_method</th><th>payment_status</th><th>shipping_address</th><th>billing_address</th><th>notes</th></tr>
@@ -22,8 +22,8 @@
 <td>{{$item->billing_address}}</td>
 <td>{{$item->notes}}</td>
 <td>
-                        <a href="{{ route('vendor.orders.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                        <form action="{{ route('vendor.orders.destroy', $item->id) }}" method="POST" style="display:inline;">
+                        <a href="{{ route('admin.orders.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                        <form action="{{ route('admin.orders.destroy', $item->id) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
@@ -42,7 +42,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
         <h2 class="text-2xl font-bold text-gray-800 mb-2 sm:mb-0">Orders List</h2>
-        <a href="{{ route('vendor.orders.create') }}" 
+        <a href="{{ route('admin.orders.create') }}"
            class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
             Create Order
         </a>
@@ -86,11 +86,11 @@
                     <td class="px-4 py-2">{{ $item->billing_address }}</td>
                     <td class="px-4 py-2">{{ $item->notes }}</td>
                     <td class="px-4 py-2 flex flex-col sm:flex-row sm:gap-2">
-                        <a href="{{ route('vendor.orders.edit', $item->id) }}" 
+                        <a href="{{ route('admin.orders.edit', $item->id) }}"
                            class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 transition text-center mb-2 sm:mb-0">
                             Edit
                         </a>
-                        <form action="{{ route('vendor.orders.destroy', $item->id) }}" method="POST" 
+                        <form action="{{ route('admin.orders.destroy', $item->id) }}" method="POST"
                               onsubmit="return confirm('Are you sure?')" class="text-center">
                             @csrf
                             @method('DELETE')

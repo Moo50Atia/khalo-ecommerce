@@ -120,9 +120,6 @@
                         @case('user')
                             @include('layouts.navigations.nav-user')
                             @break
-                        @case('vendor')
-                            @include('layouts.navigations.nav-vendor')
-                            @break
                         @case('admin')
                             @include('layouts.navigations.nav-admin')
                             @break
@@ -171,9 +168,6 @@
                 @include('layouts.nav-user-responsive')
                 @break
 
-            @case('vendor')
-                @include('layouts.nav-vendor-responsive')
-                @break
 
             @case('admin')
                 @include('layouts.nav-admin-responsive')

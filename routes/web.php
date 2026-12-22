@@ -18,7 +18,6 @@ Route::controller(ProfileController::class)->middleware("auth")->prefix('profile
     Route::delete('/delete', "destroy")->name('destroy');
     Route::patch('/update-address', "updateAddress")->name('updateAddress');
     Route::patch('/update-personal', "updatePersonal")->name('updatePersonal');
-    Route::patch('/update-vendor', "updateVendor")->name('updateVendor');
 });
 
 
@@ -51,6 +50,5 @@ Route::delete('/blogs/reviews/{review}', [BlogController::class, 'destroyReview'
 
 require __DIR__ . '/auth.php';
 require __DIR__ . '/admin.php';
-require __DIR__ . '/vendor.php';
 require __DIR__ . '/user.php';
 require __DIR__ . '/superadmin.php';

@@ -21,20 +21,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // Category management
     Route::resource('/categories', \App\Http\Controllers\Admin\CategoryController::class);
 
-    // Vendor management
-    Route::resource('/vendors', \App\Http\Controllers\Admin\VendorController::class);
-
     // Coupon management
     Route::resource('/coupons', \App\Http\Controllers\Admin\CouponController::class);
 
     // Blog management
     Route::resource('/blogs', \App\Http\Controllers\Admin\BlogController::class);
-
-    // Plan management
-    Route::resource('/plans', \App\Http\Controllers\Admin\PlanController::class);
-
-    // Subscription management
-    Route::resource('/subscriptions', \App\Http\Controllers\Admin\SubscriptionController::class);
 
     // Activity Log management
     Route::get('/activity-logs', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('activity-logs.index');

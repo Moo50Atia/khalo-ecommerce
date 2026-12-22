@@ -9,9 +9,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 describe('Database Seeders', function () {
-    it('MohammedSeeder creates consistent data with working relationships', function () {
+    it('DatabaseSeeder creates consistent data with working relationships', function () {
         // Run the seeder
-        $this->artisan('db:seed', ['--class' => 'MohammedSeeder']);
+        $this->artisan('db:seed', ['--class' => 'DatabaseSeeder']);
         
         // Check that essential models were created
         expect(User::count())->toBeGreaterThan(0);
@@ -28,10 +28,8 @@ describe('Database Seeders', function () {
     
     it('OrderSeeder creates orders with valid relationships', function () {
         // First seed users, vendors and products
-        $this->artisan('db:seed', ['--class' => 'MohammedSeeder']);
+        $this->artisan('db:seed', ['--class' => 'DatabaseSeeder']);
         
-        // Then run the order seeder
-        $this->artisan('db:seed', ['--class' => 'OrderSeeder']);
         
         // Check that orders were created
         expect(Order::count())->toBeGreaterThan(0);

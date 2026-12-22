@@ -67,7 +67,6 @@
             <label class="block mb-1">Role</label>
             <select name="role" class="w-full border rounded px-3 py-2">
                 <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                <option value="vendor" {{ old('role') === 'vendor' ? 'selected' : '' }}>Vendor</option>
                 <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>User</option>
             </select>
         </div>

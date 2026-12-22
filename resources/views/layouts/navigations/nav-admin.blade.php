@@ -7,9 +7,7 @@
             <a href="{{route("admin.dashboard")}}" class="text-gray-700 hover:text-blue-600 ms-4">Dashboard</a>
             <a href="{{route("admin.products.index")}}" class="text-gray-700 hover:text-blue-600">Products</a>
             <a href="{{route("admin.orders.index")}}" class="text-gray-700 hover:text-blue-600">Orders</a>
-            <a href="{{route("admin.vendors.index")}}" class="text-gray-700 hover:text-blue-600">Vendors</a>
             <a href="{{route("admin.users.index")}}" class="text-gray-700 hover:text-blue-600">Users</a>
-            <a href="{{route("admin.vendors.index")}}" class="text-gray-700 hover:text-blue-600">vendors</a>
             <a href="{{route("admin.categories.index")}}" class="text-gray-700 hover:text-blue-600">Categories</a>
             <a href="{{ route('admin.blogs.index') }}" class="text-gray-700 hover:text-blue-600">Blog</a>
         </div>
@@ -25,7 +23,6 @@
         <a href="/admin/dashboard" class="text-gray-700 hover:text-blue-600 ms-4">Dashboard</a>
         <a href="/admin/products" class="text-gray-700 hover:text-blue-600">Products</a>
         <a href="/admin/orders" class="text-gray-700 hover:text-blue-600">Orders</a>
-        <a href="/admin/vendors" class="text-gray-700 hover:text-blue-600">Vendors</a>
         <a href="/admin/users" class="text-gray-700 hover:text-blue-600">Users</a>
         <a href="/admin/coupons" class="text-gray-700 hover:text-blue-600">Coupons</a>
         <a href="/admin/categories" class="text-gray-700 hover:text-blue-600">Categories</a>

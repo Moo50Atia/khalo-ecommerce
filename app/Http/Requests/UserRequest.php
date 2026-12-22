@@ -20,7 +20,7 @@ class UserRequest extends FormRequest
             'password' => 'nullable|string|min:6',
             'phone' => 'nullable|string|max:30',
             'avatar' => 'nullable|file|image|max:2048',
-            'role' => 'nullable|string|in:admin,vendor,user',
+            'role' => 'nullable|string|in:admin,user',
             'status' => 'nullable|string|in:active,suspended,banned',
         ];
     }

@@ -11,6 +11,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         // ─── 1. Admin Dashboard Statistics ─────────────────────
         DB::unprepared("
             DROP PROCEDURE IF EXISTS sp_admin_dashboard_stats;
@@ -238,6 +242,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (\Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::unprepared('DROP PROCEDURE IF EXISTS sp_admin_dashboard_stats');
         DB::unprepared('DROP PROCEDURE IF EXISTS sp_monthly_report');
         DB::unprepared('DROP PROCEDURE IF EXISTS sp_vendor_dashboard');

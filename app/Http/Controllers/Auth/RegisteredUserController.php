@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
-use Illuminate\Support\Str;
 use App\Http\Requests\RegistarRequest;
 
 class RegisteredUserController extends Controller
@@ -36,20 +35,10 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'phone' => $request->phone,
-            'role' => $request->role,
+            'phone' => $request->input('phone'),
+            'role' => 'user',
         ]);
         
-        // If the user registered as a vendor, create a vendor record
-        if ($request->role === 'vendor') {
-            // Create a basic vendor profile that they can complete later
-            $user->vendor()->create([
-                'store_name' => $user->name . "'s Store",
-                'slug' => Str::slug($user->name . "'s Store"),
-                'email' => $user->email,
-                'phone' => $user->phone,
-            ]);
-        }
 
         event(new Registered($user));
 

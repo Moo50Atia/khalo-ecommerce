@@ -29,7 +29,7 @@ class RegistarRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'phone' => ['regex:/^01[0-9]{9}$/'],
-            'role' => ['required', 'string', 'in:user,vendor']
+            'role' => ['sometimes', 'in:user'],
         ];
     }
 
@@ -43,8 +43,7 @@ class RegistarRequest extends FormRequest
             'password.required' => 'كلمة المرور مطلوبة',
             'password.confirmed' => 'تأكيد كلمة المرور غير مطابق',
             'phone.regex' => 'رقم الهاتف غير صحيح',
-            'role.required' => 'الدور مطلوب',
-            'role.in' => 'الدور يجب أن يكون user أو vendor',
+            'role.in' => 'الدور يجب أن يكون user',
         ];
     }
 

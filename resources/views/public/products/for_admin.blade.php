@@ -1,6 +1,6 @@
 <div class="container">
 <h2>products List</h2>
-<a href="{{ route('vendor.products.create') }}" class="btn btn-primary mb-3">Create products</a>
+<a href="{{ route('admin.products.create') }}" class="btn btn-primary mb-3">Create products</a>
 <table class="table">
     <thead>
         <tr><th>name</th><th>slug</th><th>description</th><th>short_description</th><th>sku</th><th>price</th><th>brand_id</th><th>category_id</th><th>is_active</th><th>is_featured</th><th>weight</th><th>dimensions</th></tr>
@@ -21,8 +21,8 @@
 <td>{{$item->weight}}</td>
 <td>{{$item->dimensions}}</td>
 <td>
-                        <a href="{{ route('vendor.products.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                        <form action="{{ route('vendor.products.destroy', $item->id) }}" method="POST" style="display:inline;">
+                        <a href="{{ route('admin.products.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
+                        <form action="{{ route('admin.products.destroy', $item->id) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>

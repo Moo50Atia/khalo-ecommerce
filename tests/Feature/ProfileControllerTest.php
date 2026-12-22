@@ -75,20 +75,6 @@ class ProfileControllerTest extends TestCase
         ]);
     }
 
-    public function test_user_can_update_vendor_info()
-    {
-        $response = $this->actingAs($this->user)
-            ->post(route('profile.vendor.update'), [
-                'store_name' => 'My New Store',
-                'description' => 'A great store',
-                'commission_rate' => 15.0
-            ]);
-
-        $this->assertDatabaseHas('vendors', [
-            'user_id' => $this->user->id,
-            'store_name' => 'My New Store'
-        ]);
-    }
 
     public function test_user_can_delete_account_with_correct_password()
     {

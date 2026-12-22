@@ -45,11 +45,6 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'role:user'])->group(f
 
   Route::post("/checkout/{id}", [HandleOrdersControler::class, "PostCheckout"])->name("checkout.store");
 
-  // Subscription routes
-  Route::get('/subscription', [\App\Http\Controllers\User\SubscriptionController::class, 'index'])->name('subscription.index');
-  Route::post('/subscription/subscribe', [\App\Http\Controllers\User\SubscriptionController::class, 'subscribe'])->name('subscription.subscribe');
-  Route::post('/subscription/cancel', [\App\Http\Controllers\User\SubscriptionController::class, 'cancel'])->name('subscription.cancel');
-
   // Order Tracking
   Route::get('/orders/{id}/tracking', [\App\Http\Controllers\User\OrderTrackingController::class, 'show'])->name('orders.tracking');
 });
