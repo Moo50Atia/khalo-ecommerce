@@ -1,0 +1,63 @@
+name: khalo-pr6-local
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: khalo_local
+      MYSQL_USER: khalo
+      MYSQL_PASSWORD: ${KHALO_DB_PASSWORD:?Run sh docker/local/setup.sh}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u khalo khalo_local -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  mail:
+    image: axllent/mailpit:v1.27.4
+    ports: ["127.0.0.1:18787:8025"]
+  app:
+    image: khalo-local:94fcf19
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    ports: ["127.0.0.1:8787:8000"]
+    volumes:
+      - uploads:/srv/khalo/storage/app/public
+    environment:
+      APP_NAME: Khalo
+      APP_ENV: local
+      APP_KEY: ${KHALO_KEY:?Missing local key}
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8787
+      APP_LOCALE: ar
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: file
+      SESSION_COOKIE: khalo_pr6_session
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: file
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_DATABASE: khalo_local
+      DB_USERNAME: khalo
+      DB_PASSWORD: ${KHALO_DB_PASSWORD}
+      MAIL_MAILER: smtp
+      MAIL_HOST: mail
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: store@khalo.test
+      E2E_CUSTOMER_PASSWORD: ${E2E_CUSTOMER_PASSWORD:?}
+      E2E_SECOND_PASSWORD: ${E2E_SECOND_PASSWORD:?}
+      E2E_ADMIN_PASSWORD: ${E2E_ADMIN_PASSWORD:?}
+      E2E_OWNER_PASSWORD: ${E2E_OWNER_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  mysql:
+  uploads:
