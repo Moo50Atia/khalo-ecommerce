@@ -3,6 +3,7 @@
 use App\Http\Controllers\User\CartController;
 use App\Http\Controllers\User\CheckoutController;
 use App\Http\Controllers\User\DashboardController;
+use App\Http\Controllers\User\OrderCancellationController;
 use App\Http\Controllers\User\OrderController;
 use App\Http\Controllers\User\OrderTrackingController;
 use App\Http\Controllers\User\VariantSelectionController;
@@ -25,6 +26,7 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'role:user'])->group(f
     Route::get('/orders', [OrderController::class, 'index'])->name('orders');
     Route::get('/orders/{id}/tracking', [OrderTrackingController::class, 'show'])->whereNumber('id')->name('orders.tracking');
     Route::get('/order-details/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('order-details');
+    Route::post('/orders/{id}/cancel', [OrderCancellationController::class, 'store'])->whereNumber('id')->name('orders.cancel');
 
     Route::get('/choes-variant', [VariantSelectionController::class, 'show'])->name('chose.variant');
 });
