@@ -19,6 +19,8 @@ class Order extends Model
 
     protected $fillable = [
         'status',
+        'lifecycle_status',
+        'idempotency_key',
         'total_amount',
         'discount_amount',
         'shipping_amount',
@@ -27,10 +29,22 @@ class Order extends Model
         'payment_status',
         'shipping_address',
         'billing_address',
+        'address_snapshot',
         'notes',
         'order_number',
         'user_id',
+        'coupon_id',
         'expires_at',
+        'stock_deducted_at',
+        'stock_restored_at',
+        'approved_at',
+        'approved_by',
+        'rejected_at',
+        'rejected_by',
+        'rejection_reason',
+        'canceled_at',
+        'canceled_by',
+        'cancellation_reason',
     ];
 
     /**
@@ -42,7 +56,6 @@ class Order extends Model
         return 'user.addresses';
     }
 
-    // Mutators
     public function setTotalAmountAttribute($value)
     {
         $this->attributes['total_amount'] = round((float) $value, 2);
@@ -75,10 +88,16 @@ class Order extends Model
     protected $casts = [
         'shipping_address' => 'array',
         'billing_address' => 'array',
+        'address_snapshot' => 'array',
         'total_amount' => 'float',
         'discount_amount' => 'float',
         'shipping_amount' => 'float',
         'grand_total' => 'float',
+        'stock_deducted_at' => 'datetime',
+        'stock_restored_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+        'canceled_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -95,6 +114,11 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function items(): HasMany
