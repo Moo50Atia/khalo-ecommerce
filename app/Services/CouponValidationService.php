@@ -12,14 +12,19 @@ use Illuminate\Validation\ValidationException;
 class CouponValidationService
 {
     /**
-     * Validate a coupon against subtotal (in piastres), customer, and product IDs.
+     * Validate a coupon against subtotal (in integer piastres), customer, and product IDs.
+     * Uses row-level locking when called inside an active database transaction.
      *
      * @param  Collection<int, int>  $productIds
      * @return array{coupon: Coupon, discount_piastres: int}
      */
-    public function validate(string $code, int $userId, int $subtotalPiastres, Collection $productIds): array
+    public function validate(string $code, int $userId, int $subtotalPiastres, Collection $productIds, bool $lock = false): array
     {
-        $coupon = Coupon::query()->where('code', trim($code))->first();
+        $query = Coupon::query()->where('code', trim($code));
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $coupon = $query->first();
 
         if (! $coupon || ! $coupon->is_active) {
             throw ValidationException::withMessages(['coupon_code' => 'الكوبون غير صالح أو غير مفعل.']);
@@ -62,9 +67,12 @@ class CouponValidationService
             }
         }
 
-        $discountPiastres = $coupon->discount_type === 'percentage'
-            ? (int) round($subtotalPiastres * ((float) $coupon->discount_value / 100))
-            : CalculateOrderTotalsAction::toPiastres($coupon->discount_value);
+        if ($coupon->discount_type === 'percentage') {
+            $basisPoints = CalculateOrderTotalsAction::toPiastres($coupon->discount_value);
+            $discountPiastres = intdiv($subtotalPiastres * max(0, min(10000, $basisPoints)), 10000);
+        } else {
+            $discountPiastres = CalculateOrderTotalsAction::toPiastres($coupon->discount_value);
+        }
 
         return [
             'coupon' => $coupon,
@@ -78,7 +86,7 @@ class CouponValidationService
             ['coupon_id' => $coupon->id, 'order_id' => $order->id],
             [
                 'user_id' => $order->user_id,
-                'discount_piastres' => $discountPiastres,
+                'discount_piastres' => max(0, $discountPiastres),
                 'released_at' => null,
             ],
         );

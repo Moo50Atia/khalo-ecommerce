@@ -3,38 +3,40 @@
 namespace App\Actions\Cart;
 
 use App\Actions\Pricing\CalculateOrderTotalsAction;
-use App\Models\Order;
+use App\Models\Cart;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class UpdateCartAction
 {
-    public function __construct(
-        protected SyncCartTotalsAction $syncCartTotals,
-    ) {}
-
     /**
      * @param  array<int|string, array{quantity: int}>  $requestedItems
      */
-    public function execute(int $orderId, array $requestedItems): Order
+    public function execute(int $cartId, array $requestedItems): Cart
     {
-        return DB::transaction(function () use ($orderId, $requestedItems): Order {
-            $order = Order::lockForUpdate()->findOrFail($orderId);
-            Gate::authorize('update', $order);
+        return DB::transaction(function () use ($cartId, $requestedItems): Cart {
+            $cart = Cart::query()->lockForUpdate()->findOrFail($cartId);
+            Gate::authorize('update', $cart);
 
-            $items = $order->items()->with(['product', 'variant'])->get()->keyBy('id');
+            $items = $cart->items()->with(['product', 'variant'])->get()->keyBy('id');
 
             foreach ($requestedItems as $itemId => $itemData) {
                 $item = $items->get($itemId);
+                $quantity = (int) ($itemData['quantity'] ?? 0);
+
                 if (
-                    ! $item?->product?->is_active ||
+                    ! $item ||
+                    ! $item->product?->is_active ||
                     ! $item->variant ||
                     $item->variant->product_id !== $item->product_id ||
-                    (int) $itemData['quantity'] > (int) $item->variant->stock
+                    $item->variant->is_available === false ||
+                    $quantity < 1 ||
+                    $quantity > 99 ||
+                    $quantity > (int) $item->variant->stock
                 ) {
                     throw ValidationException::withMessages([
-                        'items' => 'One or more cart items are no longer available.',
+                        'items' => 'أحد عناصر السلة غير متاح بالكمية المطلوبة.',
                     ]);
                 }
 
@@ -42,14 +44,12 @@ class UpdateCartAction
                     + CalculateOrderTotalsAction::toPiastres($item->variant->price_modifier);
 
                 $item->update([
-                    'quantity' => (int) $itemData['quantity'],
-                    'price' => CalculateOrderTotalsAction::fromPiastres($unitPiastres),
+                    'quantity' => $quantity,
+                    'unit_price_piastres' => max(0, $unitPiastres),
                 ]);
             }
 
-            $this->syncCartTotals->execute($order);
-
-            return $order->fresh();
+            return $cart->fresh(['items.product', 'items.variant']);
         }, 3);
     }
 }

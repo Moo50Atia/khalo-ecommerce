@@ -16,12 +16,13 @@ class RestoreOrderStockAction
 {
     public function execute(Order $order, int $actorId, string $reason): bool
     {
-        // Idempotency guard: never restore stock twice for the same order.
-        if ($order->stock_restored_at !== null) {
+        // Safety guard: never restore stock that was never deducted or was already restored.
+        if ($order->stock_deducted_at === null || $order->stock_restored_at !== null) {
             return false;
         }
 
-        $items = $order->items()->get();
+        // Deterministic ordering by variant_id prevents deadlocks across concurrent transactions.
+        $items = $order->items()->orderBy('variant_id')->get();
 
         foreach ($items as $item) {
             if (! $item->variant_id) {
@@ -62,7 +63,7 @@ class RestoreOrderStockAction
     }
 
     /**
-     * Atomically deducts stock for every line item while holding locks.
+     * Atomically deducts stock for every line item while holding deterministic locks.
      */
     public function deductForOrder(Order $order, int $actorId): void
     {
@@ -70,7 +71,7 @@ class RestoreOrderStockAction
             return;
         }
 
-        $items = $order->items()->with('product')->get();
+        $items = $order->items()->with('product')->orderBy('variant_id')->get();
 
         foreach ($items as $item) {
             $variant = ProductVariant::query()->whereKey($item->variant_id)->lockForUpdate()->first();
@@ -79,6 +80,7 @@ class RestoreOrderStockAction
                 ! $item->product->is_active ||
                 ! $variant ||
                 $variant->product_id !== $item->product_id ||
+                $variant->is_available === false ||
                 (int) $item->quantity < 1 ||
                 (int) $item->quantity > (int) $variant->stock
             ) {

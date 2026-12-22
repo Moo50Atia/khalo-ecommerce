@@ -34,4 +34,9 @@ class CartItem extends Model
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
+
+    public function lineTotalPiastres(): int
+    {
+        return (int) $this->unit_price_piastres * (int) $this->quantity;
+    }
 }

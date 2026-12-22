@@ -2,26 +2,21 @@
 
 namespace App\Actions\Cart;
 
-use App\Models\Order;
-use App\Models\OrderItem;
+use App\Models\Cart;
+use App\Models\CartItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class RemoveCartItemAction
 {
-    public function __construct(
-        protected SyncCartTotalsAction $syncCartTotals,
-    ) {}
-
-    public function execute(int $orderItemId): void
+    public function execute(int $cartItemId): void
     {
-        DB::transaction(function () use ($orderItemId): void {
-            $orderId = OrderItem::findOrFail($orderItemId)->order_id;
-            $order = Order::lockForUpdate()->findOrFail($orderId);
-            Gate::authorize('update', $order);
+        DB::transaction(function () use ($cartItemId): void {
+            $cartId = CartItem::query()->findOrFail($cartItemId)->cart_id;
+            $cart = Cart::query()->lockForUpdate()->findOrFail($cartId);
+            Gate::authorize('update', $cart);
 
-            $order->items()->findOrFail($orderItemId)->delete();
-            $this->syncCartTotals->execute($order);
+            $cart->items()->findOrFail($cartItemId)->delete();
         }, 3);
     }
 }

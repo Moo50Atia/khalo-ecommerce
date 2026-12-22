@@ -28,4 +28,18 @@ class Cart extends Model
     {
         return $this->hasMany(CartItem::class);
     }
+
+    public function totalPiastres(): int
+    {
+        $this->loadMissing('items');
+
+        return $this->items->sum(
+            fn (CartItem $item): int => (int) $item->unit_price_piastres * (int) $item->quantity,
+        );
+    }
+
+    public function isEmpty(): bool
+    {
+        return $this->items()->count() === 0;
+    }
 }
