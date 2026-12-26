@@ -1,3 +1,4 @@
+# Run from this directory with hrun --import-mode=importlib khalo_phase1_flow.yml.
 config:
   name: Khalo Phase 1 Core Business Flow
   base_url: "${ENV(HR_BASE_URL)}"
@@ -18,3 +19,35 @@ teststeps:
       url: /products
     validate:
       - eq: [status_code, 200]
+
+  # Reuse this runner session: the login page provides a session cookie and a
+  # real Laravel form token, then the authenticated cart request uses that
+  # same session. The test performs no cart mutations.
+  - name: Fetch login form and session CSRF token
+    request:
+      method: GET
+      url: /login
+    extract:
+      login_page: body
+    validate:
+      - eq: [status_code, 200]
+
+  - name: Sign in with second customer fixture
+    request:
+      method: POST
+      url: /login
+      data:
+        _token: ${extract_csrf_token($login_page)}
+        email: second@khalo.test
+        password: ${ENV(E2E_SECOND_PASSWORD)}
+      allow_redirects: false
+    validate:
+      - eq: [status_code, 302]
+
+  - name: Authenticated customer can read own cart
+    request:
+      method: GET
+      url: /user/cart
+    validate:
+      - eq: [status_code, 200]
+      - contains: [body, !!binary 2LPZhNipINin2YTYqtiz2YjZgg==]

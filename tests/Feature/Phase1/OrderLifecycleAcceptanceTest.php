@@ -18,6 +18,7 @@ use App\Models\UserAddress;
 use App\Services\CouponValidationService;
 use App\Services\OrderNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
@@ -241,6 +242,21 @@ test('TC-10 & TC-11: customer cannot access another customer order or cart', fun
     $this->actingAs($other)
         ->get(route('user.checkout', $ownerCart->id))
         ->assertForbidden();
+
+    $this->actingAs($owner)->post(route('user.cart.store'), [
+        'product_id' => $product->id,
+        'variant_id' => $variant->id,
+        'quantity' => 1,
+    ])->assertRedirect(route('user.cart'));
+    $ownerItem = $ownerCart->items()->firstOrFail();
+
+    $this->actingAs($other)
+        ->put(route('user.cart.update', $ownerCart->id), ['items' => [$ownerItem->id => ['quantity' => 2]]])
+        ->assertForbidden();
+    $this->actingAs($other)
+        ->delete(route('user.cart.item.delete', $ownerItem->id))
+        ->assertForbidden();
+    expect((int) $ownerItem->fresh()->quantity)->toBe(1);
 });
 
 test('TC-14: repeated cancellation restores inventory only once', function () {
@@ -279,21 +295,38 @@ test('TC-15: expired coupon is rejected', function () {
 test('TC-16 & TC-17: archiving product or editing saved address preserves historical order snapshot', function () {
     Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
-    $address = UserAddress::factory()->create(['user_id' => $customer->id, 'city' => 'Cairo', 'address_line1' => 'Old Street']);
+    $this->actingAs($customer)->patch(route('profile.updateAddress'), [
+        'address_line1' => 'Old Street',
+        'city' => 'Cairo',
+        'state' => 'Cairo',
+        'country' => 'Egypt',
+        'postal_code' => '12345',
+    ])->assertRedirect(route('profile.edit'));
+    $address = UserAddress::query()->where('user_id', $customer->id)->firstOrFail();
     [$product, $variant] = makeCatalogItem(stock: 5, price: 300.0);
 
+    // Checkout accepts structured fields, so use the saved profile values in the form.
     $order = submitRealCartCheckout($customer, $product, $variant, qty: 1, overrides: [
-        'street' => 'Old Street',
+        'street' => $address->address_line1,
         'building_number' => '12',
-        'city' => 'Cairo',
-        'governorate' => 'القاهرة',
+        'city' => $address->city,
+        'governorate' => $address->state,
     ]);
 
     $product->update(['is_active' => false, 'price' => 999.0]);
-    $address->update(['address_line1' => 'New Street']);
+    $this->actingAs($customer)->patch(route('profile.updateAddress'), [
+        'address_line1' => 'New Street',
+        'city' => 'Giza',
+        'state' => 'Giza',
+        'country' => 'Egypt',
+        'postal_code' => '12345',
+    ])->assertRedirect(route('profile.edit'));
 
     $fresh = $order->fresh(['items']);
+    expect($address->fresh()->address_line1)->toBe('New Street');
     expect($fresh->address_snapshot['street'])->toBe('Old Street');
+    expect($fresh->address_snapshot['city'])->toBe('Cairo');
+    expect($fresh->address_snapshot['governorate'])->toBe('Cairo');
     expect((int) $fresh->items->first()->unit_price_piastres)->toBe(30000);
 });
 
@@ -319,11 +352,28 @@ test('TC-18: notification failure is logged without reversing order', function (
 });
 
 test('TC-19: suspended account is logged out and blocked', function () {
-    $suspended = User::factory()->create(['role' => 'user', 'status' => 'suspended', 'suspended_at' => now()]);
+    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
 
-    $this->actingAs($suspended)
-        ->get(route('user.orders'))
-        ->assertRedirect(route('login'));
+    $this->withSession(['qa_session_marker' => 'present'])
+        ->post('/login', ['email' => $customer->email, 'password' => 'password'])
+        ->assertRedirect();
+    $this->assertAuthenticatedAs($customer);
+    $this->get(route('user.orders'))->assertOk();
+    $originalSessionId = session()->getId();
+
+    // Simulate suspension by an administrator in a separate request.
+    $customer->update(['status' => 'suspended', 'suspended_at' => now()]);
+    Auth::forgetGuards();
+
+    $this->get(route('user.orders'))
+        ->assertRedirect(route('login'))
+        ->assertSessionMissing('qa_session_marker');
+    $this->assertGuest();
+    expect(session()->getId())->not->toBe($originalSessionId);
+
+    Auth::forgetGuards();
+    $this->get(route('user.orders'))->assertRedirect(route('login'));
+    $this->assertGuest();
 });
 
 test('TC-21: regular admin is denied owner-only endpoints', function () {

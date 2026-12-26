@@ -39,7 +39,9 @@ class ProductController extends Controller
     {
         abort_unless($product->is_active, 404);
         $product->load(['image', 'variants', 'productReviews.user']);
-        $totalStock = $product->variants->sum('stock');
+        $totalStock = $product->variants
+            ->where('is_available', true)
+            ->sum('stock');
 
         return view('public.products.show', compact('product', 'totalStock'));
     }

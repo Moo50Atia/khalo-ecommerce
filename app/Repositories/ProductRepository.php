@@ -134,7 +134,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             ->getQuery()
             ->where('is_active', true)
             ->whereHas('variants', function ($q) {
-                $q->where('stock', '>', 0);
+                $q->where('stock', '>', 0)->where('is_available', true);
             })
             ->with(['variants', 'image'])
             ->get();

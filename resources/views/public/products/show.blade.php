@@ -19,8 +19,14 @@
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                             <select name="variant_id" aria-label="Product option" required>
-                                @foreach($product->variants->where('stock', '>', 0) as $variant)
-                                    <option value="{{ $variant->id }}">{{ $variant->option_name }} · {{ $variant->option_value }} — {{ number_format($product->price + $variant->price_modifier, 2) }}</option>
+                                @php($firstAvailableVariantId = $product->variants->first(fn ($variant) => $variant->stock > 0 && $variant->is_available)?->id)
+                                @foreach($product->variants as $variant)
+                                    <option value="{{ $variant->id }}" @disabled($variant->stock < 1 || !$variant->is_available) @selected($variant->id === $firstAvailableVariantId)>
+                                        {{ $variant->option_name }} · {{ $variant->option_value }} — {{ number_format($product->price + $variant->price_modifier, 2) }}
+                                        @if($variant->stock < 1 || !$variant->is_available)
+                                            (غير متاح)
+                                        @endif
+                                    </option>
                                 @endforeach
                             </select>
                             <button class="rounded bg-gray-900 px-4 py-2 text-white">Add to cart</button>

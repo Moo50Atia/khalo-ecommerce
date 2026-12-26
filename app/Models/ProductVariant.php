@@ -18,6 +18,7 @@ class ProductVariant extends Model
         'price_modifier',
         'stock',
         'product_id',
+        'is_available',
     ];
 
     // Mutators
@@ -40,6 +41,7 @@ class ProductVariant extends Model
 
         'price_modifier' => 'float',
         'stock' => 'int',
+        'is_available' => 'boolean',
     ];
 
     public function product(): BelongsTo

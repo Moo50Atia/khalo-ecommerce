@@ -34,6 +34,37 @@ test('cart persists across logout and login', function () {
     expect($cart->items()->first()->quantity)->toBe(2);
 });
 
+test('positive-stock unavailable variants are rejected and all-unavailable products render as out of stock', function () {
+    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
+    $category = Category::factory()->create();
+    $product = Product::factory()->create(['category_id' => $category->id, 'is_active' => true]);
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'stock' => 3,
+        'is_available' => false,
+    ]);
+    $defaultVariant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'option_value' => 'M',
+        'stock' => 2,
+    ]);
+
+    expect($variant->fresh()->is_available)->toBeFalse();
+    expect($defaultVariant->fresh()->is_available)->toBeTrue();
+
+    $this->actingAs($customer)->post(route('user.cart.store'), [
+        'product_id' => $product->id,
+        'variant_id' => $variant->id,
+        'quantity' => 1,
+    ])->assertSessionHasErrors('variant_id');
+
+    $product->variants()->whereKey($defaultVariant->id)->update(['is_available' => false]);
+    $this->actingAs($customer)->get(route('products.show', $product))
+        ->assertOk()
+        ->assertSee('Out of stock')
+        ->assertDontSee('name="variant_id"', false);
+});
+
 test('percentage coupon uses integer piastres and releases on cancellation', function () {
     Mail::fake();
     $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
