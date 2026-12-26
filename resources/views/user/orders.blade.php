@@ -21,7 +21,7 @@
           <tr class="border-b hover:bg-gray-50">
             <td class="px-6 py-4">{{$order->order_number}}</td>
             <td class="px-6 py-4">{{$order->created_at?->format('Y-m-d')}}</td>
-            <td class="px-6 py-4"> {{$order->status}}</td>
+            <td class="px-6 py-4">{{ __('orders.statuses.'.($order->lifecycle_status ?? $order->status)) }}</td>
             <td class="px-6 py-4">{{number_format((float) $order->grand_total, 2)}} ج.م</td>
             <td class="px-6 py-4">
               <a href="{{route("user.order-details" , $order->id)}}" class="text-blue-600 hover:underline">عرض</a>

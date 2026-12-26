@@ -9,6 +9,9 @@ return [
         'delivered' => 'تم التسليم',
         'canceled' => 'تم الإلغاء',
         'rejected' => 'تم رفض الطلب',
+        'pending' => 'معلق',
+        'processing' => 'قيد المعالجة',
+        'refunded' => 'مسترد',
     ],
 
     'actions' => [

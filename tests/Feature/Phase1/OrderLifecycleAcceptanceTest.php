@@ -395,3 +395,27 @@ test('TC-22: submitted order deletion is denied for admins and owners', function
     $this->actingAs($owner)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
     expect(Order::query()->whereKey($order->id)->exists())->toBeTrue();
 });
+
+test('customer order list and details show the lifecycle status and translated legacy fallback', function () {
+    app()->setLocale('ar');
+    $customer = User::factory()->create(['role' => 'user', 'status' => 'active']);
+    $current = Order::factory()->create([
+        'user_id' => $customer->id,
+        'status' => 'processing',
+        'lifecycle_status' => OrderStatus::PREPARING->value,
+    ]);
+    $legacy = Order::factory()->create([
+        'user_id' => $customer->id,
+        'status' => 'processing',
+        'lifecycle_status' => null,
+    ]);
+
+    $this->actingAs($customer)->get(route('user.orders'))
+        ->assertOk()
+        ->assertSee('جاري التجهيز')
+        ->assertSee('قيد المعالجة');
+    $this->actingAs($customer)->get(route('user.order-details', $current->id))
+        ->assertOk()->assertSee('جاري التجهيز');
+    $this->actingAs($customer)->get(route('user.order-details', $legacy->id))
+        ->assertOk()->assertSee('قيد المعالجة');
+});
