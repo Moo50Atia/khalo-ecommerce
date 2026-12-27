@@ -1,52 +1,26 @@
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-            {{ __('Profile Information') }}
-        </h2>
+<header>
+    <h2 id="personal-information-heading" class="text-xl font-extrabold text-slate-950">{{ __('storefront.profile.personal_heading') }}</h2>
+    <p class="mt-1 text-sm text-slate-600">{{ __('storefront.profile.personal_intro') }}</p>
+</header>
 
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            {{ __("Update your account's profile information and email address.") }}
-        </p>
-    </header>
+<form method="POST" action="{{ route('profile.updatePersonal') }}" class="mt-5 grid gap-4">
+    @csrf
+    @method('PATCH')
 
-    <form id="send-verification" method="post" action="{{ route('verification.send') }}">
-        @csrf
-    </form>
+    <div>
+        <label for="name" class="field-label">{{ __('storefront.auth.name') }}</label>
+        <input id="name" class="form-control" name="name" type="text" value="{{ old('name', $user->name) }}" required maxlength="255" autocomplete="name" @if($errors->has('name')) aria-invalid="true" aria-describedby="profile-name-error" @endif>
+        <x-input-error id="profile-name-error" :messages="$errors->get('name')" class="mt-1" />
+    </div>
 
-    <form method="post" action="{{ route('profile.updatePersonal') }}" class="mt-6 space-y-6">
-    {{-- <form method="post" action="" class="mt-6 space-y-6"> --}}
-        @csrf
-        @method('patch')
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            {{-- <x-text-input id="name" name="name" type="text" class="mt-1 block w-full"  required autofocus autocomplete="name" /> --}}
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
+    <div>
+        <label for="email" class="field-label">{{ __('storefront.auth.email') }}</label>
+        <input id="email" class="form-control" name="email" type="email" value="{{ old('email', $user->email) }}" required maxlength="255" autocomplete="email" inputmode="email" dir="ltr" @if($errors->has('email')) aria-invalid="true" aria-describedby="profile-email-error" @endif>
+        <x-input-error id="profile-email-error" :messages="$errors->get('email')" class="mt-1" />
+        <p class="field-help">{{ __('storefront.profile.email_note') }}</p>
+    </div>
 
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            {{-- <x-text-input id="email" name="email" type="email" class="mt-1 block w-full"  required autocomplete="username" /> --}}
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
-
-            {{-- @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail()) --}}
-            
-            {{-- @endif --}}
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            @if (session('status') === 'profile-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600 dark:text-gray-400"
-                >{{ __('Saved.') }}</p>
-            @endif
-        </div>
-    </form>
-</section>
+    <div>
+        <button class="button button-primary" type="submit">{{ __('storefront.profile.save') }}</button>
+    </div>
+</form>

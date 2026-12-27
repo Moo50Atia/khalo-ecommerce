@@ -11,7 +11,7 @@ class InventoryController extends Controller
 {
     public function index()
     {
-        $movements = InventoryMovement::with(['product', 'variant'])
+        $movements = InventoryMovement::with(['product', 'variant', 'createdByUser'])
             ->whereHas('product', fn ($query) => $query->forAdmin(Auth::user()))
             ->latest()
             ->paginate(15);

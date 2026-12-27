@@ -1,47 +1,37 @@
+@section('title', __('storefront.auth.login_title'))
+
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <div>
+        <h1>{{ __('storefront.auth.login_title') }}</h1>
+        <p class="mt-2">{{ __('storefront.auth.login_intro') }}</p>
+    </div>
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="email">{{ __('storefront.auth.email') }}</label>
+            <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" inputmode="email" dir="ltr" @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif>
+            <x-input-error id="email-error" :messages="$errors->get('email')" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="password">{{ __('storefront.auth.password') }}</label>
+            <input id="password" class="form-control" type="password" name="password" required autocomplete="current-password" @if($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
+            <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        <label for="remember_me" class="inline-flex items-center gap-2 text-sm text-slate-700">
+            <input id="remember_me" class="h-4 w-4 rounded border-slate-300" type="checkbox" name="remember" value="1" @checked(old('remember'))>
+            <span>{{ __('storefront.auth.remember') }}</span>
+        </label>
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+        <div class="auth-actions">
+            <button class="button button-primary" type="submit">{{ __('storefront.nav.login') }}</button>
+            <a class="text-sm font-semibold" href="{{ route('password.request') }}">{{ __('storefront.auth.forgot_password') }}</a>
         </div>
     </form>
+
+    <div class="auth-links">
+        <a href="{{ route('register') }}">{{ __('storefront.auth.need_account') }}</a>
+    </div>
 </x-guest-layout>

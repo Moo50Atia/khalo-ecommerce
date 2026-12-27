@@ -1,14 +1,15 @@
 # Luna 6 data and authorization audit
 
-Baseline 3facdb5 with local corrections in the working tree. No live or staging database was used. All database operations below ran against SQLite in memory or a freshly created MySQL 8 container on a private network. The MySQL hostname was checked against the container before connecting. The container and network were removed afterward.
+Baseline 34e1b61 with local corrections in the working tree. No live or staging database was used. Database tests ran against SQLite in memory and a freshly created MySQL 8 container on a private network. The guest browser journey used only the isolated `127.0.0.1:8877` audit stack; its app container and `khalo_local` database were verified before applying the new migration.
 
 ## Evidence and commands
 
 Run from the checkout with PHP and the installed dependencies.
 
-- `APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: CACHE_STORE=array SESSION_DRIVER=array MAIL_MAILER=array php artisan test --compact` — 242 tests, 1,882 assertions passed, including the data integrity and product variant suites.
+- `APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: CACHE_STORE=array SESSION_DRIVER=array MAIL_MAILER=array php artisan test --compact` — latest full run before the final checkout preflight reports 254 passed, 2 failed (1,992 assertions); failures are a stale empty-cart text assertion and `/user/orders` calling `links()` on an Eloquent Collection. The guest cart, DataIntegrity, and cart/coupon focused suites pass after the final checkout fix: 25 tests, 1,156 assertions.
 - `php tests/Support/data-audit-inventory.php` — generates the three inventories below using a newly migrated in-memory SQLite database. The script forces the connection to memory.
-- `php artisan migrate --force`, `php artisan migrate:rollback --step=2 --force`, then `php artisan migrate --force` ran on the disposable MySQL 8 database. The last two migrations rolled back and reapplied successfully. The DataIntegrity suite plus product-variant admin tests passed on that database: 19 tests, 1,100 assertions.
+- `php artisan migrate --force`, `php artisan migrate:rollback --step=2 --force`, then `php artisan migrate --force` ran on the disposable MySQL 8 database. The guest merge migration was included in the rollback/reapply. DataIntegrity, product-variant admin, guest cart, and cart/coupon suites passed on that database: 29 tests, 1,202 assertions.
+- `E2E_AUDIT_LOCAL=1 E2E_BASE_URL=http://127.0.0.1:8877 E2E_BROWSER_CHANNEL=chrome npx playwright test tests/e2e/guest-cart.spec.js --workers=1` — passed against the isolated local audit stack.
 
 `CommerceRelationshipsTest` creates a connected synthetic graph, executes every declared relationship, and checks its target. Reflection fails if a declared relationship lacks a test entry. It checks an invalid reference against every FK and independently exercises each FK's actual delete rule with a cloned parent and child. Additional cases check snapshot values after renaming, variant and coupon deletion, protected history, plan nulling and distinct vendor orders. These tests cover database constraints rather than relying on model events.
 
@@ -22,6 +23,7 @@ Run from the checkout with PHP and the installed dependencies.
 - City-assigned admins are scoped on dashboard metrics, charts, recent records, top products, inventory, and user, product and order list statistics. User list statistics also respect the customer-only view for ordinary admins. Order list statistics use lifecycle status with a legacy fallback. The existing scope treats admins with no assigned city as global. City assignment derives from saved addresses and is therefore sensitive to changes by authorized actors. Staff cannot self-assign a city through the profile address endpoint.
 - Polymorphic image and activity references have no database FK. Direct SQL or cascading parent deletion can leave polymorphic records behind. Activity records may intentionally outlive their subjects. Image cleanup across all deletion paths remains a gap.
 - Product variants and inventory adjustments are now available on the product detail page. New products receive a default sellable variant, and opening stock is recorded with actor and reason. Nested mutation routes verify both the parent product city scope and that the variant belongs to that product. Stock changes require a reason, are applied atomically with their ledger row, and are bounded by the signed integer database range. Variant price modifiers are limited by their decimal column and the resulting price; product price edits are rejected if an existing modifier would produce a negative or overflowing total. The isolated browser flow created and edited a product and variant, adjusted stock with a reason, completed a customer checkout using that stock, and canceled the order.
+- Guests can keep a session-only cart, change quantities, remove lines, and continue checkout after login or registration. Merge transactions lock rows in deterministic product/variant order, validate live product state, price and stock, and combine with existing customer lines atomically. A durable token and per-variant quantity watermark make repeat merges idempotent while preserving quantity deltas from a stale parallel guest request. Failed merges keep the session cart available for correction. Customer checkout routes still require an authenticated `user` role. The checkout summary validates live cart prices and availability, and shows subtotal, coupon discount and final total using the same coupon validation logic as order submission. The Chromium flow covered guest add/update/remove, re-add, registration and login merges into an existing cart, direct checkout handoff and a single merged line.
 - Legacy `CouponProduct` has no corresponding table and no active application use was found. Coupons use `coupons.product_id`. Legacy `User::subscription` and `Product::coupon` are singular relations without matching uniqueness constraints, so multiple matching records can be ambiguous. They are not used for Phase 1 checkout.
 - Historical snapshot columns are nullable for legacy rows. New checkout snapshots are covered by the journey tests. Existing legacy rows may lack snapshots and need a separate data review.
 - Direct order deletion is rejected when status history exists. A manually inserted order without history can still be deleted at the database level. The admin endpoint rejects all deletion, and normal submissions create history.
@@ -32,6 +34,7 @@ Run from the checkout with PHP and the installed dependencies.
 |---|---|
 | Public browsing | Public product and blog read routes, active/published checks in controllers. Public reads covered by journey tests and blog regression. |
 | Customer checkout and cart | `role:user`, cart ownership policy and locked checkout lookup. Route sweep rejects staff and guests. Customer journey tests exercise cross-account IDs. |
+| Guest cart and handoff | Session-only variant/quantity state, live product/price/stock checks, merge token and quantity watermark, recovery on failed merge, and direct checkout intent after auth. GuestCartTest and isolated Chromium journey exercise add/update/remove, registration and merge; authenticated checkout remains role-gated. |
 | Personal profile | Authenticated user only. Address update checks customer role and saves through that user's relation. Staff cannot self-assign a city. |
 | Orders | Customer reads and cancellation check ownership. Staff lifecycle routes require role and MFA. City-scoped staff access is checked against the order. Submitted deletion is denied. |
 | Products and inventory | Staff role and MFA. City-scoped product records and inventory list. Archival preserves submitted lines. |
@@ -43,7 +46,7 @@ Run from the checkout with PHP and the installed dependencies.
 
 The application stores customer, administrator and owner roles as `user`, `admin` and `superadmin`. The legacy `vendor` role is denied customer and staff routes. Middleware inventory below records the effective route-level middleware. Controller and policy checks supplement it. The route sweep is a denial check, not proof of successful execution of every authorized mutation. The independent browser and HTTP journey reports provide that evidence where exercised.
 
-## Database foreign keys (39)
+## Database foreign keys (40)
 
 | Child | Column | Parent | Delete |
 |---|---|---|---|
@@ -60,6 +63,7 @@ The application stores customer, administrator and owner roles as `user`, `admin
 | coupon_redemptions | user_id | users.id | cascade |
 | coupon_redemptions | coupon_id | coupons.id | cascade |
 | coupons | product_id | products.id | set null |
+| guest_cart_merges | user_id | users.id | cascade |
 | inventory_movements | created_by | users.id | restrict |
 | inventory_movements | variant_id | product_variants.id | set null |
 | inventory_movements | product_id | products.id | restrict |
@@ -165,7 +169,7 @@ The application stores customer, administrator and owner roles as `user`, `admin
 | Wishlist | user | BelongsTo | User |
 | Wishlist | product | BelongsTo | Product |
 
-## Registered routes (119 entries)
+## Registered routes (126 entries)
 
 The web group also includes EnsureAccountActive globally. Framework middleware inside web is not expanded here.
 
@@ -244,6 +248,12 @@ The web group also includes EnsureAccountActive globally. Framework middleware i
 | PUT / PATCH | blogs/{blog} | blogs.update | web, auth, role:admin, EnsureMfaVerified, check_blog |
 | GET | blogs | blogs.index | web |
 | POST | blogs | blogs.store | web, auth, role:admin, EnsureMfaVerified |
+| GET | cart/checkout | guest.cart.checkout | web |
+| DELETE | cart/items/{variantId} | guest.cart.items.destroy | web |
+| PATCH | cart/items/{variantId} | guest.cart.items.update | web |
+| POST | cart/items | guest.cart.items.store | web |
+| POST | cart/merge | guest.cart.merge | web, auth, role:user |
+| GET | cart | guest.cart.index | web |
 | GET | confirm-password | password.confirm | web, auth |
 | POST | confirm-password | — | web, auth |
 | GET | contact | contact | web |
@@ -278,6 +288,7 @@ The web group also includes EnsureAccountActive globally. Framework middleware i
 | PUT | user/cart/{id} | user.cart.update | web, auth, role:user |
 | GET | user/cart | user.cart | web, auth, role:user |
 | POST | user/cart | user.cart.store | web, auth, role:user |
+| POST | user/checkout/{id}/coupon | user.checkout.coupon | web, auth, role:user |
 | GET | user/checkout/{id} | user.checkout | web, auth, role:user |
 | POST | user/checkout/{id} | user.checkout.store | web, auth, role:user |
 | GET | user/choes-variant | user.chose.variant | web, auth, role:user |

@@ -110,15 +110,15 @@
                     <tr class="border-t">
                         <td class="p-3">{{ $item->product?->name ?? 'منتج مؤرشف' }}</td>
                         <td class="p-3">{{ $item->quantity }}</td>
-                        <td class="p-3">{{ number_format((float) $item->price, 2) }} {{ __('storefront.currency') }}</td>
-                        <td class="p-3">{{ number_format((float) $item->price * $item->quantity, 2) }} {{ __('storefront.currency') }}</td>
+                        <td class="p-3"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($item->price) }}</bdi></td>
+                        <td class="p-3"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp((float) $item->price * $item->quantity) }}</bdi></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="p-6 text-center text-gray-500">لا توجد عناصر في هذا الطلب.</td></tr>
                 @endforelse
             </tbody>
         </table>
-        <div class="border-t p-6 text-left font-semibold">الإجمالي: {{ number_format((float) $order->grand_total, 2) }} {{ __('storefront.currency') }}</div>
+        <div class="border-t p-6 text-left font-semibold">الإجمالي: <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total) }}</bdi></div>
     </section>
 
     <section class="mt-6 overflow-hidden rounded bg-white shadow">
@@ -135,7 +135,7 @@
             <tbody>
                 @forelse($order->statusHistory as $history)
                     <tr class="border-t">
-                        <td class="p-3">{{ $history->from_status ?? '—' }}</td>
+                        <td class="p-3">{{ $history->from_status ? __('orders.statuses.' . $history->from_status) : '—' }}</td>
                         <td class="p-3">{{ __('orders.statuses.' . $history->to_status) }}</td>
                         <td class="p-3">{{ $history->notes ?? '—' }}</td>
                         <td class="p-3">{{ $history->created_at?->format('Y-m-d H:i') }}</td>

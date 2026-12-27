@@ -2,11 +2,13 @@
 @section('content')
     <main class="mx-auto max-w-5xl space-y-6">
         <article class="space-y-5 rounded bg-white p-6 shadow">
+            <x-image-fallback :src="$product->image?->url" :alt="$product->name" class="h-64 w-full rounded-xl" />
             <h1 class="text-2xl font-semibold">{{ $product->name }}</h1>
+            <p class="font-semibold"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($product->price) }}</bdi></p>
             <p>{{ $product->short_description }}</p>
             <p class="whitespace-pre-line">{{ $product->description }}</p>
             <div class="flex flex-wrap gap-3">
-                <a class="underline" href="{{ route('admin.products.edit', $product) }}">Edit product</a>
+                <a class="underline" href="{{ route('admin.products.edit', $product) }}">تعديل المنتج</a>
                 @if($product->is_active)
                     <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('هل تريد أرشفة المنتج؟')">
                         @csrf @method('DELETE')

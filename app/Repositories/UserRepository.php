@@ -177,7 +177,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         // Apply AdminScopeable scope
         $this->query->forAdmin($user);
 
-        $query = $this->with(['addresses', 'vendor'])->getQuery();
+        $query = $this->with([
+            'addresses',
+            'vendor',
+            'images' => static fn ($images) => $images->where('type', 'avatar'),
+        ])->getQuery();
 
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {

@@ -50,15 +50,15 @@
             <p class="text-2xl font-bold text-gray-900">{{ $statistics['total_users'] ?? 0 }}</p>
         </div>
         <div class="stats-card border-l-purple-500">
-            <p class="text-sm font-medium text-gray-500">مشرفين (Admins)</p>
+            <p class="text-sm font-medium text-gray-500">المديرون</p>
             <p class="text-2xl font-bold text-gray-900">{{ $statistics['admins'] ?? 0 }}</p>
         </div>
         <div class="stats-card border-l-green-500">
-            <p class="text-sm font-medium text-gray-500">باعة (Vendors)</p>
+            <p class="text-sm font-medium text-gray-500">البائعون</p>
             <p class="text-2xl font-bold text-gray-900">{{ $statistics['vendors'] ?? 0 }}</p>
         </div>
         <div class="stats-card border-l-yellow-500">
-            <p class="text-sm font-medium text-gray-500">عملاء (Users)</p>
+            <p class="text-sm font-medium text-gray-500">العملاء</p>
             <p class="text-2xl font-bold text-gray-900">{{ $statistics['customers'] ?? 0 }}</p>
         </div>
     </div>
@@ -72,11 +72,11 @@
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="الاسم، البريد الإلكتروني، الهاتف..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">الدور (Role)</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">الدور</label>
                 <select name="role" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                     <option value="">الكل</option>
                     @foreach($roles ?? [] as $role)
-                    <option value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>{{ ucfirst($role) }}</option>
+                    <option value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>{{ ['superadmin' => 'مالك', 'admin' => 'مدير', 'vendor' => 'بائع', 'user' => 'عميل'][$role] ?? 'غير معروف' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -85,7 +85,7 @@
                 <select name="status" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
                     <option value="">الكل</option>
                     @foreach($statuses ?? [] as $status)
-                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ ucfirst($status) }}</option>
+                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ ['active' => 'نشط', 'suspended' => 'موقوف', 'banned' => 'محظور'][$status] ?? 'غير معروف' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -113,11 +113,8 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            @if($user->avatar)
-                                <img src="{{ asset('storage/' . $user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover">
-                            @else
-                                <span aria-hidden="true" class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">{{ mb_substr($user->name, 0, 1) }}</span>
-                            @endif
+                            @php($avatar = $user->images->first())
+                            <x-image-fallback :src="$avatar?->url" :alt="$user->name" kind="avatar" class="w-10 h-10 rounded-full" />
                             <div>
                                 <div class="font-bold text-gray-900">{{ $user->name }}</div>
                                 <div class="text-xs text-gray-400">{{ $user->email }}</div>
@@ -130,12 +127,12 @@
                             ($user->role === 'admin' ? 'bg-blue-100 text-blue-700' : 
                             ($user->role === 'vendor' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700')) 
                         }}">
-                            {{ ucfirst($user->role) }}
+                            {{ ['superadmin' => 'مالك', 'admin' => 'مدير', 'vendor' => 'بائع', 'user' => 'عميل'][$user->role] ?? 'غير معروف' }}
                         </span>
                     </td>
                     <td class="px-6 py-4">
                         <span class="status-badge {{ $user->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                            {{ ucfirst($user->status) }}
+                            {{ ['active' => 'نشط', 'suspended' => 'موقوف', 'banned' => 'محظور'][$user->status] ?? 'غير معروف' }}
                         </span>
                     </td>
                     <td class="px-6 py-4">

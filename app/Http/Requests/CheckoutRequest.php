@@ -52,6 +52,7 @@ class CheckoutRequest extends FormRequest
             'payment_method' => ['nullable', 'in:credit_card,cod,bank_transfer'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'coupon_code' => ['nullable', 'string', 'max:100'],
+            'requested_coupon_code' => ['nullable', 'string', 'max:100'],
             'idempotency_key' => ['nullable', 'string', 'max:128'],
         ];
     }

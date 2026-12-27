@@ -21,22 +21,36 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse($logs as $log)
+                    @php
+                        $typeLabels = ['user' => 'مستخدم', 'product' => 'منتج', 'order' => 'طلب', 'blog' => 'مقال', 'category' => 'تصنيف', 'coupon' => 'كوبون خصم', 'mfa' => 'التحقق الثنائي'];
+                        $eventLabels = [
+                            'Logged in' => 'تسجيل الدخول',
+                            'mfa_enabled' => 'تفعيل التحقق الثنائي',
+                            'mfa_challenge_passed' => 'اجتياز تحدي التحقق الثنائي',
+                            'mfa_challenge_failed' => 'فشل تحدي التحقق الثنائي',
+                            'mfa_recovery_regenerated' => 'إعادة إصدار رموز الاسترداد',
+                            'mfa_disabled' => 'تعطيل التحقق الثنائي',
+                        ];
+                        $actionLabels = ['created' => 'أُنشئ', 'updated' => 'حُدّث', 'deleted' => 'حُذف'];
+                        [$eventType, $eventAction] = array_pad(explode('.', $log->event, 2), 2, null);
+                        $eventLabel = $eventLabels[$log->event] ?? trim(($typeLabels[$eventType] ?? 'نشاط') . ' ' . ($actionLabels[$eventAction] ?? 'تغيّر'));
+                    @endphp
                     <tr class="hover:bg-gray-50 transition-colors">
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-700 font-bold text-xs">
                                     {{ substr($log->causer->name ?? 'S', 0, 1) }}
                                 </div>
-                                <span class="font-medium text-gray-900">{{ $log->causer->name ?? 'System' }}</span>
+                                <span class="font-medium text-gray-900">{{ $log->causer->name ?? 'النظام' }}</span>
                             </div>
                         </td>
                         <td class="px-6 py-4">
                             <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-700">
-                                {{ strtoupper($log->log_type) }}
+                                {{ $typeLabels[$log->log_type] ?? 'نشاط' }}
                             </span>
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-900 font-medium">
-                            {{ $log->event }}
+                            {{ $eventLabel }}
                         </td>
                         <td class="px-6 py-4 text-sm text-gray-500">
                             {{ $log->created_at->diffForHumans() }}

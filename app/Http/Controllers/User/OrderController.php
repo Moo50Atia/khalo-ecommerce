@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Repositories\Contracts\OrderRepositoryInterface;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
@@ -14,7 +15,18 @@ class OrderController extends Controller
 
     public function index()
     {
-        $orders = $this->orderRepository->getByUser(Auth::id())->where('status', '!=', 'pending');
+        $allOrders = $this->orderRepository->getByUser(Auth::id())
+            ->filter(fn ($order) => $order->status !== 'pending')
+            ->values();
+        $perPage = 15;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $orders = new LengthAwarePaginator(
+            $allOrders->forPage($page, $perPage)->values(),
+            $allOrders->count(),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()],
+        );
 
         return view('user.orders', compact('orders'));
     }
@@ -23,7 +35,7 @@ class OrderController extends Controller
     {
         $order = $this->orderRepository->find($id);
         if (! $order) {
-            return redirect()->route('user.orders')->with('error', 'Order not found');
+            return redirect()->route('user.orders')->with('error', __('orders.messages.not_found'));
         }
 
         $this->authorize('view', $order);

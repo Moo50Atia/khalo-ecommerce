@@ -16,7 +16,7 @@
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">المنتج</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">الكمية</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">النوع</th>
-                    <th class="px-6 py-4 text-sm font-semibold text-gray-600">التاجر</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-600">المسؤول</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">التاريخ</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">ملاحظات</th>
                 </tr>
@@ -27,7 +27,7 @@
                     <td class="px-6 py-4">
                         <div class="font-medium text-gray-900">{{ $movement->product->name }}</div>
                         @if($movement->variant)
-                        <div class="text-xs text-gray-500">{{ $movement->variant->name }}</div>
+                        <div class="text-xs text-gray-500">{{ $movement->variant->option_name }}: {{ $movement->variant->option_value }}</div>
                         @endif
                     </td>
                     <td class="px-6 py-4 font-bold {{ $movement->quantity > 0 ? 'text-green-600' : 'text-red-600' }}">
@@ -37,17 +37,17 @@
                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
                             {{ $movement->movement_type === 'in' ? 'bg-green-100 text-green-800' :
                                ($movement->movement_type === 'out' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800') }}">
-                            {{ $movement->movement_type === 'in' ? 'Stock added' : strtoupper($movement->movement_type) }}
+                            {{ \App\Enums\InventoryMovementType::tryFrom($movement->movement_type)?->label() ?? 'حركة غير معروفة' }}
                         </span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">
-                        Khalo
+                        {{ $movement->createdByUser?->name ?? 'النظام' }}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
                         {{ $movement->created_at->format('Y-m-d H:i') }}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-400">
-                        {{ Str::limit($movement->reference_type, 30) }}
+                        {{ $movement->reason ?? '—' }}
                     </td>
                 </tr>
                 @empty

@@ -52,11 +52,11 @@ test('customer account password, optional verification and reset', async ({ page
   await passwordForm.locator('[name=password]').fill(updated);
   await passwordForm.locator('[name=password_confirmation]').fill(updated);
   await passwordForm.locator('button').click();
-  await expect(passwordForm.getByText('Saved.')).toBeVisible();
+  await expect(page.getByText('تم تحديث كلمة المرور.')).toBeVisible();
 
   await page.goto('/verify-email');
   await page.locator('form[action$="/email/verification-notification"] button').click();
-  await expect(page.getByText('A new verification link has been sent to the email address you provided during registration.')).toBeVisible();
+  await expect(page.getByText('أُرسل رابط تأكيد جديد إلى بريدك الإلكتروني.')).toBeVisible();
   const verification = await mailLink(email, '/verify-email/');
   await page.goto(verification);
   await page.goto('/verify-email');
@@ -89,24 +89,24 @@ test('customer mobile navigation and desktop commerce controls', async ({ page }
   await address.locator('button').click();
   await expect(address.locator('[name=address_line1]')).toHaveValue('Synthetic Street');
   await page.goto('/products/1');
-  await page.getByRole('button', { name: 'Add to wishlist' }).click();
+  await page.getByRole('button', { name: 'أضف إلى المفضلة' }).click();
   await page.goto('/user/wishlist');
   await page.getByRole('button', { name: 'إزالة' }).click();
-  await expect(page.getByText('لا توجد منتجات', { exact: false })).toBeVisible();
+  await expect(page.getByText('قائمة المنتجات المحفوظة فارغة')).toBeVisible();
   await page.goto('/products/1');
   await page.locator('[name=rating]').fill('5');
   const comment = 'Synthetic audit review '+randomBytes(6).toString('hex');
   await page.locator('[name=comment]').fill(comment);
-  await page.getByRole('button', { name: 'Submit review' }).click();
+  await page.getByRole('button', { name: 'إرسال التقييم' }).click();
   await expect(page.getByText(comment)).toBeVisible();
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-  await page.locator('form').filter({ has: page.locator('input[type=number]') }).getByRole('button').click();
+  await page.getByRole('button', { name: 'أضف إلى السلة' }).click();
+  await page.locator('form').filter({ has: page.locator('input[name^="items["]') }).getByRole('button', { name: 'المتابعة لإتمام الطلب' }).click();
   await expect(page).toHaveURL(/\/user\/checkout\/\d+$/);
   for (const [key, value] of Object.entries({
     name: 'Synthetic Audit Customer', email, phone: '01012345678', governorate: 'القاهرة',
     city: 'مدينة نصر', street: 'شارع تجريبي', building_number: '15',
   })) await page.locator(`[name=${key}]`).fill(value);
-  await page.getByRole('button', { name: 'تأكيد وإرسال الطلب' }).click();
+  await page.getByRole('button', { name: 'إرسال الطلب للمراجعة' }).click();
   await expect(page.getByText('في انتظار الموافقة').first()).toBeVisible();
   const detail = page.url();
   await page.goto('/user/orders');
@@ -120,7 +120,7 @@ test('customer mobile navigation and desktop commerce controls', async ({ page }
   await page.goto('/products');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.locator('summary').filter({ hasText: 'القائمة' }).click();
-  await page.getByRole('link', { name: 'السلة' }).last().click();
+  await page.locator('.site-menu-panel').getByRole('link', { name: 'سلة التسوق' }).click();
   await expect(page).toHaveURL(/\/user\/cart$/);
 });
 
@@ -129,7 +129,7 @@ test('customer confirms password, selects a variant and deletes an unused accoun
   const { password } = await register(page);
   await page.goto('/confirm-password');
   await page.locator('[name=password]').fill(password);
-  await page.getByRole('button', { name: 'Confirm' }).click();
+  await page.getByRole('button', { name: 'تأكيد ومتابعة' }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto('/user/choes-variant?product_id=1');
   const variants = page.locator('select[name=variant_id]');
@@ -139,10 +139,10 @@ test('customer confirms password, selects a variant and deletes an unused accoun
   await page.getByRole('button', { name: 'إضافة للسلة' }).click();
   await expect(page).toHaveURL(/\/user\/cart$/);
   await page.goto('/profile/edit');
-  await page.getByRole('button', { name: 'Delete Account' }).click();
+  await page.getByRole('button', { name: 'حذف الحساب' }).click();
   const deletion = page.locator('form[action$="/profile/delete"]');
   await deletion.locator('[name=password]').fill(password);
-  await deletion.getByRole('button', { name: 'Delete Account' }).click();
+  await deletion.getByRole('button', { name: 'تأكيد حذف الحساب' }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto('/profile/edit');
   await expect(page).toHaveURL(/\/login$/);
@@ -192,7 +192,7 @@ test('staff creates an inventoried product and a customer completes and cancels 
     variant_stock: '3',
   };
   for (const [name, value] of Object.entries(fields)) {
-    const field = page.locator(`[name=${name}]`);
+    const field = page.locator('form[action$="/admin/products"]').locator(`[name=${name}]`);
     if (name === 'category_id') await field.selectOption(value);
     else await field.fill(value);
   }
@@ -245,11 +245,11 @@ test('staff creates an inventoried product and a customer completes and cancels 
   expect(optionTexts).toContain('Audit M');
   expect(optionTexts).toMatch(/Audit XXL/i);
   await expect(customer.locator('[name=variant_id]')).toHaveValue(await availableOptions.first().getAttribute('value'));
-  await customer.getByRole('button', { name: 'Add to cart' }).click();
+  await customer.getByRole('button', { name: 'أضف إلى السلة' }).click();
   await expect(customer).toHaveURL(/\/user\/cart$/);
   await Promise.all([
     customer.waitForURL(/\/user\/checkout\/\d+$/),
-    customer.locator('form').filter({ has: customer.locator('input[type=number]') }).getByRole('button').click(),
+    customer.locator('form').filter({ has: customer.locator('input[type=number]') }).getByRole('button', { name: 'المتابعة لإتمام الطلب' }).click(),
   ]);
   for (const [name, value] of Object.entries({
     name: 'Synthetic Product Buyer', email, phone: '01012345678',
@@ -258,7 +258,7 @@ test('staff creates an inventoried product and a customer completes and cancels 
   })) {
     await customer.locator(`[name=${name}]`).fill(value);
   }
-  await customer.getByRole('button', { name: 'تأكيد وإرسال الطلب' }).click();
+  await customer.getByRole('button', { name: 'إرسال الطلب للمراجعة' }).click();
   await expect(customer).toHaveURL(/\/user\/order-details\/\d+$/);
   await expect(customer.getByText('في انتظار الموافقة').first()).toBeVisible();
   await customer.locator('[name=reason]').fill('Synthetic audit cancellation');

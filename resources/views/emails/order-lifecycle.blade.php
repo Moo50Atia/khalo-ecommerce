@@ -11,7 +11,7 @@
         <div style="background: #f3f4f6; border-radius: 8px; padding: 14px; font-size: 14px;">
             <p style="margin: 0 0 6px;"><strong>رقم الطلب:</strong> #{{ $order->order_number }}</p>
             <p style="margin: 0 0 6px;"><strong>الحالة الحالية:</strong> {{ __('orders.statuses.' . ($order->lifecycle_status ?? $order->status)) }}</p>
-            <p style="margin: 0;"><strong>الإجمالي الحالي:</strong> {{ number_format((float) ($order->grand_total ?? 0), 2) }} {{ __('storefront.currency') }}</p>
+            <p style="margin: 0;"><strong>الإجمالي الحالي:</strong> <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total ?? 0) }}</bdi></p>
         </div>
         <p style="margin: 18px 0 0; font-size: 12px; color: #6b7280;">شكراً لتسوقك مع خالو.</p>
     </div>

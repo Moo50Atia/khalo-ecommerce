@@ -39,7 +39,7 @@ class ActivityLogTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.activity-logs.index');
-        $response->assertSee('Logged in');
+        $response->assertSee('تسجيل الدخول');
     }
 
     public function test_admin_can_view_inventory_logs()
@@ -61,6 +61,6 @@ class ActivityLogTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.inventory.index');
-        $response->assertSee('Stock added'); // Based on helper/view logic
+        $response->assertSee('إضافة مخزون');
     }
 }

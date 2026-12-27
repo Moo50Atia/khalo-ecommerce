@@ -51,7 +51,7 @@ class ProductVariantAdminTest extends TestCase
             'previous_stock' => 0,
             'new_stock' => 6,
             'created_by' => $owner->id,
-            'reason' => 'Initial stock on product creation',
+            'reason' => 'رصيد افتتاحي عند إنشاء المنتج',
         ]);
     }
 

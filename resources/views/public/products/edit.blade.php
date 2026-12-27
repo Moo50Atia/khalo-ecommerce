@@ -31,7 +31,7 @@
 
       <div class="mb-4">
         <label class="block">صورة المنتج الحالية</label>
-        <img src="{{ asset('storage/' . $product->image->url) }}" alt="صورة المنتج" class="w-32 h-32 object-cover rounded mb-2">
+        <x-image-fallback :src="$product->image?->url" :alt="$product->name" kind="product" class="w-32 h-32 rounded mb-2" />
         <input type="file" name="image" class="border p-2 w-full rounded-lg">
       </div>
 

@@ -2,10 +2,10 @@
 
 @section('content')
     <div class="mx-auto max-w-2xl space-y-5 rounded bg-white p-6 shadow-sm">
-        <a class="underline" href="{{ route('admin.categories.index') }}">All categories</a>
+        <a class="underline" href="{{ route('admin.categories.index') }}">كل التصنيفات</a>
         <h1 class="text-2xl font-bold">{{ $category->name }}</h1>
         <p>{{ $category->description }}</p>
-        <p>{{ $category->is_active ? 'Active' : 'Inactive' }}</p>
-        <a class="block underline" href="{{ route('admin.categories.edit', $category) }}">Edit category</a>
+        <p>{{ $category->is_active ? 'نشط' : 'غير نشط' }}</p>
+        <a class="block underline" href="{{ route('admin.categories.edit', $category) }}">تعديل التصنيف</a>
     </div>
 @endsection

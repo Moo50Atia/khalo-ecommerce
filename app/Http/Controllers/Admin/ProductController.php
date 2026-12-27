@@ -101,7 +101,7 @@ class ProductController extends Controller
                     'created_by' => (int) Auth::id(),
                     'reference_type' => Product::class,
                     'reference_id' => $product->id,
-                    'reason' => 'Initial stock on product creation',
+                    'reason' => 'رصيد افتتاحي عند إنشاء المنتج',
                 ]);
             }
 

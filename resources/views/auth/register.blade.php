@@ -1,60 +1,47 @@
+@section('title', __('storefront.auth.register_title'))
+
 <x-guest-layout>
+    <div>
+        <h1>{{ __('storefront.auth.register_title') }}</h1>
+        <p class="mt-2">{{ __('storefront.auth.register_intro') }}</p>
+    </div>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="name">{{ __('storefront.auth.name') }}</label>
+            <input id="name" class="form-control" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" @if($errors->has('name')) aria-invalid="true" aria-describedby="name-error" @endif>
+            <x-input-error id="name-error" :messages="$errors->get('name')" />
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-            {{-- phone numper --}}
-          <div>
-            <x-input-label for="phone" :value="__('Phone number')" />
-            <x-text-input id="phone" class="block mt-1 w-full" type="text" name="phone" :value="old('phone')" autocomplete="tel" />
-            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="email">{{ __('storefront.auth.email') }}</label>
+            <input id="email" class="form-control" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" inputmode="email" dir="ltr" @if($errors->has('email')) aria-invalid="true" aria-describedby="email-error" @endif>
+            <x-input-error id="email-error" :messages="$errors->get('email')" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="phone">{{ __('storefront.auth.phone') }} <span class="font-normal text-slate-500">({{ __('storefront.form.optional') }})</span></label>
+            <input id="phone" class="form-control" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel" inputmode="tel" dir="ltr" @if($errors->has('phone')) aria-invalid="true" aria-describedby="phone-error" @endif>
+            <x-input-error id="phone-error" :messages="$errors->get('phone')" />
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="password">{{ __('storefront.auth.password') }}</label>
+            <input id="password" class="form-control" type="password" name="password" required autocomplete="new-password" @if($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
+            <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
 
+        <div class="auth-field">
+            <label class="field-label" for="password_confirmation">{{ __('storefront.auth.password_confirmation') }}</label>
+            <input id="password_confirmation" class="form-control" type="password" name="password_confirmation" required autocomplete="new-password" @if($errors->has('password_confirmation')) aria-invalid="true" aria-describedby="password-confirmation-error" @endif>
+            <x-input-error id="password-confirmation-error" :messages="$errors->get('password_confirmation')" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+        <div class="auth-actions">
+            <a class="text-sm font-semibold" href="{{ route('login') }}">{{ __('storefront.auth.already_registered') }}</a>
+            <button class="button button-primary" type="submit">{{ __('storefront.nav.register') }}</button>
         </div>
     </form>
 </x-guest-layout>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\all_pages\BlogController;
 use App\Http\Controllers\all_pages\IndexController;
 use App\Http\Controllers\all_pages\ProductController;
+use App\Http\Controllers\GuestCartController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureMfaVerified;
 use App\Models\Product;
@@ -19,6 +20,15 @@ Route::controller(ProfileController::class)->middleware('auth')->prefix('profile
 });
 
 Route::get('/products/search', [ProductController::class, 'search'])->name('product.search');
+
+Route::prefix('cart')->name('guest.cart.')->controller(GuestCartController::class)->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/items', 'store')->name('items.store');
+    Route::patch('/items/{variantId}', 'update')->whereNumber('variantId')->name('items.update');
+    Route::delete('/items/{variantId}', 'destroy')->whereNumber('variantId')->name('items.destroy');
+    Route::get('/checkout', 'checkout')->name('checkout');
+    Route::post('/merge', 'merge')->middleware(['auth', 'role:user'])->name('merge');
+});
 
 // Routes عامة يقدر أي حد يشوفها
 Route::resource('/products', ProductController::class)->only(['index', 'show']);

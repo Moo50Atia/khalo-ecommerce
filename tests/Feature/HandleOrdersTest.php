@@ -125,7 +125,7 @@ class HandleOrdersTest extends TestCase
             ->assertOk()
             ->assertViewIs('user.cart')
             ->assertViewHas('total', 0)
-            ->assertSee('سلة التسوق فارغة حالياً.');
+            ->assertSee(__('storefront.cart.empty'));
     }
 
     public function test_user_can_update_quantity_but_cannot_supply_a_price(): void

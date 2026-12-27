@@ -65,7 +65,7 @@
         </div>
         <div class="stats-card border-l-yellow-500">
             <p class="text-sm font-medium text-gray-500">متوسط السعر</p>
-            <p class="text-2xl font-bold text-gray-900">{{ number_format($statistics['avg_price'] ?? 0, 2) }} ج.م</p>
+            <p class="text-2xl font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($statistics['avg_price'] ?? 0) }}</bdi></p>
         </div>
     </div>
     @endif
@@ -116,15 +116,15 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <img src="{{ asset('storage/' . ($product->image->url ?? 'default.jpg')) }}" class="w-10 h-10 rounded object-cover border">
+                            <x-image-fallback :src="$product->image?->url" :alt="$product->name" class="w-10 h-10 rounded border" />
                             <div>
                                 <div class="font-bold text-gray-900">{{ $product->name }}</div>
                                 <div class="text-xs text-gray-400">ID: {{ $product->id }}</div>
                             </div>
                         </div>
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->category->name ?? 'N/A' }}</td>
-                    <td class="px-6 py-4 font-bold text-gray-900">{{ number_format($product->price, 2) }} ج.م</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ $product->category->name ?? 'بدون تصنيف' }}</td>
+                    <td class="px-6 py-4 font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($product->price) }}</bdi></td>
                     <td class="px-6 py-4 text-sm">
                         <span class="{{ $product->total_stock <= 5 ? 'text-red-600 font-bold' : 'text-gray-600' }}">
                             {{ $product->total_stock }} وحدة

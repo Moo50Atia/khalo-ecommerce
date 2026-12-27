@@ -45,6 +45,12 @@ class CommerceRelationshipsTest extends TestCase
         $insert('plan', 'plans', ['name' => 'Plan', 'type' => 'vendor', 'price' => 10, 'duration_days' => 30]);
         $insert('subscription', 'subscriptions', ['user_id' => $id['user'], 'plan_id' => $id['plan']]);
         $insert('setting', 'store_settings', ['key' => 'fixture', 'updated_by' => $id['user']]);
+        DB::table('guest_cart_merges')->insert([
+            'token' => '00000000-0000-4000-8000-000000000001',
+            'user_id' => $id['user'],
+            'items' => '{}',
+            'created_at' => now(),
+        ]);
         foreach ([
             'card' => [Models\Product::class, 'product', 'card'],
             'detail' => [Models\Product::class, 'product', 'detail'],
@@ -227,10 +233,11 @@ class CommerceRelationshipsTest extends TestCase
                     $clone = $this->cloneParent($parent, (int) $child->{$column});
                     // A live product has protected order lines and inventory.
                     // Use a fresh product when checking category cascades.
+                    $childKey = $name === 'guest_cart_merges' ? 'token' : 'id';
                     $childId = $name === 'products' && $column === 'category_id'
                         ? $this->cloneParent($name, (int) $child->id)
-                        : $child->id;
-                    DB::table($name)->where('id', $childId)->update([$column => $clone]);
+                        : $child->{$childKey};
+                    DB::table($name)->where($childKey, $childId)->update([$column => $clone]);
                     if (in_array($rule, ['restrict', 'no action'], true)) {
                         try {
                             DB::table($parent)->where('id', $clone)->delete();
@@ -241,9 +248,9 @@ class CommerceRelationshipsTest extends TestCase
                     } else {
                         DB::table($parent)->where('id', $clone)->delete();
                         if ($rule === 'cascade') {
-                            $this->assertDatabaseMissing($name, ['id' => $childId]);
+                            $this->assertDatabaseMissing($name, [$childKey => $childId]);
                         } elseif (in_array($rule, ['set null', 'set_null'], true)) {
-                            $this->assertDatabaseHas($name, ['id' => $childId, $column => null]);
+                            $this->assertDatabaseHas($name, [$childKey => $childId, $column => null]);
                         } else {
                             $this->fail("Unrecognized delete rule $rule for $name.$column");
                         }

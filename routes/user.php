@@ -23,6 +23,7 @@ Route::prefix('user')->name('user.')->middleware(['auth', 'role:user'])->group(f
     Route::delete('/cart/{id}', [CartController::class, 'destroy'])->whereNumber('id')->name('cart.item.delete');
 
     Route::get('/checkout/{id}', [CheckoutController::class, 'show'])->whereNumber('id')->name('checkout');
+    Route::post('/checkout/{id}/coupon', [CheckoutController::class, 'updateCoupon'])->whereNumber('id')->name('checkout.coupon');
     Route::post('/checkout/{id}', [CheckoutController::class, 'store'])->whereNumber('id')->name('checkout.store');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders');

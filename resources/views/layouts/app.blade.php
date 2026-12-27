@@ -1,58 +1,43 @@
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-loading-label="{{ __('storefront.form.submitting') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#f8fafc">
+    <meta name="description" content="@yield('meta_description', __('storefront.meta_description'))">
+    <title>@yield('title', __('storefront.brand')) · {{ __('storefront.brand_latin') }}</title>
+    <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
+    <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
+    @yield('style')
+</head>
+<body class="app-body">
+    <div class="app-shell">
+        @if(auth()->check() && in_array(auth()->user()->role, ['admin', 'superadmin'], true))
+            @include('layouts.admin-navigation')
+        @else
+            @include('layouts.navigation')
+        @endif
 
-    <!DOCTYPE html >
-    <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+        @yield('header')
 
-        <title>{{ config('app.name', 'E-Commerce') }}</title>
+        <main id="main-content" class="app-main" tabindex="-1">
+            <x-flash-messages />
+            @yield('content')
+        </main>
 
-        <!-- Tailwind & Animations -->
-        {{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
-        
-        <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
-        <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
-        @yield('style')
-    </head>
-    <body class="bg-gray-50 text-gray-800">
-        <div class="min-h-screen">
-            @if (Auth::user() && in_array(Auth::user()->role, ['admin', 'superadmin'], true))
-                @include('layouts.admin-navigation')
-            @elseif (Auth::user())
-                @include('layouts.navigation')
-                @else
-                @include('layouts.navigation')
-
-            @endif
-        
-            
-            @yield('header')
-
-            <main class="max-w-7xl mx-auto p-4" data-aos="fade-up">
-                @foreach(['success', 'done', 'error'] as $key)
-                    @if(session($key))<p role="status" class="mb-4 rounded border p-3">{{ session($key) }}</p>@endif
-                @endforeach
-                @if($errors->any())
-                    <ul role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-800">
-                        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-                    </ul>
-                @endif
-            {{-- <main class="mx-auto px-4 py-12" data-aos="fade-up"> --}}
-                @yield('content')
-            </main>
-            <footer class="border-t bg-white px-4 py-4">
-                <nav aria-label="معلومات المتجر" class="mx-auto flex max-w-7xl flex-wrap gap-4">
-                    <a href="{{ route('about') }}">من نحن</a>
-                    <a href="{{ route('contact') }}">اتصل بنا</a>
-                    <a href="{{ route('faq') }}">الأسئلة الشائعة</a>
-                    <a href="{{ url('/policy') }}">سياسة الخصوصية</a>
+        <footer class="site-footer" dir="rtl">
+            <div class="site-footer-inner">
+                <a class="footer-brand" href="{{ route('index') }}">{{ __('storefront.brand') }} <span lang="en">Khalo</span></a>
+                <nav aria-label="{{ __('storefront.nav.information') }}" class="footer-links">
+                    <a href="{{ route('about') }}">{{ __('storefront.nav.about') }}</a>
+                    <a href="{{ route('contact') }}">{{ __('storefront.nav.contact') }}</a>
+                    <a href="{{ route('faq') }}">{{ __('storefront.nav.faq') }}</a>
+                    <a href="{{ url('/policy') }}">{{ __('storefront.nav.policies') }}</a>
                 </nav>
-            </footer>
-        </div>
-        {{-- <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script> --}}
-
-        @yield('script')
-    </body>
-    </html>
-
+            </div>
+        </footer>
+    </div>
+    @yield('script')
+</body>
+</html>

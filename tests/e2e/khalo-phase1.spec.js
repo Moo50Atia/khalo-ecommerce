@@ -64,18 +64,21 @@ test.describe('Khalo Phase 1 RTL E2E Journeys', () => {
     await expect(page.locator('option[value="5"]')).toBeEnabled();
     await expect(page.locator('select[name="variant_id"]')).toHaveValue('5');
     await page.selectOption('select[name="variant_id"]', '5');
-    await page.getByRole('button', { name: 'Add to cart' }).click();
+    await page.getByRole('button', { name: 'أضف إلى السلة' }).click();
     await page.waitForURL('**/user/cart');
     await expect(page.locator('body')).toContainText('قميص كتان');
     const quantity = page.locator('input[type="number"]').first();
     await quantity.fill('2');
     await Promise.all([
       page.waitForURL('**/user/checkout/*'),
-      page.locator('form').filter({ has: quantity }).getByRole('button').click(),
+      page.locator('form').filter({ has: quantity }).getByRole('button', { name: 'المتابعة لإتمام الطلب' }).click(),
     ]);
     const checkoutUrl = page.url();
 
     await page.goto('/products/2');
+    await page.locator('.site-menu summary:visible').count().then(async count => {
+      if (count) await page.locator('.site-menu summary:visible').click();
+    });
     await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
     await page.waitForURL('**/');
     await page.goto(checkoutUrl);
@@ -93,11 +96,11 @@ test.describe('Khalo Phase 1 RTL E2E Journeys', () => {
     const cartForm = page.locator('form').filter({ has: page.locator('input[type="number"]') }).first();
     await Promise.all([
       page.waitForURL('**/user/checkout/*'),
-      cartForm.getByRole('button').click(),
+      cartForm.getByRole('button', { name: 'المتابعة لإتمام الطلب' }).click(),
     ]);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('select[name="payment_method"]')).toHaveCount(0);
-    await expect(page.locator('body')).toContainText('بدون اختيار وسيلة دفع');
+    await expect(page.locator('body')).toContainText('لا يُطلب الدفع الإلكتروني في هذه المرحلة');
 
     for (const [name, value] of Object.entries({
       name: 'Khalo Second',
@@ -109,20 +112,23 @@ test.describe('Khalo Phase 1 RTL E2E Journeys', () => {
       building_number: '15',
       floor: '3',
       apartment: '7',
-      coupon_code: 'LOCAL10',
+      requested_coupon_code: 'LOCAL10',
     })) {
       await page.fill(`[name="${name}"]`, value);
     }
 
+    await page.getByRole('button', { name: 'تطبيق الكود' }).click();
+    await expect(page.getByText('تم تطبيق كود الخصم وتحديث الإجمالي.')).toBeVisible();
+
     await page.fill('input[name="phone"]', '12345');
-    await page.getByRole('button', { name: 'تأكيد وإرسال الطلب' }).click();
+    await page.getByRole('button', { name: 'إرسال الطلب للمراجعة' }).click();
     await expect(page.locator('body')).toContainText('يرجى إدخال رقم هاتف محمول مصري صحيح');
     await page.fill('input[name="phone"]', '01012345678');
 
     const [checkoutRequest] = await Promise.all([
       page.waitForRequest(request => request.method() === 'POST' && /\/user\/checkout\/\d+$/.test(new URL(request.url()).pathname)),
       page.waitForURL('**/user/order-details/*'),
-      page.getByRole('button', { name: 'تأكيد وإرسال الطلب' }).click(),
+      page.getByRole('button', { name: 'إرسال الطلب للمراجعة' }).click(),
     ]);
     const orderUrl = page.url();
     const retry = await page.request.post(checkoutRequest.url(), {

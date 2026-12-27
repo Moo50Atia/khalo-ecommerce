@@ -81,7 +81,7 @@ class UserController extends Controller
 
             // Only the Owner can provision administrator or owner accounts.
             if (in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
-                abort(403, 'Only the store owner can provision administrative accounts.');
+                abort(403, 'يمكن لمالك المتجر فقط إنشاء حسابات الإدارة.');
             }
 
             $data['role'] = $requestedRole;
@@ -96,13 +96,13 @@ class UserController extends Controller
                 $this->imageUploadService->uploadSingleImage($request->file('avatar'), $user, 'avatar');
             }
 
-            return redirect()->route('admin.users.index')->with('success', 'Created successfully');
+            return redirect()->route('admin.users.index')->with('success', 'تم إنشاء الحساب بنجاح.');
         } catch (QueryException $e) {
             if ($e->getCode() == 23000) {
-                return back()->with('error', 'This email already exists. Please use another one.');
+                return back()->with('error', 'هذا البريد الإلكتروني مسجل بالفعل. استخدم بريداً آخر.');
             }
 
-            return back()->with('error', 'Something went wrong. Please try again later.');
+            return back()->with('error', 'تعذر إنشاء الحساب. حاول مرة أخرى.');
         }
     }
 
@@ -116,7 +116,7 @@ class UserController extends Controller
     public function edit(User $user): View
     {
         $this->ensureUserAccess($user);
-        abort_if($user->role === UserRole::OWNER->value, 403, 'The owner account cannot be modified here.');
+        abort_if($user->role === UserRole::OWNER->value, 403, 'لا يمكن تعديل حساب المالك من هذه الصفحة.');
 
         return view('admin.users.edit', compact('user'));
     }
@@ -127,22 +127,23 @@ class UserController extends Controller
         $this->ensureUserAccess($user);
 
         if ($user->role === UserRole::OWNER->value) {
-            abort(403, 'The owner account cannot be modified here.');
+            abort(403, 'لا يمكن تعديل حساب المالك من هذه الصفحة.');
         }
 
         // Protect the Owner account and prevent non-owners from modifying staff or promoting roles.
         if ($user->role === UserRole::OWNER->value && $actor?->role !== UserRole::OWNER->value) {
-            abort(403, 'Only the store owner can modify the owner account.');
+            abort(403, 'يمكن لمالك المتجر فقط تعديل حساب المالك.');
         }
 
         $data = $request->validated();
+        unset($data['avatar']);
         if ($request->input('password') === '' || $request->input('password') === null) {
             $data['password'] = $user->password;
         }
 
         $requestedRole = $data['role'] ?? ($user->role ?? UserRole::CUSTOMER->value);
         if ($requestedRole !== $user->role && in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
-            abort(403, 'Only the store owner can promote accounts to administrator or owner.');
+            abort(403, 'يمكن لمالك المتجر فقط ترقية الحسابات إلى مدير أو مالك.');
         }
 
         $data['role'] = $requestedRole;
@@ -162,7 +163,7 @@ class UserController extends Controller
             $this->imageUploadService->updateOrCreateImage($request->file('avatar'), $user, 'avatar');
         }
 
-        return redirect()->route('admin.users.index')->with('success', 'Updated successfully');
+        return redirect()->route('admin.users.index')->with('success', 'تم تحديث الحساب بنجاح.');
     }
 
     public function destroy(User $user): RedirectResponse
@@ -171,27 +172,27 @@ class UserController extends Controller
         $actor = Auth::user();
 
         if ($user->id === $actor?->id) {
-            return redirect()->route('admin.users.index')->with('error', 'You cannot delete your own account.');
+            return redirect()->route('admin.users.index')->with('error', 'لا يمكنك حذف حسابك الحالي.');
         }
 
         if ($user->role === UserRole::OWNER->value) {
-            abort(403, 'The store owner account cannot be deleted.');
+            abort(403, 'لا يمكن حذف حساب مالك المتجر.');
         }
 
         if ($user->role === UserRole::ADMIN->value && $actor?->role !== UserRole::OWNER->value) {
-            abort(403, 'Only the store owner can remove administrator accounts.');
+            abort(403, 'يمكن لمالك المتجر فقط حذف حسابات المديرين.');
         }
 
         if ($user->orders()->exists()
             || InventoryMovement::query()->where('created_by', $user->id)->exists()
             || $user->blogs()->exists()) {
             return redirect()->route('admin.users.index')
-                ->with('error', 'This account has retained records. Suspend it instead.');
+                ->with('error', 'يرتبط هذا الحساب بسجلات محفوظة. أوقف الحساب بدلاً من حذفه.');
         }
 
         $this->userRepository->delete($user->id);
 
-        return redirect()->route('admin.users.index')->with('success', 'Deleted successfully');
+        return redirect()->route('admin.users.index')->with('success', 'تم حذف الحساب بنجاح.');
     }
 
     private function hasCityRestriction(): bool

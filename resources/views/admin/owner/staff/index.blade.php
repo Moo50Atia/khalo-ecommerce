@@ -51,7 +51,7 @@
                         <th class="p-3">البريد</th>
                         <th class="p-3">الدور</th>
                         <th class="p-3">الحالة</th>
-                        <th class="p-3">MFA</th>
+                        <th class="p-3">التحقق الثنائي</th>
                         <th class="p-3">إجراء</th>
                     </tr>
                 </thead>

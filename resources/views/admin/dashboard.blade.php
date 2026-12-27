@@ -81,7 +81,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="stat-label">إجمالي الإيرادات</p>
-                        <p class="stat-number">{{ number_format($totalRevenue ?? 0, 2) }} EGP</p>
+                        <p class="stat-number"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($totalRevenue ?? 0) }}</bdi></p>
                         <p class="stat-change positive">+{{ $revenueGrowth ?? 0 }}% هذا الشهر</p>
                     </div>
                     <div class="text-yellow-500">
@@ -100,7 +100,7 @@
                     <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ $heading }}</h3>
                     <ul class="space-y-2">
                         @forelse($series as $entry)
-                            <li class="flex justify-between gap-4"><span>{{ $entry['month'] }}</span><strong>{{ number_format($entry[$field], $field === 'revenue' ? 2 : 0) }} {{ $field === 'revenue' ? 'ج.م' : '' }}</strong></li>
+                            <li class="flex justify-between gap-4"><span>{{ $entry['month'] }}</span><strong>@if($field === 'revenue')<bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($entry[$field]) }}</bdi>@else{{ number_format($entry[$field], 0) }}@endif</strong></li>
                         @empty
                             <li>لا توجد بيانات</li>
                         @endforelse
@@ -149,10 +149,8 @@
                     @forelse($topProducts ?? [] as $product)
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-3">
-                            <img src="{{ asset('storage' . ($product->image->url ?? '')) }}" 
-                                 alt="{{ $product->name ?? 'Product' }}" 
-                                 class="w-8 h-8 rounded object-cover">
-                            <span class="text-sm font-medium text-gray-800">{{ Str::limit($product->name ?? 'Unknown Product', 20) }}</span>
+                            <x-image-fallback :src="$product->image?->url" :alt="$product->name ?? 'منتج'" class="w-8 h-8 rounded" />
+                            <span class="text-sm font-medium text-gray-800">{{ Str::limit($product->name ?? 'منتج غير معروف', 20) }}</span>
                         </div>
                         <span class="text-sm text-gray-600">{{ $product->order_items_count ?? 0 }} طلب</span>
                     </div>
@@ -224,15 +222,15 @@
                     <div class="recent-item">
                         <div>
                             <p class="font-medium text-gray-800">#{{ $order->order_number }}</p>
-                            <p class="text-sm text-gray-600">{{ $order->user->name ?? 'Unknown User' }}</p>
+                            <p class="text-sm text-gray-600">{{ $order->user->name ?? 'عميل غير معروف' }}</p>
                         </div>
                         <div class="text-right">
-                            <p class="font-medium text-gray-800">{{ number_format($order->grand_total ?? 0, 2) }} EGP</p>
+                            <p class="font-medium text-gray-800"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total ?? 0) }}</bdi></p>
                             @php($displayStatus = $order->lifecycle_status ?? $order->status)
                             <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
                                 {{ in_array($displayStatus, ['pending', 'awaiting_approval']) ? 'bg-yellow-100 text-yellow-800' :
                                    ($displayStatus === 'delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800') }}">
-                                {{ ucfirst($displayStatus ?? 'Unknown') }}
+                                {{ ['pending' => 'بانتظار الموافقة', 'awaiting_approval' => 'بانتظار الموافقة', 'processing' => 'قيد التجهيز', 'preparing' => 'قيد التجهيز', 'ready_for_delivery' => 'جاهز للتوصيل', 'shipped' => 'تم الشحن', 'delivered' => 'تم التسليم', 'completed' => 'مكتمل', 'cancelled' => 'ملغي', 'rejected' => 'مرفوض'][$displayStatus] ?? 'غير معروف' }}
                             </span>
                         </div>
                     </div>
@@ -256,12 +254,10 @@
                     @forelse($recentProducts ?? [] as $product)
                     <div class="recent-item">
                         <div class="flex items-center space-x-3">
-                            <img src="{{ asset('storage' . ($product->image->url ?? '')) }}" 
-                                 alt="{{ $product->name ?? 'Product' }}" 
-                                 class="w-10 h-10 rounded object-cover">
+                            <x-image-fallback :src="$product->image?->url" :alt="$product->name ?? 'منتج'" class="w-10 h-10 rounded" />
                             <div>
-                                <p class="font-medium text-gray-800">{{ Str::limit($product->name ?? 'Unknown Product', 20) }}</p>
-                                <p class="text-sm text-gray-600">{{ number_format($product->price ?? 0, 2) }} EGP</p>
+                                <p class="font-medium text-gray-800">{{ Str::limit($product->name ?? 'منتج غير معروف', 20) }}</p>
+                                <p class="text-sm text-gray-600"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($product->price ?? 0) }}</bdi></p>
                             </div>
                         </div>
                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 

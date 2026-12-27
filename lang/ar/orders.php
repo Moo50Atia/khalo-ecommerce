@@ -32,5 +32,6 @@ return [
         'cannot_approve_canceled' => 'لا يمكن الموافقة على طلب تم إلغاؤه بالفعل.',
         'cannot_delete_submitted' => 'لا يمكن حذف الطلبات المُرسلة من لوحة التحكم.',
         'duplicate_submission' => 'تم استلام هذا الطلب مسبقًا.',
+        'not_found' => 'لم نعثر على الطلب المطلوب.',
     ],
 ];

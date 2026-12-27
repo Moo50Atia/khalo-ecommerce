@@ -53,7 +53,7 @@ class CategoryController extends Controller
         // Use repository to create category
         $this->categoryRepository->create($validated);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Category created successfully');
+        return redirect()->route('admin.categories.index')->with('success', 'تم إنشاء التصنيف بنجاح.');
     }
 
     public function show(Category $category)
@@ -80,7 +80,7 @@ class CategoryController extends Controller
         // Use repository to update category
         $this->categoryRepository->update($category->id, $validated);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully');
+        return redirect()->route('admin.categories.index')->with('success', 'تم تحديث التصنيف بنجاح.');
     }
 
     public function destroy(Category $category)
@@ -92,6 +92,6 @@ class CategoryController extends Controller
         // Use repository to delete category
         $this->categoryRepository->delete($category->id);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully');
+        return redirect()->route('admin.categories.index')->with('success', 'تم حذف التصنيف بنجاح.');
     }
 }

@@ -61,7 +61,7 @@ test('positive-stock unavailable variants are rejected and all-unavailable produ
     $product->variants()->whereKey($defaultVariant->id)->update(['is_available' => false]);
     $this->actingAs($customer)->get(route('products.show', $product))
         ->assertOk()
-        ->assertSee('Out of stock')
+        ->assertSee('هذا المنتج غير متوفر حالياً.')
         ->assertDontSee('name="variant_id"', false);
 });
 

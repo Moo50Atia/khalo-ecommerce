@@ -53,7 +53,7 @@
         </div>
         <div class="stats-card border-l-purple-500">
             <p class="text-sm font-medium text-gray-500">إجمالي الإيرادات</p>
-            <p class="text-2xl font-bold text-gray-900">{{ number_format($statistics['total_revenue'] ?? 0, 2) }} ج.م</p>
+            <p class="text-2xl font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($statistics['total_revenue'] ?? 0) }}</bdi></p>
         </div>
     </div>
     @endif
@@ -117,7 +117,7 @@
                         <div class="font-bold text-gray-900">{{ $order->user->name ?? 'عميل غير معروف' }}</div>
                         <div class="text-xs text-gray-400">{{ $order->user->email ?? '' }}</div>
                     </td>
-                    <td class="px-6 py-4 font-bold text-gray-900">{{ number_format($order->grand_total, 2) }} ج.م</td>
+                    <td class="px-6 py-4 font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total) }}</bdi></td>
                     <td class="px-6 py-4">
                         @php $status = \App\Enums\OrderStatus::tryFrom($order->lifecycle_status ?? $order->status); @endphp
                         <span class="status-badge bg-blue-100 text-blue-800">{{ $status?->label() ?? $order->status }}</span>

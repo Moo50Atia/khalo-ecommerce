@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded shadow" data-aos="fade-up">
-    <h2 class="text-2xl font-bold mb-6">Edit User</h2>
+    <h2 class="text-2xl font-bold mb-6">تعديل الحساب</h2>
 
     @if ($errors->any())
         <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
@@ -32,63 +32,62 @@
         @method('PUT')
 
         <div class="mb-4">
-            <label class="block mb-1">Name</label>
+            <label class="block mb-1">الاسم</label>
             <input type="text" name="name" class="w-full border rounded px-3 py-2" value="{{ $user->name }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Email</label>
+            <label class="block mb-1">البريد الإلكتروني</label>
             <input type="email" name="email" class="w-full border rounded px-3 py-2" value="{{ $user->email }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Email Verified At</label>
+            <label class="block mb-1">تاريخ التحقق من البريد</label>
             <input type="datetime-local" name="email_verified_at" class="w-full border rounded px-3 py-2" value="{{ \Carbon\Carbon::parse($user->email_verified_at)->format('Y-m-d\TH:i') }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Password (leave empty to keep current)</label>
+            <label class="block mb-1">كلمة المرور (اتركها فارغة للإبقاء على الحالية)</label>
             <input type="password" name="password" class="w-full border rounded px-3 py-2">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Phone</label>
+            <label class="block mb-1">رقم الهاتف</label>
             <input type="text" name="phone" class="w-full border rounded px-3 py-2" value="{{ $user->phone }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Avatar</label>
-            @if($user->avatar)
-                <img src="{{ asset('storage/' . $user->avatar) }}" alt="avatar" class="w-16 h-16 rounded mb-2">
-            @endif
+            <label class="block mb-1">الصورة الشخصية</label>
+            @php($avatar = $user->images()->where('type', 'avatar')->first())
+            <x-image-fallback :src="$avatar?->url" :alt="$user->name" kind="avatar" class="w-16 h-16 rounded-full mb-2" />
             <input type="file" name="avatar" accept="image/*" class="w-full border rounded px-3 py-2">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Role</label>
+            <label class="block mb-1">الدور</label>
             <select name="role" class="w-full border rounded px-3 py-2">
-                <option value="user" @selected(old('role', $user->role) === 'user')>Customer</option>
+                <option value="user" @selected(old('role', $user->role) === 'user')>عميل</option>
                 @if(auth()->user()->role === 'superadmin')
-                    <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
+                    <option value="admin" @selected(old('role', $user->role) === 'admin')>مدير</option>
                 @endif
             </select>
         </div>
 
         <div class="mb-4">
-            <label class="block mb-2">Status</label>
+            <label class="block mb-2">الحالة</label>
             <div class="flex items-center gap-6">
                 <label class="flex items-center gap-2">
                     <input type="radio" name="status" value="active" class="accent-green-600" {{ $user->status === 'active' ? 'checked' : '' }}>
-                    <span>Active</span>
+                    <span>نشط</span>
                 </label>
                 <label class="flex items-center gap-2">
                     <input type="radio" name="status" value="suspended" class="accent-red-600" {{ $user->status === 'suspended' ? 'checked' : '' }}>
-                    <span>Suspended</span>
+                    <span>موقوف</span>
                 </label>
             </div>
         </div>
 
-        <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">Update</button>
+        <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">حفظ التغييرات</button>
     </form>
 </div>
 

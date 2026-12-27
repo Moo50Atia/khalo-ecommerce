@@ -69,7 +69,7 @@ class MfaController extends Controller
         $request->session()->put('mfa_verified_for_user_id', $user->id);
         $request->session()->put('mfa_new_recovery_codes', $codes['plain']);
 
-        $this->audit($user->id, 'mfa_enabled', 'Administrator enabled TOTP MFA');
+        $this->audit($user->id, 'mfa_enabled', 'فعّل المدير التحقق الثنائي عبر تطبيق المصادقة.');
 
         return redirect()->route('admin.mfa.setup')->with('success', 'تم تفعيل التحقق الثنائي بنجاح. احفظ رموز الاسترداد في مكان آمن.');
     }
@@ -106,14 +106,14 @@ class MfaController extends Controller
 
         if (! $valid) {
             RateLimiter::hit($rateKey, 300);
-            $this->audit($user->id, 'mfa_challenge_failed', 'Invalid TOTP or recovery code');
+            $this->audit($user->id, 'mfa_challenge_failed', 'رمز التحقق أو رمز الاسترداد غير صحيح.');
             throw ValidationException::withMessages(['code' => 'رمز التحقق أو رمز الاسترداد غير صحيح.']);
         }
 
         RateLimiter::clear($rateKey);
         $request->session()->regenerate();
         $request->session()->put('mfa_verified_for_user_id', $user->id);
-        $this->audit($user->id, 'mfa_challenge_passed', 'MFA challenge verified successfully');
+        $this->audit($user->id, 'mfa_challenge_passed', 'اجتاز المدير تحدي التحقق الثنائي.');
 
         return redirect()->intended(route('admin.dashboard'));
     }
@@ -133,7 +133,7 @@ class MfaController extends Controller
         $user->forceFill(['mfa_recovery_codes' => $codes['hashed']])->save();
         $request->session()->put('mfa_new_recovery_codes', $codes['plain']);
 
-        $this->audit($user->id, 'mfa_recovery_regenerated', 'Administrator regenerated MFA recovery codes');
+        $this->audit($user->id, 'mfa_recovery_regenerated', 'أعاد المدير إصدار رموز استرداد التحقق الثنائي.');
 
         return redirect()->route('admin.mfa.setup')->with('success', 'تم إعادة توليد رموز الاسترداد بنجاح.');
     }
@@ -166,7 +166,7 @@ class MfaController extends Controller
         ])->save();
 
         $request->session()->forget('mfa_verified_for_user_id');
-        $this->audit($user->id, 'mfa_disabled', 'Administrator disabled TOTP MFA');
+        $this->audit($user->id, 'mfa_disabled', 'عطّل المدير التحقق الثنائي عبر تطبيق المصادقة.');
 
         return redirect()->route('admin.mfa.setup')->with('success', 'تم تعطيل التحقق الثنائي.');
     }
