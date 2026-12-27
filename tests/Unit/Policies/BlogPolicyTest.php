@@ -18,16 +18,16 @@ class BlogPolicyTest extends TestCase
 
     public function test_view_any_returns_true_for_authorized_roles()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $vendor = new User;
+        $vendor = (new User)->forceFill(['status' => 'active']);
         $vendor->role = 'vendor';
 
-        $superAdmin = new User;
+        $superAdmin = (new User)->forceFill(['status' => 'active']);
         $superAdmin->role = 'superadmin';
 
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
         $user->role = 'user';
 
         $this->assertTrue($this->policy->viewAny($admin));
@@ -38,13 +38,13 @@ class BlogPolicyTest extends TestCase
 
     public function test_create_returns_true_for_authorized_roles()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $vendor = new User;
+        $vendor = (new User)->forceFill(['status' => 'active']);
         $vendor->role = 'vendor';
 
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
         $user->role = 'user';
 
         $this->assertTrue($this->policy->create($admin));

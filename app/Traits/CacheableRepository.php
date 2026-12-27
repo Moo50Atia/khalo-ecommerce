@@ -13,10 +13,9 @@ trait CacheableRepository
     /**
      * Execute a query callback and cache the result.
      *
-     * @param string   $key  Unique cache key (e.g. "product_stats")
-     * @param int      $ttl  Cache TTL in seconds
-     * @param \Closure $callback  Query to execute if cache miss
-     * @return mixed
+     * @param  string  $key  Unique cache key (e.g. "product_stats")
+     * @param  int  $ttl  Cache TTL in seconds
+     * @param  \Closure  $callback  Query to execute if cache miss
      */
     protected function cacheFor(string $key, int $ttl, \Closure $callback): mixed
     {
@@ -29,7 +28,7 @@ trait CacheableRepository
     /**
      * Invalidate all cache entries with a given key pattern.
      *
-     * @param string|null $key  Specific key to forget, or null to clear all for this prefix
+     * @param  string|null  $key  Specific key to forget, or null to clear all for this prefix
      */
     public function invalidateCache(?string $key = null): void
     {

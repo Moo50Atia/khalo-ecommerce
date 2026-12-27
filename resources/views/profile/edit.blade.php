@@ -1,81 +1,37 @@
-{{-- @extends('layouts.app')
-
-@section('content')
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    @endsection
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection --}}
-
-
 @extends('layouts.app')
 
+@section('title', __('storefront.profile.title'))
+
 @section('content')
+    <header class="mb-7">
+        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.nav.account') }}</p>
+        <h1 class="mt-1 text-3xl font-extrabold text-slate-950">{{ __('storefront.profile.title') }}</h1>
+        <p class="mt-2 text-slate-600">{{ __('storefront.profile.intro') }}</p>
+    </header>
 
-    @section('header')
-    
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    @endsection
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+        <div class="grid gap-4">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="personal-information-heading">
+                @include('profile.partials.update-profile-information-form')
+            </section>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            {{-- معلومات عامة --}}
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>  
-
-            {{-- عنوان المستخدم --}}
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @if ($user->role === 'user')
-                        @include('profile.partials.update-address-form')
-                    @endif
-                </div>
-            </div>
-
-
-            {{-- كلمة المرور --}}
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            {{-- حذف الحساب --}}
-            @if (Auth::user()->role === 'user' || Auth::user()->role === 'vendor' )
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
+            @if($user->role === 'user')
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="address-information-heading">
+                    @include('profile.partials.update-address-form')
+                </section>
             @endif
         </div>
+
+        <aside class="grid content-start gap-4">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="password-information-heading">
+                @include('profile.partials.update-password-form')
+            </section>
+
+            @if(in_array($user->role, ['user', 'vendor'], true))
+                <section class="rounded-2xl border border-red-100 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="delete-account-heading">
+                    @include('profile.partials.delete-user-form')
+                </section>
+            @endif
+        </aside>
     </div>
 @endsection

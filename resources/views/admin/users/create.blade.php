@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded shadow" data-aos="fade-up">
-    <h2 class="text-2xl font-bold mb-6">Create User</h2>
+    <h2 class="text-2xl font-bold mb-6">إضافة حساب</h2>
 
     @if ($errors->any())
         <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
@@ -31,32 +31,32 @@
         @csrf
 
         <div class="mb-4">
-            <label class="block mb-1">Name</label>
+            <label class="block mb-1">الاسم</label>
             <input type="text" name="name" class="w-full border rounded px-3 py-2" value="{{ old('name') }}" required>
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Email</label>
+            <label class="block mb-1">البريد الإلكتروني</label>
             <input type="email" name="email" class="w-full border rounded px-3 py-2" value="{{ old('email') }}" required>
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Email Verified At</label>
+            <label class="block mb-1">تاريخ التحقق من البريد</label>
             <input type="datetime-local" name="email_verified_at" class="w-full border rounded px-3 py-2" value="{{ old('email_verified_at', now()->format('Y-m-d\TH:i')) }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Password</label>
+            <label class="block mb-1">كلمة المرور</label>
             <input type="password" name="password" class="w-full border rounded px-3 py-2" required>
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Phone</label>
+            <label class="block mb-1">رقم الهاتف</label>
             <input type="text" name="phone" class="w-full border rounded px-3 py-2" value="{{ old('phone') }}">
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Avatar</label>
+            <label class="block mb-1">الصورة الشخصية</label>
             <input type="file" name="avatar" accept="image/*" class="w-full border rounded px-3 py-2">
             @error('avatar')
                 <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
@@ -64,32 +64,34 @@
         </div>
 
         <div class="mb-4">
-            <label class="block mb-1">Role</label>
+            <label class="block mb-1">الدور</label>
             <select name="role" class="w-full border rounded px-3 py-2">
-                <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>User</option>
+                <option value="user" @selected(old('role', 'user') === 'user')>عميل</option>
+                @if(auth()->user()->role === 'superadmin')
+                    <option value="admin" @selected(old('role') === 'admin')>مدير</option>
+                @endif
             </select>
         </div>
 
         <div class="mb-4">
-            <label class="block mb-2">Status</label>
+            <label class="block mb-2">الحالة</label>
             <div class="flex items-center gap-6">
                 <label class="flex items-center gap-2">
                     <input type="radio" name="status" value="active" class="accent-green-600" {{ old('status', 'active') === 'active' ? 'checked' : '' }}>
-                    <span>Active</span>
+                    <span>نشط</span>
                 </label>
                 <label class="flex items-center gap-2">
                     <input type="radio" name="status" value="suspended" class="accent-red-600" {{ old('status') === 'suspended' ? 'checked' : '' }}>
-                    <span>Suspended</span>
+                    <span>موقوف</span>
                 </label>
                 <label class="flex items-center gap-2">
                     <input type="radio" name="status" value="banned" class="accent-red-600" {{ old('status') === 'banned' ? 'checked' : '' }}>
-                    <span>Banned</span>
+                    <span>محظور</span>
                 </label>
             </div>
         </div>
 
-        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">Create</button>
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">إنشاء الحساب</button>
     </form>
 </div>
 @if (session('error'))

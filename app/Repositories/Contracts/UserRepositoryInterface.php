@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Contracts;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -60,7 +61,7 @@ interface UserRepositoryInterface extends RepositoryInterface
     /**
      * Get user statistics
      */
-    public function getStatistics(): array;
+    public function getStatistics(?User $admin = null): array;
 
     /**
      * Get recent users
@@ -95,7 +96,7 @@ interface UserRepositoryInterface extends RepositoryInterface
     /**
      * Get users for admin with filtering
      */
-    public function getForAdmin(\App\Models\User $user, array $filters = []): LengthAwarePaginator;
+    public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator;
 
     /**
      * Get user count by role

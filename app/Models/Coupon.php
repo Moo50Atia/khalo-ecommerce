@@ -18,6 +18,7 @@ class Coupon extends Model
         'discount_type',
         'discount_value',
         'max_uses',
+        'per_customer_limit',
         'valid_from',
         'valid_to',
         'min_order_amount',

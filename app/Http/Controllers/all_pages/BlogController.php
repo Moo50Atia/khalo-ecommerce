@@ -118,7 +118,7 @@ class BlogController extends Controller
         if ($result['success']) {
             return redirect()->back()->with('success', $result['message']);
         } else {
-            return redirect()->back()->with('error', $result['message']);
+            abort(403, $result['message']);
         }
     }
 }

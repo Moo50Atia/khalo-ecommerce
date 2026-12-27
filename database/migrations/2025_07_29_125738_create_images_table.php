@@ -14,10 +14,10 @@ return new class extends Migration
     {
         Schema::create('images', function (Blueprint $table) {
             $table->id();
-            $table->string("url");
-            $table->unsignedBigInteger("imageable_id"); // ID للـ model المرتبط
-            $table->string("imageable_type"); // اسم الـ model (Product / User / Blog)
-            $table->string("type")->nullable(); // 'card' أو 'detail'
+            $table->string('url');
+            $table->unsignedBigInteger('imageable_id'); // ID للـ model المرتبط
+            $table->string('imageable_type'); // اسم الـ model (Product / User / Blog)
+            $table->string('type')->nullable(); // 'card' أو 'detail'
             $table->timestamps();
         });
     }
@@ -30,5 +30,3 @@ return new class extends Migration
         Schema::dropIfExists('images');
     }
 };
-
-

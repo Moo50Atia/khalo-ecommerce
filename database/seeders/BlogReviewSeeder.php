@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\BlogReview;
+use Illuminate\Database\Seeder;
 
 class BlogReviewSeeder extends Seeder
 {
@@ -13,6 +12,6 @@ class BlogReviewSeeder extends Seeder
      */
     public function run(): void
     {
-         BlogReview::factory()->count(100)->create();
+        BlogReview::factory()->count(100)->create();
     }
 }

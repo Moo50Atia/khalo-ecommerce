@@ -11,14 +11,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
     use AdminScopeable, HasActivityLog, HasFactory;
 
+    public bool $skipObserverHistory = false;
+
     protected $fillable = [
         'status',
+        'lifecycle_status',
+        'idempotency_key',
         'total_amount',
         'discount_amount',
         'shipping_amount',
@@ -27,43 +32,51 @@ class Order extends Model
         'payment_status',
         'shipping_address',
         'billing_address',
+        'address_snapshot',
         'notes',
         'order_number',
         'user_id',
+        'coupon_id',
+        'coupon_code_snapshot',
         'expires_at',
+        'stock_deducted_at',
+        'stock_restored_at',
+        'approved_at',
+        'approved_by',
+        'rejected_at',
+        'rejected_by',
+        'rejection_reason',
+        'canceled_at',
+        'canceled_by',
+        'cancellation_reason',
     ];
 
-    /**
-     * Relationship path from Order to user_addresses for admin city scoping.
-     * Order → User → Addresses
-     */
     protected function getAdminCityRelationPath(): string
     {
         return 'user.addresses';
     }
 
-    // Mutators
-    public function setTotalAmountAttribute($value)
+    public function setTotalAmountAttribute($value): void
     {
         $this->attributes['total_amount'] = round((float) $value, 2);
     }
 
-    public function setDiscountAmountAttribute($value)
+    public function setDiscountAmountAttribute($value): void
     {
         $this->attributes['discount_amount'] = round((float) $value, 2);
     }
 
-    public function setShippingAmountAttribute($value)
+    public function setShippingAmountAttribute($value): void
     {
         $this->attributes['shipping_amount'] = round((float) $value, 2);
     }
 
-    public function setGrandTotalAttribute($value)
+    public function setGrandTotalAttribute($value): void
     {
         $this->attributes['grand_total'] = round((float) $value, 2);
     }
 
-    public function setOrderNumberAttribute($value)
+    public function setOrderNumberAttribute($value): void
     {
         if (empty($value)) {
             $this->attributes['order_number'] = 'ORD-'.strtoupper(uniqid());
@@ -75,14 +88,26 @@ class Order extends Model
     protected $casts = [
         'shipping_address' => 'array',
         'billing_address' => 'array',
+        'address_snapshot' => 'array',
         'total_amount' => 'float',
         'discount_amount' => 'float',
         'shipping_amount' => 'float',
         'grand_total' => 'float',
+        'stock_deducted_at' => 'datetime',
+        'stock_restored_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'rejected_at' => 'datetime',
+        'canceled_at' => 'datetime',
     ];
 
     protected static function booted(): void
     {
+        static::creating(function (Order $order): void {
+            if (empty($order->order_number)) {
+                $order->order_number = 'ORD-'.strtoupper(Str::random(12));
+            }
+        });
+
         static::saving(function (Order $order): void {
             if ($order->total_amount !== null) {
                 $order->grand_total = (float) $order->total_amount
@@ -92,9 +117,19 @@ class Order extends Model
         });
     }
 
+    public function isSubmitted(): bool
+    {
+        return $this->lifecycle_status !== null || $this->status !== 'pending';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function items(): HasMany

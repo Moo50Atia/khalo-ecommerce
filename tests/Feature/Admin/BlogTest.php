@@ -26,7 +26,7 @@ class BlogTest extends TestCase
         Storage::fake('public');
         $file = UploadedFile::fake()->createWithContent('blog.jpg', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/8ioAAAAASUVORK5CYII='));
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.blogs.store'), [
                 'title' => 'Admin Blog Post',
                 'short_description' => 'Detailed description of the blog post',
@@ -47,7 +47,7 @@ class BlogTest extends TestCase
     {
         $blog = Blog::factory()->create(['author_id' => $this->admin->id]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.blogs.update', $blog->id), [
                 'title' => 'Updated Blog Title',
                 'short_description' => 'Updated summary',
@@ -64,7 +64,7 @@ class BlogTest extends TestCase
     {
         $blog = Blog::factory()->create(['author_id' => $this->admin->id]);
 
-        $this->actingAs($this->admin)->delete(route('admin.blogs.destroy', $blog->id));
+        $this->actingAsVerifiedStaff($this->admin)->delete(route('admin.blogs.destroy', $blog->id));
 
         $this->assertDatabaseMissing('blogs', ['id' => $blog->id]);
     }

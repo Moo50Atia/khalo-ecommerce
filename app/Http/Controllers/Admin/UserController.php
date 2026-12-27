@@ -2,54 +2,53 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Illuminate\Database\QueryException;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
+use App\Models\InventoryMovement;
 use App\Models\User;
+use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Services\ImageUploadService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\ImageUploadService;
-use App\Repositories\Contracts\UserRepositoryInterface;
 
 class UserController extends Controller
 {
-    protected $imageUploadService;
-    protected $userRepository;
-
     public function __construct(
-        ImageUploadService $imageUploadService,
-        UserRepositoryInterface $userRepository
-    ) {
-        $this->imageUploadService = $imageUploadService;
-        $this->userRepository = $userRepository;
-    }
+        protected ImageUploadService $imageUploadService,
+        protected UserRepositoryInterface $userRepository
+    ) {}
+
     public function checkEmail(Request $request)
     {
-        $exists = $this->userRepository->where('email', $request->email)->count() > 0;
+        $request->validate(['email' => ['required', 'email']]);
+        $query = User::query()->where('email', $request->email);
+        if (Auth::user()->role !== UserRole::OWNER->value) {
+            $query->where('role', UserRole::CUSTOMER->value);
+        }
+        $exists = $query->exists();
 
         return response()->json([
-            'exists' => $exists
+            'exists' => $exists,
         ]);
     }
 
-    public function index(Request $request): \Illuminate\Contracts\View\View
+    public function index(Request $request): View
     {
         $user = Auth::user();
 
-        // Use repository for user filtering and pagination
         $users = $this->userRepository->getForAdmin($user, [
             'search' => $request->get('search'),
-            'role' => $request->get('role'),
+            'role' => $user->role === UserRole::OWNER->value ? $request->get('role') : UserRole::CUSTOMER->value,
             'status' => $request->get('status'),
             'verified' => $request->get('verified'),
-            'has_vendor' => $request->get('has_vendor'),
-            'per_page' => 15
+            'per_page' => 15,
         ]);
 
-        // Get statistics using repository
-        $statistics = $this->userRepository->getStatistics();
-
-        // Get filter options using repository
+        $statistics = $this->userRepository->getStatistics($user);
         $roles = $this->userRepository->getRoles();
         $statuses = $this->userRepository->getStatuses();
 
@@ -61,83 +60,150 @@ class UserController extends Controller
         ));
     }
 
-    public function create(): \Illuminate\Contracts\View\View
+    public function create()
     {
+        if ($this->hasCityRestriction()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'اطلب من مالك المتجر إنشاء الحساب حتى يتم تحديد نطاقه.');
+        }
+
         return view('admin.users.create');
     }
 
-    public function store(UserRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(UserRequest $request): RedirectResponse
     {
+        abort_if($this->hasCityRestriction(), 403, 'اطلب من مالك المتجر إنشاء الحساب حتى يتم تحديد نطاقه.');
+
         try {
+            $actor = Auth::user();
             $data = $request->validated();
-            // Default role if not provided
-            if (empty($data['role'])) {
-                $data['role'] = 'user';
+            $requestedRole = $data['role'] ?? UserRole::CUSTOMER->value;
+
+            // Only the Owner can provision administrator or owner accounts.
+            if (in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
+                abort(403, 'يمكن لمالك المتجر فقط إنشاء حسابات الإدارة.');
             }
-            // Normalize status from radio (accept 'active'/'suspended'/'banned')
+
+            $data['role'] = $requestedRole;
             $data['status'] = in_array($request->input('status'), ['active', 'suspended', 'banned'], true)
                 ? $request->input('status')
                 : 'active';
-            // Handle avatar upload using service
             unset($data['avatar']);
 
-            // Use repository to create user
             $user = $this->userRepository->create($data);
 
             if ($request->hasFile('avatar')) {
                 $this->imageUploadService->uploadSingleImage($request->file('avatar'), $user, 'avatar');
             }
-            return redirect()->route('admin.users.index')->with('success', 'Created successfully');
+
+            return redirect()->route('admin.users.index')->with('success', 'تم إنشاء الحساب بنجاح.');
         } catch (QueryException $e) {
-            if ($e->getCode() == 23000) { // unique constraint violation
-                return back()->with('error', 'This email already exists. Please use another one.');
+            if ($e->getCode() == 23000) {
+                return back()->with('error', 'هذا البريد الإلكتروني مسجل بالفعل. استخدم بريداً آخر.');
             }
 
-            return back()->with('error', 'Something went wrong. Please try again later.');
+            return back()->with('error', 'تعذر إنشاء الحساب. حاول مرة أخرى.');
         }
     }
 
-
-    public function show(User $user): \Illuminate\Contracts\View\View
+    public function show(User $user): View
     {
+        $this->ensureUserAccess($user);
+
         return view('admin.users.show', compact('user'));
     }
 
-    public function edit(User $user): \Illuminate\Contracts\View\View
+    public function edit(User $user): View
     {
+        $this->ensureUserAccess($user);
+        abort_if($user->role === UserRole::OWNER->value, 403, 'لا يمكن تعديل حساب المالك من هذه الصفحة.');
+
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(UserRequest $request, User $user): \Illuminate\Http\RedirectResponse
+    public function update(UserRequest $request, User $user): RedirectResponse
     {
+        $actor = Auth::user();
+        $this->ensureUserAccess($user);
+
+        if ($user->role === UserRole::OWNER->value) {
+            abort(403, 'لا يمكن تعديل حساب المالك من هذه الصفحة.');
+        }
+
+        // Protect the Owner account and prevent non-owners from modifying staff or promoting roles.
+        if ($user->role === UserRole::OWNER->value && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'يمكن لمالك المتجر فقط تعديل حساب المالك.');
+        }
+
         $data = $request->validated();
-        // dd($request->input('password'));
-        if ($request->input('password') === "" || $request->input("password") == null) {
+        unset($data['avatar']);
+        if ($request->input('password') === '' || $request->input('password') === null) {
             $data['password'] = $user->password;
         }
-        // Default role if not provided (keep existing)
-        if (empty($data['role'])) {
-            $data['role'] = $user->role ?? 'user';
+
+        $requestedRole = $data['role'] ?? ($user->role ?? UserRole::CUSTOMER->value);
+        if ($requestedRole !== $user->role && in_array($requestedRole, [UserRole::ADMIN->value, UserRole::OWNER->value], true) && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'يمكن لمالك المتجر فقط ترقية الحسابات إلى مدير أو مالك.');
         }
-        // Normalize status from radio (accept 'active'/'suspended'/'banned')
+
+        $data['role'] = $requestedRole;
         $data['status'] = in_array($request->input('status'), ['active', 'suspended', 'banned'], true)
             ? $request->input('status')
             : ($user->status ?? 'active');
 
-        // Use repository to update user
+        if ($data['status'] === 'suspended' && $user->suspended_at === null) {
+            $data['suspended_at'] = now();
+        } elseif ($data['status'] === 'active') {
+            $data['suspended_at'] = null;
+        }
+
         $this->userRepository->update($user->id, $data);
 
-        // Handle avatar upload using service
         if ($request->hasFile('avatar')) {
             $this->imageUploadService->updateOrCreateImage($request->file('avatar'), $user, 'avatar');
         }
-        return redirect()->route('admin.users.index')->with('success', 'Updated successfully');
+
+        return redirect()->route('admin.users.index')->with('success', 'تم تحديث الحساب بنجاح.');
     }
 
-    public function destroy(User $user): \Illuminate\Http\RedirectResponse
+    public function destroy(User $user): RedirectResponse
     {
-        // Use repository to delete user
+        $this->ensureUserAccess($user);
+        $actor = Auth::user();
+
+        if ($user->id === $actor?->id) {
+            return redirect()->route('admin.users.index')->with('error', 'لا يمكنك حذف حسابك الحالي.');
+        }
+
+        if ($user->role === UserRole::OWNER->value) {
+            abort(403, 'لا يمكن حذف حساب مالك المتجر.');
+        }
+
+        if ($user->role === UserRole::ADMIN->value && $actor?->role !== UserRole::OWNER->value) {
+            abort(403, 'يمكن لمالك المتجر فقط حذف حسابات المديرين.');
+        }
+
+        if ($user->orders()->exists()
+            || InventoryMovement::query()->where('created_by', $user->id)->exists()
+            || $user->blogs()->exists()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'يرتبط هذا الحساب بسجلات محفوظة. أوقف الحساب بدلاً من حذفه.');
+        }
+
         $this->userRepository->delete($user->id);
-        return redirect()->route('admin.users.index')->with('success', 'Deleted successfully');
+
+        return redirect()->route('admin.users.index')->with('success', 'تم حذف الحساب بنجاح.');
+    }
+
+    private function hasCityRestriction(): bool
+    {
+        $user = Auth::user();
+
+        return $user->role === UserRole::ADMIN->value && $user->addresses->pluck('city')->filter()->isNotEmpty();
+    }
+
+    private function ensureUserAccess(User $user): void
+    {
+        abort_if(Auth::user()->role !== UserRole::OWNER->value && $user->role !== UserRole::CUSTOMER->value, 403);
     }
 }

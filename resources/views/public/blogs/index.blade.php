@@ -1,189 +1,68 @@
-
-{{--  --
-
-$blogs
-$special_blogs 
-stars 
-<option value="1"> 1</option>
-              <option value="2">⭐⭐ 2</option>
-              <option value="3">⭐⭐⭐ 3</option>
-              <option value="4">⭐⭐⭐⭐ 4</option>
-              <option value="5">⭐⭐⭐⭐⭐ 5</option>
-
-                  <div class="swiper-slide">
-            <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition flex flex-col justify-between h-full">
-              <div>
-                <h3 class="text-lg font-semibold mb-2">كيف تجذب عملاء أكثر؟</h3>
-                <p class="text-gray-600 mb-4">استراتيجيات فعالة لتحقيق نمو في المبيعات...</p>
-              </div>
-              <form class="mt-auto">
-                <label for="rating2" class="block mb-1 text-sm font-medium text-gray-700">قيم المقال</label>
-                <select id="rating2" name="rating" class="w-full border-gray-300 rounded p-2 text-sm focus:ring-primary focus:border-primary">
-                  <option value="" disabled selected>اختر تقييم</option>
-                  <option value="1">⭐ 1</option>
-                  <option value="2">⭐⭐ 2</option>
-                  <option value="3">⭐⭐⭐ 3</option>
-                  <option value="4">⭐⭐⭐⭐ 4</option>
-                  <option value="5">⭐⭐⭐⭐⭐ 5</option>
-                </select>
-              </form>
-            </div>
-          </div>
---}}
- 
 @extends('layouts.app')
 
+@section('title', __('storefront.blog.title'))
+
 @section('content')
-     <!-- Header -->
+    <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+            <h1 class="mt-1 text-3xl font-extrabold text-slate-950">{{ __('storefront.blog.title') }}</h1>
+            <p class="mt-2 text-slate-600">{{ __('storefront.blog.intro') }}</p>
+        </div>
+        @if(in_array(auth()->user()?->role, ['admin', 'superadmin'], true) && Route::has('blogs.create'))
+            <a class="button button-primary" href="{{ route('blogs.create') }}">{{ __('storefront.blog.create') }}</a>
+        @endif
+    </header>
 
-       <header class="bg-gray-100 py-12 mb-8" data-aos="fade-down">
-         <div class="max-w-7xl mx-auto px-4 flex justify-between items-center flex-wrap gap-4">
-           <h1 class="text-3xl font-bold text-primary">📚 المدونة</h1>
-      @if(in_array(auth()->user()?->role, ['admin', 'superadmin'], true))
-      <a href="{{route("blogs.create")}}" class="bg-primary text-white px-6 py-2 rounded-lg shadow hover:bg-blue-700 transition-all text-sm sm:text-base">
-        ✍️ اكتب مقال
-      </a>
-      @endif
-    </div>
-  </header>
-
-  <!-- Swiper Featured Blogs -->
-  <section class="py-10 bg-white" data-aos="fade-up">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6 text-primary">مقالات مميزة</h2>
-
-      <div class="swiper mySwiper">
-        <div class="swiper-wrapper">
-          <!-- Slide 
-        {{-- here will be spesial slides comes from rating from Blog --}}
-        --> 
-        @foreach ( $special_blogs  as $special_blog )
-          
-        
-          <div class="swiper-slide">
-            <div class="bg-gray-50 p-6 rounded-lg shadow hover:shadow-md transition flex flex-col justify-between h-full">
-              <div>
-                <h3 class="text-lg font-semibold mb-2">{{ $special_blog->title}}</h3>
-                <p class="text-gray-600 mb-4">{{ $special_blog->short_description}}</p>
-              </div>
-                      @switch($special_blog)
-              @case( number_format($special_blog->reviews_avg_rate, 1) == 1)
-                    <label for="">⭐</label>
-                @break
-              @case( number_format($special_blog->reviews_avg_rate, 1) == 2)
-                    <label for="">⭐⭐</label>
-                @break
-              @case( number_format($special_blog->reviews_avg_rate, 1) == 3)
-                    <label for="">⭐⭐⭐</label>
-                @break
-              @case( number_format($special_blog->reviews_avg_rate, 1) == 4)
-                    <label for="">⭐⭐⭐⭐</label>
-                @break
-              @case( number_format($special_blog->reviews_avg_rate, 1) == 5)
-                    <label for="">⭐⭐⭐⭐⭐</label>
-                @break
-            
-              @default
-                {{"لا يوجد تقييم"}}
-            @endswitch
-            <label for=""> {{$special_blog->id}} </label>
-                    <a href="{{route('blogs.show' ,$special_blog->id) }}" class="text-blue-600 text-sm mb-4 hover:underline">عرض تفاصيل المقال</a>
+    @if($special_blogs->isNotEmpty())
+        <section class="mb-10" aria-labelledby="featured-blogs-heading">
+            <h2 id="featured-blogs-heading" class="mb-4 text-2xl font-extrabold text-slate-950">{{ __('storefront.blog.featured') }}</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+                @foreach($special_blogs as $blog)
+                    <article class="rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50 p-5 shadow-sm">
+                        <p class="text-sm font-semibold text-emerald-800">{{ __('storefront.blog.featured') }}</p>
+                        <h3 class="mt-2 text-xl font-bold text-slate-950">{{ $blog->title }}</h3>
+                        <p class="mt-2 line-clamp-3 text-slate-700">{{ $blog->short_description }}</p>
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-sm text-slate-600">
+                                @if($blog->reviews_avg_rate !== null)
+                                    {{ __('storefront.blog.rating') }} <bdi dir="ltr">{{ number_format($blog->reviews_avg_rate, 1) }}/5</bdi>
+                                @else
+                                    {{ __('storefront.blog.no_rating') }}
+                                @endif
+                            </span>
+                            <a class="font-bold underline" href="{{ route('blogs.show', $blog) }}">{{ __('storefront.blog.read') }}</a>
+                        </div>
+                    </article>
+                @endforeach
             </div>
-          </div>
-          @endforeach
+        </section>
+    @endif
 
-          
-        <div class="flex justify-center mt-4 space-x-4">
-          <div class="swiper-button-prev text-primary"></div>
-          <div class="swiper-button-next text-primary"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Blog Grid Section -->
-  <section class="py-10 bg-gray-50" data-aos="fade-up">
-    <div class="max-w-7xl mx-auto px-4">
-      <h2 class="text-2xl font-bold mb-6 text-primary">كل المقالات</h2>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Single Blog Box --
-                {{-- here comes all posts by date from Blog --}}
- --> @foreach ( $blogs as $blog)
-        <div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition flex flex-col justify-between h-full">
-          <div>
-           
-            <h4 class="text-xl font-semibold mb-2 text-primary">{{$blog->title}}</h4>
-            <p class="text-gray-700 mb-4">{{$blog->short_description}}</p>
-          </div>
-          {{-- this is the for you will use in logic  --}}
-          
-            <label for="rating3" class="block mb-1 text-sm font-medium text-gray-700">تقييم المقال</label>
-            @switch($blog)
-              @case( number_format($blog->reviews_avg_rate, 1) == 1)
-                    <label for="">⭐</label>
-                @break
-              @case( number_format($blog->reviews_avg_rate, 1) == 2)
-                    <label for="">⭐⭐</label>
-                @break
-              @case( number_format($blog->reviews_avg_rate, 1) == 3)
-                    <label for="">⭐⭐⭐</label>
-                @break
-              @case( number_format($blog->reviews_avg_rate, 1) == 4)
-                    <label for="">⭐⭐⭐⭐</label>
-                @break
-              @case( number_format($blog->reviews_avg_rate, 1) == 5)
-                    <label for="">⭐⭐⭐⭐⭐</label>
-                @break
-            
-              @default
-                {{"لا يوجد تقييم"}}
-            @endswitch
-                        <label for=""> {{$blog->id}} </label>
-            <a href="{{route("blogs.show", $blog->id) }}" class="text-blue-600 text-sm mb-4 hover:underline">عرض تفاصيل المقال</a>
-
-        </div>
-        @endforeach
-
-
-      </div>
-    </div>
-  </section>
-  {{ $blogs->links() }}
-
-
-  <!-- Swiper JS -->
-  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
-
-  <!-- AOS JS -->
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-
-  <!-- Init -->
-  <script>
-    const swiper = new Swiper(".mySwiper", {
-      loop: true,
-      slidesPerView: 1,
-      spaceBetween: 20,
-      autoplay: {
-        delay: 3000,
-      },
-      navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev",
-      },
-      breakpoints: {
-        640: {
-          slidesPerView: 1,
-        },
-        768: {
-          slidesPerView: 2,
-        },
-        1024: {
-          slidesPerView: 3,
-        },
-      },
-    });
-  </script>
+    <section aria-labelledby="all-blogs-heading">
+        <h2 id="all-blogs-heading" class="mb-4 text-2xl font-extrabold text-slate-950">{{ __('storefront.blog.all') }}</h2>
+        @if($blogs->isNotEmpty())
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($blogs as $blog)
+                    <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <h3 class="text-lg font-bold leading-7 text-slate-950">{{ $blog->title }}</h3>
+                        <p class="mt-2 line-clamp-4 text-sm leading-7 text-slate-700">{{ $blog->short_description }}</p>
+                        <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+                            <span class="text-sm text-slate-600">
+                                @if($blog->reviews_avg_rate !== null)
+                                    {{ __('storefront.blog.rating') }} <bdi dir="ltr">{{ number_format($blog->reviews_avg_rate, 1) }}/5</bdi>
+                                @else
+                                    {{ __('storefront.blog.no_rating') }}
+                                @endif
+                            </span>
+                            <a class="font-bold underline" href="{{ route('blogs.show', $blog) }}">{{ __('storefront.blog.read') }}</a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+            <nav class="mt-8" aria-label="{{ __('storefront.blog.pagination') }}">{{ $blogs->links() }}</nav>
+        @else
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">{{ __('storefront.blog.no_articles') }}</div>
+        @endif
+    </section>
 @endsection
-
-

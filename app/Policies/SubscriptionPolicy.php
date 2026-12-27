@@ -12,26 +12,26 @@ class SubscriptionPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->role === 'admin';
+        return $user->isAccountActive() && in_array($user->role, ['admin', 'superadmin'], true);
     }
 
     public function view(User $user, Subscription $subscription): bool
     {
-        return $user->role === 'admin' || $user->id === $subscription->user_id;
+        return $this->viewAny($user) || ($user->isAccountActive() && $user->role === 'user' && $user->id === $subscription->user_id);
     }
 
     public function create(User $user): bool
     {
-        return true;
+        return $user->isAccountActive() && $user->role === 'user';
     }
 
     public function update(User $user, Subscription $subscription): bool
     {
-        return $user->role === 'admin';
+        return $this->viewAny($user);
     }
 
     public function delete(User $user, Subscription $subscription): bool
     {
-        return $user->role === 'admin';
+        return $this->viewAny($user);
     }
 }

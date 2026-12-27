@@ -1,42 +1,28 @@
 @extends('layouts.app')
 
+@section('title', __('storefront.faq.title'))
+
 @section('content')
-<div class="container mx-auto px-4 py-16">
-    <div class="text-center mb-16">
-        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">الأسئلة الشائعة</h1>
-        <p class="text-xl text-gray-600">كل ما تحتاج لمعرفته حول خدماتنا وسياساتنا</p>
-    </div>
+    <header class="mx-auto mb-8 max-w-3xl text-center">
+        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-950 sm:text-4xl">{{ __('storefront.faq.title') }}</h1>
+        <p class="mt-3 text-slate-600">{{ __('storefront.faq.intro') }}</p>
+    </header>
 
-    <div class="max-w-3xl mx-auto space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <button class="w-full p-6 text-right flex justify-between items-center group">
-                <span class="font-bold text-gray-900 text-lg">كيف يمكنني تتبع طلبي؟</span>
-                <span class="text-indigo-600 group-hover:translate-y-1 transition-transform">↓</span>
-            </button>
-            <div class="px-6 pb-6 text-gray-600">
-                يمكنك تتبع طلبك عبر الذهاب إلى "طلباتي" ثم اختيار الطلب والضغط على "تتبع الطلب" لمشاهدة الجدول الزمني لتجهيز وشحن المنتج.
-            </div>
-        </div>
+    <section class="mx-auto grid max-w-4xl gap-3" aria-label="{{ __('storefront.faq.title') }}">
+        @foreach(['browse', 'order', 'track', 'cancel', 'account', 'payment'] as $topic)
+            <details class="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm open:border-emerald-200 open:bg-emerald-50/30">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-start text-base font-bold text-slate-950 marker:hidden">
+                    <span>{{ __('storefront.faq.'.$topic.'_q') }}</span>
+                    <span class="faq-chevron select-none text-xl text-emerald-800 transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
+                </summary>
+                <p class="mt-3 max-w-3xl border-t border-slate-100 pt-3 leading-7 text-slate-700">{{ __('storefront.faq.'.$topic.'_a') }}</p>
+            </details>
+        @endforeach
+    </section>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <button class="w-full p-6 text-right flex justify-between items-center group">
-                <span class="font-bold text-gray-900 text-lg">ما هي طرق الدفع المتاحة؟</span>
-                <span class="text-indigo-600 group-hover:translate-y-1 transition-transform">↓</span>
-            </button>
-            <div class="px-6 pb-6 text-gray-600">
-                نوفر الدفع عند الاستلام، والبطاقات الائتمانية، والعديد من بوابات الدفع الإلكتروني المحلية لضمان أقصى درجات الراحة.
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <button class="w-full p-6 text-right flex justify-between items-center group">
-                <span class="font-bold text-gray-900 text-lg">كيف أصبح تاجراً في المنصة؟</span>
-                <span class="text-indigo-600 group-hover:translate-y-1 transition-transform">↓</span>
-            </button>
-            <div class="px-6 pb-6 text-gray-600">
-                يمكنك التسجيل كتاجر عبر صفحة التسجيل واختيار دور "تاجر"، ثم تفعيل حسابك والبدء في رفع منتجاتك بعد مراجعة الإدارة.
-            </div>
-        </div>
-    </div>
-</div>
+    <p class="mx-auto mt-8 max-w-4xl text-center text-sm text-slate-600">
+        {{ __('storefront.contact.order_help') }}
+        <a class="font-bold underline" href="{{ route('contact') }}">{{ __('storefront.nav.contact') }}</a>
+    </p>
 @endsection

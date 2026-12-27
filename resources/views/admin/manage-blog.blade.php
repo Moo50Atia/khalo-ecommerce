@@ -99,7 +99,7 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <img src="{{ asset('storage/' . ($blog->image->url ?? 'default-blog.jpg')) }}" class="w-12 h-12 rounded object-cover border">
+                            <x-image-fallback :src="$blog->image?->url" :alt="$blog->title" class="w-12 h-12 rounded border" />
                             <div>
                                 <div class="font-bold text-gray-900">{{ Str::limit($blog->title, 40) }}</div>
                                 <div class="text-xs text-gray-400">{{ $blog->slug }}</div>

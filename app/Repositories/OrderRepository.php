@@ -38,7 +38,12 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         }
 
         if (isset($filters['status']) && $filters['status']) {
-            $query->where('status', $filters['status']);
+            $query->where(function ($q) use ($filters) {
+                $q->where('lifecycle_status', $filters['status'])
+                    ->orWhere(function ($legacy) use ($filters) {
+                        $legacy->whereNull('lifecycle_status')->where('status', $filters['status']);
+                    });
+            });
         }
 
         if (isset($filters['payment_status']) && $filters['payment_status']) {
@@ -121,20 +126,22 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         $stats = $this->model->newQuery()->ForAdmin($user)
             ->selectRaw('
                 COUNT(*) as total_orders,
-                SUM(grand_total) as total_revenue,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_orders,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as completed_orders,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as cancelled_orders,
+                SUM(CASE WHEN COALESCE(lifecycle_status, status) NOT IN (?, ?, ?) THEN grand_total ELSE 0 END) as total_revenue,
+                SUM(CASE WHEN COALESCE(lifecycle_status, status) IN (?, ?) THEN 1 ELSE 0 END) as pending_orders,
+                SUM(CASE WHEN COALESCE(lifecycle_status, status) IN (?, ?, ?, ?) THEN 1 ELSE 0 END) as processing_orders,
+                SUM(CASE WHEN COALESCE(lifecycle_status, status) = ? THEN 1 ELSE 0 END) as completed_orders,
+                SUM(CASE WHEN COALESCE(lifecycle_status, status) IN (?, ?, ?) THEN 1 ELSE 0 END) as cancelled_orders,
                 SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END) as paid_orders,
                 SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END) as unpaid_orders,
-                AVG(grand_total) as average_order_value
-            ', ['pending', 'delivered', 'cancelled', 'paid', 'pending'])
+                AVG(CASE WHEN COALESCE(lifecycle_status, status) NOT IN (?, ?, ?) THEN grand_total END) as average_order_value
+            ', ['canceled', 'cancelled', 'rejected', 'pending', 'awaiting_approval', 'processing', 'preparing', 'ready_for_delivery', 'shipped', 'delivered', 'canceled', 'cancelled', 'rejected', 'paid', 'unpaid', 'canceled', 'cancelled', 'rejected'])
             ->first();
 
         return [
             'total_orders' => $stats->total_orders ?? 0,
             'total_sales' => number_format($stats->total_revenue ?? 0, 2),
             'pending_orders' => $stats->pending_orders ?? 0,
+            'processing_orders' => $stats->processing_orders ?? 0,
             'completed_orders' => $stats->completed_orders ?? 0,
             'cancelled_orders' => $stats->cancelled_orders ?? 0,
             'paid_orders' => $stats->paid_orders ?? 0,

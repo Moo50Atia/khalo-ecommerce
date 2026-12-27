@@ -1,21 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
-<form action="{{route("user.cart.store")}}" method="POST">
-    @csrf
-    <input type="hidden" name="product_id" value="{{ $product->id }}">
-
-    <label for="variant">variant</label>
-    <select name="variant_id" id="variant" class="border p-2" required>
-        <option value="">chose</option>
-        @foreach($product->variants as $variant)
-            <option value="{{ $variant->id }}">
-                {{ $variant->option_name }} - {{ $variant->option_value }}
-                ({{ number_format($variant->price_modifier + $product->price, 2) }} ج.م)
-            </option>
-        @endforeach
-    </select>
-
-    <button type="submit" class="bg-blue-500 text-white px-4 py-2 mt-2">إضافة للسلة</button>
-</form>
+    <h1 class="mb-4 text-xl font-semibold">{{ $product->name }}</h1>
+    @php($available = $product->variants->contains(fn ($variant) => $variant->is_available && $variant->stock > 0))
+    @if($available)
+        <form action="{{ route('user.cart.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            <label for="variant">الخيار</label>
+            <select name="variant_id" id="variant" class="border p-2" required>
+                @foreach($product->variants as $variant)
+                    <option value="{{ $variant->id }}" @disabled(!$variant->is_available || $variant->stock < 1)>
+                        {{ $variant->option_name }} · {{ $variant->option_value }}
+                        ({{ number_format($variant->price_modifier + $product->price, 2) }} ج.م)
+                        @if(!$variant->is_available || $variant->stock < 1) — غير متاح @endif
+                    </option>
+                @endforeach
+            </select>
+            <button type="submit" class="mt-2 rounded bg-blue-700 px-4 py-2 text-white">إضافة للسلة</button>
+        </form>
+    @else
+        <p>غير متاح في المخزون.</p>
+    @endif
 @endsection

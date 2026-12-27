@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Cart\MergeGuestCartAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RegistarRequest;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use App\Http\Requests\RegistarRequest;
 
 class RegisteredUserController extends Controller
 {
@@ -26,9 +28,9 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
-    public function store(RegistarRequest $request): RedirectResponse
+    public function store(RegistarRequest $request, MergeGuestCartAction $mergeGuestCart): RedirectResponse
     {
 
         $user = User::create([
@@ -38,12 +40,32 @@ class RegisteredUserController extends Controller
             'phone' => $request->input('phone'),
             'role' => 'user',
         ]);
-        
 
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect(route('index', absolute: false));
+        $mergedCart = null;
+        if ($request->session()->get('guest_cart.items', []) !== []) {
+            $token = $request->session()->get('guest_cart.token') ?? (string) Str::uuid();
+            $request->session()->put('guest_cart.token', $token);
+
+            try {
+                $mergedCart = $mergeGuestCart->execute((int) $user->id, $token, $request->session()->get('guest_cart.items', []));
+                $request->session()->forget(['guest_cart.items', 'guest_cart.token']);
+            } catch (ValidationException $exception) {
+                return redirect()->route('guest.cart.index')->withErrors($exception->errors());
+            }
+        }
+
+        $intended = $request->session()->get('url.intended');
+        if ($mergedCart && parse_url($intended ?? '', PHP_URL_PATH) === route('guest.cart.checkout', absolute: false)) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('user.checkout', $mergedCart->id);
+        }
+
+        return redirect()->intended(route('index', absolute: false));
     }
 }

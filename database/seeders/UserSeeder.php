@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\User;
@@ -11,4 +12,3 @@ class UserSeeder extends Seeder
         User::factory(30)->create();
     }
 }
-

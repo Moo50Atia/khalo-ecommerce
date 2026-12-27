@@ -8,8 +8,8 @@ use Database\Factories\VendorFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Str;
 
@@ -73,11 +73,9 @@ class Vendor extends Model
         return $this->morphOne(Image::class, 'imageable');
     }
 
-    public function orders(): BelongsToMany
+    public function orders(): HasManyThrough
     {
-        return $this->belongsToMany(Order::class, 'order_items', 'vendor_id', 'order_id')
-            ->withPivot(['product_id', 'quantity', 'price', 'variant_id'])
-            ->withTimestamps()
+        return $this->hasManyThrough(Order::class, OrderItem::class, 'vendor_id', 'id', 'id', 'order_id')
             ->distinct();
     }
 }

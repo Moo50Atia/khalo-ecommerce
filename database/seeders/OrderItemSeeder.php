@@ -1,10 +1,10 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductVariant;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Database\Seeder;
 
 class OrderItemSeeder extends Seeder
@@ -25,7 +25,7 @@ class OrderItemSeeder extends Seeder
 
             for ($i = 0; $i < $itemsCount; $i++) {
                 $product = $products->random();
-                
+
                 // Get a random variant if the product has variants, otherwise null
                 $variantId = null;
                 if ($product->variants && $product->variants->count() > 0) {
@@ -41,4 +41,3 @@ class OrderItemSeeder extends Seeder
         }
     }
 }
-    

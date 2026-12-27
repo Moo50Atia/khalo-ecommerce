@@ -15,9 +15,11 @@ class ProductVariant extends Model
     protected $fillable = [
         'option_name',
         'option_value',
+        'sku',
         'price_modifier',
         'stock',
         'product_id',
+        'is_available',
     ];
 
     // Mutators
@@ -40,6 +42,7 @@ class ProductVariant extends Model
 
         'price_modifier' => 'float',
         'stock' => 'int',
+        'is_available' => 'boolean',
     ];
 
     public function product(): BelongsTo

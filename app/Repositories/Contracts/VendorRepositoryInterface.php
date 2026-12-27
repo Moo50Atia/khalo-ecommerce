@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Contracts;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -60,7 +61,7 @@ interface VendorRepositoryInterface extends RepositoryInterface
     /**
      * Get vendors for admin with filtering
      */
-    public function getForAdmin(\App\Models\User $user, array $filters = []): LengthAwarePaginator;
+    public function getForAdmin(User $user, array $filters = []): LengthAwarePaginator;
 
     /**
      * Get vendors with product count

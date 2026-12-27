@@ -49,7 +49,7 @@ class CouponController extends Controller
         // Use repository to create coupon
         $this->couponRepository->create($validated);
 
-        return redirect()->route('admin.coupons.index')->with('success', 'Coupon created successfully');
+        return redirect()->route('admin.coupons.index')->with('success', 'تم إنشاء كوبون الخصم بنجاح.');
     }
 
     public function show(Coupon $coupon)
@@ -73,7 +73,7 @@ class CouponController extends Controller
         // Use repository to update coupon
         $this->couponRepository->update($coupon->id, $validated);
 
-        return redirect()->route('admin.coupons.index')->with('success', 'Coupon updated successfully');
+        return redirect()->route('admin.coupons.index')->with('success', 'تم تحديث كوبون الخصم بنجاح.');
     }
 
     public function destroy(Coupon $coupon)
@@ -81,6 +81,6 @@ class CouponController extends Controller
         // Use repository to delete coupon
         $this->couponRepository->delete($coupon->id);
 
-        return redirect()->route('admin.coupons.index')->with('success', 'Coupon deleted successfully');
+        return redirect()->route('admin.coupons.index')->with('success', 'تم حذف كوبون الخصم بنجاح.');
     }
 }

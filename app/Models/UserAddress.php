@@ -21,6 +21,11 @@ class UserAddress extends Model
         'postal_code',
         'user_id',
         'is_default',
+        'governorate',
+        'building_number',
+        'floor',
+        'apartment',
+        'instructions',
     ];
 
     // Mutators

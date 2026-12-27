@@ -44,7 +44,7 @@ test('staff cannot change their own authorization city via profile', function ()
 });
 
 test('staff can open category and coupon forms and see stored values', function () {
-    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    $this->actingAsVerifiedStaff(User::factory()->create(['role' => 'admin']));
     $category = Category::factory()->create();
     $coupon = Coupon::factory()->create();
     foreach (['categories' => [$category, 'name'], 'coupons' => [$coupon, 'code']] as $resource => [$model, $field]) {
@@ -69,8 +69,10 @@ test('customer and order records respect staff city on direct URLs', function ()
 
 test('staff detail and edit pages render stored data without password hashes', function () {
     $admin = User::factory()->create(['role' => 'admin']);
-    $this->actingAs($admin);
-    $this->get(route('admin.users.show', $admin))->assertOk()->assertDontSee($admin->password, false);
+    $this->actingAsVerifiedStaff($admin);
+    $customer = User::factory()->create(['role' => 'user']);
+    $this->get(route('admin.users.show', $customer))->assertOk()->assertDontSee($customer->password, false);
+    $this->get(route('admin.users.show', $admin))->assertForbidden();
     $product = Product::factory()->create();
     $blog = Blog::factory()->create(['author_id' => $admin->id]);
     foreach (['products' => [$product, 'name'], 'blogs' => [$blog, 'title']] as $resource => [$model, $field]) {
@@ -86,15 +88,19 @@ test('a brand product needs no marketplace seller to be purchased', function () 
     $this->actingAs($user)->post(route('user.cart.store'), [
         'product_id' => $product->id, 'variant_id' => $variant->id,
     ])->assertRedirect(route('user.cart'));
-    $order = $user->orders()->sole();
-    $line = $order->items()->sole();
-    $this->put(route('user.cart.update', $order), ['items' => [
+    $cart = $user->cart()->sole();
+    $line = $cart->items()->sole();
+    $this->put(route('user.cart.update', $cart), ['items' => [
         $line->id => ['quantity' => 2], 999999 => ['quantity' => 1],
     ]])->assertSessionHasErrors('items');
     expect($line->refresh()->quantity)->toBe(1);
-    $this->post(route('user.checkout.store', $order), [
+    $this->post(route('user.checkout.store', $cart), [
         'name' => 'Shopper', 'phone' => '01011112222', 'email' => 'shopper@example.test',
-        'shipping_address' => '1 Test Street', 'same_as_shipping' => true, 'payment_method' => 'cod',
-    ])->assertRedirect(route('user.orders'));
+        'governorate' => 'القاهرة', 'city' => 'المعادي', 'street' => '1 Test Street',
+        'building_number' => '1', 'same_as_shipping' => true,
+    ])->assertRedirect();
+    $order = $user->orders()->sole();
+    expect($order->lifecycle_status)->toBe('awaiting_approval');
+    expect($order->payment_status)->toBe('unpaid');
     expect($variant->refresh()->stock)->toBe(2);
 });

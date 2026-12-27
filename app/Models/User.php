@@ -31,7 +31,12 @@ class User extends Authenticatable
         'avatar',
         'role',
         'status',
+        'suspended_at',
         'email_verified_at',
+        'mfa_enabled',
+        'mfa_confirmed_at',
+        'mfa_secret',
+        'mfa_recovery_codes',
     ];
 
     /**
@@ -42,6 +47,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'mfa_secret',
+        'mfa_recovery_codes',
     ];
 
     /**
@@ -53,6 +60,11 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'mfa_enabled' => 'boolean',
+            'mfa_confirmed_at' => 'datetime',
+            'mfa_secret' => 'encrypted',
+            'mfa_recovery_codes' => 'encrypted:array',
             'password' => 'hashed',
         ];
     }
@@ -66,6 +78,11 @@ class User extends Authenticatable
         return 'addresses';
     }
 
+    public function isAccountActive(): bool
+    {
+        return $this->status === 'active' && $this->suspended_at === null;
+    }
+
     // Mutators
     public function setNameAttribute($value)
     {
@@ -74,7 +91,6 @@ class User extends Authenticatable
 
     public function setPhoneAttribute($value)
     {
-        // Remove all non-numeric characters except +
         $this->attributes['phone'] = $value === null ? null : preg_replace('/[^0-9+]/', '', $value);
     }
 
@@ -95,6 +111,11 @@ class User extends Authenticatable
     public function vendor(): HasOne
     {
         return $this->hasOne(Vendor::class);
+    }
+
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
     }
 
     public function orders(): HasMany

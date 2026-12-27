@@ -1,55 +1,105 @@
 @extends('layouts.app')
 
-@section('content')
-<main class="mx-auto max-w-5xl px-4 py-10">
-    <h1 class="mb-6 text-3xl font-bold">سلة التسوق</h1>
-    @if(session('done'))<p class="mb-4 rounded bg-green-100 p-3 text-green-800">{{ session('done') }}</p>@endif
-    @if(session('error'))<p class="mb-4 rounded bg-red-100 p-3 text-red-800">{{ session('error') }}</p>@endif
-    @if($errors->any())<div class="mb-4 rounded bg-red-100 p-3 text-red-800">{{ $errors->first() }}</div>@endif
+@section('title', __('storefront.cart.title'))
 
-    <form id="cartForm" method="POST" action="{{ route('user.cart.update', $order->id) }}" class="space-y-4">
-        @csrf @method('PUT')
-        @foreach($order->items as $item)
-            <article class="cart-item flex flex-wrap items-center gap-4 rounded-lg border bg-white p-4">
-                @if($item->product?->image?->url)
-                    <img src="{{ asset('storage/'.$item->product->image->url) }}" alt="{{ $item->product->name }}" class="h-20 w-20 rounded object-cover">
-                @endif
-                <div class="min-w-40 flex-1">
-                    <h2 class="font-semibold">{{ $item->product?->name ?? 'Product unavailable' }}</h2>
-                    @if($item->variant)<p class="text-sm text-gray-600">{{ $item->variant->option_name }}: {{ $item->variant->option_value }}</p>@endif
-                    <p class="text-sm text-gray-700">{{ number_format($item->price, 2) }} ج.م لكل قطعة</p>
-                </div>
-                <label class="text-sm">الكمية
-                    <input class="quantity-input mt-1 block w-24 rounded border p-2" type="number" min="1" max="99" name="items[{{ $item->id }}][quantity]" value="{{ $item->quantity }}">
-                </label>
-                <p class="font-semibold" data-price="{{ $item->price }}">{{ number_format($item->price * $item->quantity, 2) }} ج.م</p>
-                <button type="submit" form="delete-{{ $item->id }}" class="text-red-700 underline">حذف</button>
-            </article>
-        @endforeach
-        <div class="flex flex-wrap items-center justify-between gap-4 border-t pt-5">
-            <p class="text-xl font-bold">الإجمالي: <span id="total">{{ number_format($total, 2) }}</span> ج.م</p>
-            <div class="flex gap-3">
-                <button class="rounded bg-gray-800 px-5 py-3 text-white" type="submit">تحديث السلة</button>
-                <a class="rounded bg-indigo-600 px-5 py-3 text-white" href="{{ route('user.checkout', $order->id) }}">متابعة لإتمام الطلب</a>
+@section('content')
+    <header class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-bold text-emerald-800">{{ __('storefront.nav.account') }}</p>
+            <h1 class="mt-1 text-3xl font-extrabold text-slate-950">{{ __('storefront.cart.title') }}</h1>
+            <p class="mt-2 text-slate-600">{{ __('storefront.cart.intro') }}</p>
+        </div>
+        <a class="button button-quiet" href="{{ route('products.index') }}">{{ __('storefront.cart.continue_shopping') }}</a>
+    </header>
+
+    @if(!empty($priceChanges))
+        <div class="app-alert app-alert-warning mb-5" role="status">
+            <div>
+                <p class="font-bold">{{ __('storefront.cart.price_changed_notice') }}</p>
+                <ul class="mt-2 grid gap-1">
+                    @foreach($priceChanges as $change)
+                        <li>{{ $change['product'] }}: <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($change['old']) }}</bdi> ← <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($change['new']) }}</bdi></li>
+                    @endforeach
+                </ul>
             </div>
         </div>
-    </form>
-    @foreach($order->items as $item)
-        <form id="delete-{{ $item->id }}" method="POST" action="{{ route('user.cart.item.delete', $item->id) }}" class="hidden">@csrf @method('DELETE')</form>
-    @endforeach
-</main>
-@endsection
+    @endif
 
-@section('script')
-<script>
-document.querySelectorAll('.quantity-input').forEach((input) => input.addEventListener('input', () => {
-    let total = 0;
-    document.querySelectorAll('.cart-item').forEach((row) => {
-        const price = Number(row.querySelector('[data-price]').dataset.price) || 0;
-        const quantity = Number(row.querySelector('.quantity-input').value) || 0;
-        total += price * quantity;
-    });
-    document.querySelector('#total').textContent = total.toFixed(2);
-}));
-</script>
+    @if(!$cart || $cart->items->isEmpty())
+        <section class="rounded-3xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center" aria-live="polite">
+            <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-2xl text-emerald-900" aria-hidden="true">🛍</div>
+            <h2 class="mt-4 text-xl font-extrabold text-slate-950">{{ __('storefront.cart.empty_title') }}</h2>
+            <p class="mt-2 text-slate-600">{{ __('storefront.cart.empty') }}</p>
+            <a class="button button-primary mt-5" href="{{ route('products.index') }}">{{ __('storefront.home.browse_short') }}</a>
+        </section>
+    @else
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-label="{{ __('storefront.cart.items_heading') }}">
+                <form id="update-cart-form" method="POST" action="{{ route('user.cart.update', $cart->id) }}">
+                    @csrf
+                    @method('PUT')
+                    <div class="divide-y divide-slate-100">
+                        @foreach($cart->items as $item)
+                            <article class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                                <x-image-fallback :src="$item->product?->image?->url" :alt="$item->product?->name ?? __('storefront.account.archived_product')" kind="product" class="h-24 w-full rounded-xl bg-slate-50 object-contain sm:w-24" />
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="truncate font-bold text-slate-950">{{ $item->product?->name ?? __('storefront.account.archived_product') }}</h2>
+                                    @if($item->variant)
+                                        <p class="mt-1 text-sm text-slate-600">{{ $item->variant->option_name }}: {{ $item->variant->option_value }}</p>
+                                        @if($item->variant->sku)<p class="mt-1 font-mono text-xs text-slate-500" dir="ltr">{{ $item->variant->sku }}</p>@endif
+                                    @endif
+                                    <p class="mt-2 text-sm font-semibold text-emerald-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($item->unit_price_piastres / 100) }}</bdi></p>
+                                </div>
+                                <div class="flex flex-wrap items-end gap-3 sm:justify-end">
+                                    <div>
+                                        <label class="field-label text-xs" for="quantity-{{ $item->id }}">{{ __('storefront.account.quantity') }}</label>
+                                        <input id="quantity-{{ $item->id }}" class="form-control w-24 text-center" type="number" name="items[{{ $item->id }}][quantity]" value="{{ old('items.'.$item->id.'.quantity', $item->quantity) }}" min="1" max="{{ max(1, (int) ($item->variant?->stock ?? 1)) }}" inputmode="numeric" required>
+                                    </div>
+                                    <p class="pb-2 font-extrabold text-slate-950"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp(($item->unit_price_piastres * $item->quantity) / 100) }}</bdi></p>
+                                    <button class="button button-quiet text-red-800" type="submit" form="remove-item-{{ $item->id }}">{{ __('storefront.cart.remove') }}</button>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    <div class="border-t border-slate-100 bg-slate-50 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                        <button class="button button-primary w-full sm:w-auto" type="submit">{{ __('storefront.cart.proceed_to_checkout') }}</button>
+                        <p class="mt-3 text-sm font-bold text-slate-800 sm:mt-0">{{ __('storefront.cart.subtotal') }}: <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($total) }}</bdi></p>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="grid content-start gap-4">
+                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="coupon-heading">
+                    <h2 id="coupon-heading" class="text-lg font-extrabold text-slate-950">{{ __('storefront.cart.coupon_title') }}</h2>
+                    @if($cart->coupon)
+                        <p class="mt-3 text-sm text-emerald-900">{{ __('storefront.cart.coupon_applied') }}: <bdi dir="ltr" class="font-mono font-bold">{{ $cart->coupon->code }}</bdi></p>
+                        <form method="POST" action="{{ route('user.cart.coupon.remove') }}" class="mt-4">
+                            @csrf
+                            @method('DELETE')
+                            <button class="button button-quiet w-full" type="submit">{{ __('storefront.cart.remove_coupon') }}</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('user.cart.coupon.apply') }}" class="mt-4 grid gap-3">
+                            @csrf
+                            <label for="coupon_code" class="field-label">{{ __('storefront.cart.coupon_code') }}</label>
+                            <input id="coupon_code" class="form-control font-mono" name="coupon_code" type="text" value="{{ old('coupon_code') }}" maxlength="100" autocomplete="off" dir="ltr" @if($errors->has('coupon_code')) aria-invalid="true" aria-describedby="coupon-code-error" @endif>
+                            <x-input-error id="coupon-code-error" :messages="$errors->get('coupon_code')" />
+                            <button class="button button-quiet" type="submit">{{ __('storefront.cart.apply_coupon') }}</button>
+                        </form>
+                    @endif
+                </section>
+
+                <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
+                    {{ __('storefront.cart.shipping_pending_notice') }}
+                </div>
+            </aside>
+        </div>
+
+        @foreach($cart->items as $item)
+            <form id="remove-item-{{ $item->id }}" method="POST" action="{{ route('user.cart.item.delete', $item->id) }}" class="hidden" aria-hidden="true">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
+    @endif
 @endsection

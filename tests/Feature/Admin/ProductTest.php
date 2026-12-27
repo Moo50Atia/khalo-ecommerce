@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Category;
+use App\Models\Image;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
@@ -38,7 +39,7 @@ class ProductTest extends TestCase
         Storage::fake('public');
         $file = UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/8ioAAAAASUVORK5CYII='));
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.products.store'), [
                 'name' => 'New Product',
                 'description' => 'Description goes here',
@@ -51,31 +52,56 @@ class ProductTest extends TestCase
             ]);
 
         $response->assertRedirect(route('admin.products.index'));
-        $this->assertDatabaseHas('products', ['name' => 'New Product', 'vendor_id' => $this->vendor->id]);
+        $this->assertDatabaseHas('products', ['name' => 'New Product', 'category_id' => $this->category->id]);
 
         $product = Product::where('name', 'New Product')->first();
         $this->assertNotNull($product->image);
         Storage::disk('public')->assertExists($product->image->url);
+        $this->actingAsVerifiedStaff($this->admin)
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('storage/'.$product->image->url);
+    }
+
+    public function test_admin_product_list_uses_branded_fallback_for_missing_image_files(): void
+    {
+        Storage::fake('public');
+        $product = Product::factory()->create([
+            'name' => 'Product with missing file',
+            'category_id' => $this->category->id,
+            'vendor_id' => $this->vendor->id,
+        ]);
+        Image::query()->create([
+            'url' => 'products/missing-file.png',
+            'type' => 'card',
+            'imageable_type' => Product::class,
+            'imageable_id' => $product->id,
+        ]);
+
+        $this->actingAsVerifiedStaff($this->admin)
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('images/khalo-product-placeholder.svg')
+            ->assertDontSee('storage/products/missing-file.png');
     }
 
     public function test_product_form_includes_required_catalog_fields()
     {
-        $response = $this->actingAs($this->admin)->get(route('admin.products.create'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.products.create'));
 
         $response->assertOk()
             ->assertViewIs('admin.products.create')
             ->assertSee('name="category_id"', false)
-            ->assertSee('name="vendor_id"', false)
             ->assertSee('name="short_description"', false)
             ->assertSee($this->category->name)
-            ->assertSee($this->vendor->store_name);
+            ->assertDontSee('name="vendor_id"', false);
     }
 
     public function test_admin_can_update_product()
     {
         $product = Product::factory()->create(['vendor_id' => $this->vendor->id]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.products.update', $product->id), [
                 'name' => 'Updated Name',
                 'price' => 250.00,
@@ -91,12 +117,12 @@ class ProductTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_delete_product()
+    public function test_admin_can_archive_product()
     {
         $product = Product::factory()->create(['vendor_id' => $this->vendor->id]);
 
-        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product->id));
+        $this->actingAsVerifiedStaff($this->admin)->delete(route('admin.products.destroy', $product->id));
 
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'is_active' => false]);
     }
 }

@@ -1,24 +1,30 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="bg-indigo-600 py-20">
-    <div class="container mx-auto px-4 text-center">
-        <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-6">من نحن</h1>
-        <p class="text-indigo-100 text-xl max-w-2xl mx-auto">نحن نوفر أفضل تجربة تسويق إلكتروني في المنطقة، نربط بين أفضل البائعين والمشترين في منصة واحدة آمنة وسهلة.</p>
-    </div>
-</div>
+@section('title', __('storefront.about.title'))
 
-<div class="container mx-auto px-4 py-16">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-        <div>
-            <h2 class="text-3xl font-bold text-gray-900 mb-6">رؤيتنا</h2>
-            <p class="text-gray-600 leading-relaxed mb-6 italic">أن نكون المنصة الأولى التي يثق بها كل بيت للبحث عن الجودة والقيمة الحقيقية.</p>
-            <h2 class="text-3xl font-bold text-gray-900 mb-6">مهمتنا</h2>
-            <p class="text-gray-600 leading-relaxed text-indigo-700 font-medium">تسهيل عملية البيع والشراء عبر توفير أدوات متطورة وضمان حقوق جميع الأطراف.</p>
+@section('content')
+    <article class="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm">
+        <header class="bg-gradient-to-bl from-emerald-50 via-white to-amber-50 px-6 py-10 sm:px-10 sm:py-14">
+            <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-950 sm:text-4xl">{{ __('storefront.about.title') }}</h1>
+            <p class="mt-4 max-w-3xl text-lg leading-8 text-slate-700">{{ __('storefront.about.intro') }}</p>
+        </header>
+
+        <section class="px-6 py-8 sm:px-10" aria-labelledby="how-it-works-heading">
+            <h2 id="how-it-works-heading" class="text-2xl font-extrabold text-slate-950">{{ __('storefront.about.how_it_works') }}</h2>
+            <ol class="mt-6 grid gap-4 md:grid-cols-3">
+                @foreach(['step_browse', 'step_order', 'step_follow'] as $index => $step)
+                    <li class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                        <span class="inline-grid h-9 w-9 place-items-center rounded-full bg-emerald-100 font-extrabold text-emerald-900" aria-hidden="true">{{ $index + 1 }}</span>
+                        <p class="mt-3 text-slate-700">{{ __('storefront.about.'.$step) }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+
+        <div class="flex flex-wrap gap-3 border-t border-slate-100 px-6 py-6 sm:px-10">
+            <a class="button button-primary" href="{{ route('products.index') }}">{{ __('storefront.home.browse_short') }}</a>
+            <a class="button button-quiet" href="{{ route('faq') }}">{{ __('storefront.nav.faq') }}</a>
         </div>
-        <div class="bg-gray-100 rounded-3xl h-64 flex items-center justify-center border-2 border-dashed border-gray-300">
-            <span class="text-gray-400">About Us Illustration</span>
-        </div>
-    </div>
-</div>
+    </article>
 @endsection

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Default Khalo profile image">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff8ee"/>
+      <stop offset="1" stop-color="#e8d0b7"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#bg)"/>
+  <circle cx="128" cy="93" r="43" fill="#a85a3d"/>
+  <path d="M48 225c5-45 35-71 80-71s75 26 80 71" fill="#a85a3d"/>
+  <circle cx="196" cy="58" r="24" fill="#d99062"/>
+  <text x="196" y="66" text-anchor="middle" fill="#fff8ee" font-family="Georgia,serif" font-size="25" font-weight="700">K</text>
+</svg>

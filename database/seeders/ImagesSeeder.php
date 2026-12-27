@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Product;
+use Illuminate\Database\Seeder;
 
 class ImagesSeeder extends Seeder
 {
@@ -12,7 +12,7 @@ class ImagesSeeder extends Seeder
         $products = Product::all();
 
         foreach ($products as $product) {
-            if (!$product->image) {
+            if (! $product->image) {
                 $product->image()->create([
                     'url' => fake()->imageUrl(640, 480, 'products', true),
                     'type' => 'card',

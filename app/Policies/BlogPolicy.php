@@ -15,7 +15,7 @@ class BlogPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->role === 'admin' || $user->role === 'superadmin';
+        return $user->isAccountActive() && in_array($user->role, ['admin', 'superadmin'], true);
     }
 
     /**
@@ -23,7 +23,7 @@ class BlogPolicy
      */
     public function view(User $user, Blog $blog): bool
     {
-        return Blog::where('id', $blog->id)->ForAdmin($user)->exists();
+        return $this->viewAny($user) && Blog::where('id', $blog->id)->ForAdmin($user)->exists();
     }
 
     /**
@@ -31,7 +31,7 @@ class BlogPolicy
      */
     public function create(User $user): bool
     {
-        return $user->role === 'admin' || $user->role === 'superadmin';
+        return $this->viewAny($user);
     }
 
     /**
@@ -39,7 +39,7 @@ class BlogPolicy
      */
     public function update(User $user, Blog $blog): bool
     {
-        return Blog::where('id', $blog->id)->ForAdmin($user)->exists();
+        return $this->view($user, $blog);
     }
 
     /**
@@ -47,7 +47,7 @@ class BlogPolicy
      */
     public function delete(User $user, Blog $blog): bool
     {
-        return Blog::where('id', $blog->id)->ForAdmin($user)->exists();
+        return $this->view($user, $blog);
     }
 
     /**

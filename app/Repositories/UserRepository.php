@@ -99,17 +99,25 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->get();
     }
 
-    public function getStatistics(): array
+    public function getStatistics(?User $admin = null): array
     {
-        $stats = $this->model->newQuery()
+        $query = $this->model->newQuery();
+        if ($admin) {
+            $query->forAdmin($admin);
+            if ($admin->role === 'admin') {
+                $query->where('role', 'user');
+            }
+        }
+
+        $stats = $query
             ->selectRaw('
                 COUNT(*) as total_users,
                 SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as customers,
                 SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as vendors,
-                SUM(CASE WHEN role = ? THEN 1 ELSE 0 END) as admins,
+                SUM(CASE WHEN role IN (?, ?) THEN 1 ELSE 0 END) as admins,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active_users,
-                SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as inactive_users
-            ', ['customer', 'vendor', 'admin', 'active', 'inactive'])
+                SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END) as inactive_users
+            ', ['user', 'vendor', 'admin', 'superadmin', 'active', 'suspended', 'banned'])
             ->first();
 
         $totalUsers = $stats->total_users ?? 0;
@@ -169,7 +177,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         // Apply AdminScopeable scope
         $this->query->forAdmin($user);
 
-        $query = $this->with(['addresses', 'vendor'])->getQuery();
+        $query = $this->with([
+            'addresses',
+            'vendor',
+            'images' => static fn ($images) => $images->where('type', 'avatar'),
+        ])->getQuery();
 
         // Apply filters
         if (isset($filters['search']) && $filters['search']) {

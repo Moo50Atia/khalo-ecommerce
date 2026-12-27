@@ -1,27 +1,21 @@
+@section('title', __('storefront.auth.confirm_title'))
+
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+    <div>
+        <h1>{{ __('storefront.auth.confirm_title') }}</h1>
+        <p class="mt-2">{{ __('storefront.auth.confirm_intro') }}</p>
     </div>
 
     <form method="POST" action="{{ route('password.confirm') }}">
         @csrf
-
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="auth-field">
+            <label class="field-label" for="password">{{ __('storefront.auth.password') }}</label>
+            <input id="password" class="form-control" type="password" name="password" required autocomplete="current-password" autofocus @if($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
+            <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
+        <div class="auth-actions">
+            <a class="text-sm font-semibold" href="{{ route('password.request') }}">{{ __('storefront.auth.forgot_password') }}</a>
+            <button class="button button-primary" type="submit">{{ __('storefront.auth.confirm') }}</button>
         </div>
     </form>
 </x-guest-layout>

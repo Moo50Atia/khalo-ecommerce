@@ -16,7 +16,7 @@
         <table class="w-full text-right">
             <thead class="bg-gray-50 border-b">
                 <tr>
-                    <th class="px-6 py-4 text-sm font-semibold text-gray-600">الرمز (Code)</th>
+                    <th class="px-6 py-4 text-sm font-semibold text-gray-600">رمز الكوبون</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">الخصم</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">الحد الأدنى</th>
                     <th class="px-6 py-4 text-sm font-semibold text-gray-600">تاريخ الانتهاء</th>
@@ -36,11 +36,11 @@
                         @if($coupon->type === 'percentage')
                         {{ $coupon->discount }}%
                         @else
-                        ${{ number_format($coupon->discount, 2) }}
+                        <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($coupon->discount) }}</bdi>
                         @endif
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">
-                        ${{ number_format($coupon->minimum_amount ?? 0, 2) }}
+                        <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($coupon->minimum_amount ?? 0) }}</bdi>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
                         {{ $coupon->expires_at ? $coupon->expires_at->format('Y-m-d') : 'دائم' }}
@@ -52,6 +52,7 @@
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.coupons.show', $coupon) }}" class="text-blue-700 underline">عرض</a>
                             <a href="{{ route('admin.coupons.edit', $coupon) }}" class="text-blue-600 hover:text-blue-900">تعديل</a>
                             <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" onsubmit="return confirm('هل أنت متأكد؟')">
                                 @csrf

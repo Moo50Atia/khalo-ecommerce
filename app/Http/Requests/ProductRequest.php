@@ -14,19 +14,17 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-        'name' => ['required', 'string', 'max:255'],
-        'description' => ['nullable', 'string'],
-        'short_description' => ['nullable', 'string', 'max:500'],
-        'price' => ['required', 'numeric', 'min:0'],
-        'is_active' => ['nullable', 'boolean'],
-        'is_featured' => ['nullable', 'boolean'],
-        'weight' => ['nullable', 'string', 'max:50'],
-        'dimensions' => ['nullable', 'string', 'max:100'],
-        'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        'additional_images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-        'category' => ['nullable', 'string', 'max:255'],
-        'vendor_id' => ['nullable', 'exists:vendors,id'],
-
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'short_description' => ['nullable', 'string', 'max:500'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'is_active' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
+            'weight' => ['nullable', 'string', 'max:50'],
+            'dimensions' => ['nullable', 'string', 'max:100'],
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'additional_images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'category' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -37,7 +35,6 @@ class ProductRequest extends FormRequest
             'name.max' => 'اسم المنتج طويل جدًا',
             'price.required' => 'السعر مطلوب',
             'price.numeric' => 'السعر يجب أن يكون رقم',
-            'vendor_id.exists' => 'البائع غير موجود',
             'image.image' => 'الصورة الرئيسية يجب أن تكون صورة',
             'image.mimes' => 'امتداد الصورة غير مدعوم',
             'image.max' => 'حجم الصورة يجب ألا يتجاوز 2MB',
@@ -61,7 +58,6 @@ class ProductRequest extends FormRequest
             'image' => 'الصورة الرئيسية',
             'additional_images' => 'الصور الإضافية',
             'category' => 'التصنيف',
-            'vendor_id' => 'البائع',
         ];
     }
 }

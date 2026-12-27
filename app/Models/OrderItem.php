@@ -19,9 +19,13 @@ class OrderItem extends Model
         'product_id',
         'variant_id',
         'vendor_id',
+        'product_name',
+        'variant_label',
+        'variant_sku',
+        'unit_price_piastres',
     ];
 
-    protected $casts = ['quantity' => 'integer', 'price' => 'decimal:2'];
+    protected $casts = ['quantity' => 'integer', 'price' => 'decimal:2', 'unit_price_piastres' => 'integer'];
 
     public function order(): BelongsTo
     {

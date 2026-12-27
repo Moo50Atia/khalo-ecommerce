@@ -56,5 +56,3 @@ class CreateVendorRequest extends FormRequest
         ];
     }
 }
-
-

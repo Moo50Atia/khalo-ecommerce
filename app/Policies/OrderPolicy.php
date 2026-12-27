@@ -12,47 +12,37 @@ class OrderPolicy
 
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAccountActive() && in_array($user->role, ['user', 'admin', 'superadmin'], true);
     }
 
     public function view(User $user, Order $order): bool
     {
-        // Admin can see any order
-        if ($user->role === 'admin') {
-            return true;
+        if (! $user->isAccountActive()) {
+            return false;
         }
 
-        // Vendor can see orders containing their products
-        if ($user->role === 'vendor') {
-            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
+        if (in_array($user->role, ['admin', 'superadmin'], true)) {
+            return Order::query()->forAdmin($user)->whereKey($order->id)->exists();
         }
 
-        // User can only see their own orders
-        return $user->id === $order->user_id;
+        return $user->role === 'user' && $user->id === $order->user_id;
     }
 
     public function create(User $user): bool
     {
-        return true;
+        return $user->isAccountActive() && $user->role === 'user';
     }
 
     public function update(User $user, Order $order): bool
     {
-        // Admin can update any order
-        if ($user->role === 'admin') {
-            return true;
-        }
-
-        if ($user->role === 'vendor') {
-            return $user->vendor && $order->items()->where('vendor_id', $user->vendor->id)->exists();
-        }
-
-        // Customers can only edit their own pending cart before checkout.
-        return $user->id === $order->user_id && $order->status === 'pending';
+        // Submitted orders change only through the lifecycle actions.
+        return $user->isAccountActive() && $user->role === 'user'
+            && $user->id === $order->user_id && ! $order->isSubmitted();
     }
 
     public function delete(User $user, Order $order): bool
     {
-        return $user->role === 'admin';
+        // Submitted orders can never be permanently deleted by any role (TC-22).
+        return false;
     }
 }

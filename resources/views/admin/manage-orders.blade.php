@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('style')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 <style>
     .order-card {
         transition: all 0.3s ease;
@@ -34,14 +33,7 @@
             <h1 class="text-3xl font-bold text-gray-900">إدارة الطلبات</h1>
             <p class="text-gray-600">متابعة وإدارة طلبات العملاء وحالات الشحن</p>
         </div>
-        <div class="flex gap-2">
-            <button onclick="window.exportOrders()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                تصدير البيانات
-            </button>
-        </div>
+
     </div>
 
     <!-- Statistics Grid -->
@@ -61,7 +53,7 @@
         </div>
         <div class="stats-card border-l-purple-500">
             <p class="text-sm font-medium text-gray-500">إجمالي الإيرادات</p>
-            <p class="text-2xl font-bold text-gray-900">${{ number_format($statistics['total_revenue'] ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($statistics['total_revenue'] ?? 0) }}</bdi></p>
         </div>
     </div>
     @endif
@@ -99,6 +91,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">إلى تاريخ</label>
                 <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
             </div>
+            <button type="submit" class="rounded bg-indigo-700 px-4 py-2 text-white">تصفية</button>
         </form>
     </div>
 
@@ -124,22 +117,13 @@
                         <div class="font-bold text-gray-900">{{ $order->user->name ?? 'عميل غير معروف' }}</div>
                         <div class="text-xs text-gray-400">{{ $order->user->email ?? '' }}</div>
                     </td>
-                    <td class="px-6 py-4 font-bold text-gray-900">${{ number_format($order->grand_total, 2) }}</td>
+                    <td class="px-6 py-4 font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total) }}</bdi></td>
                     <td class="px-6 py-4">
-                        <span class="status-badge {{ 
-                            $order->status === 'completed' ? 'bg-green-100 text-green-800' : 
-                            ($order->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
-                            ($order->status === 'processing' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800')) 
-                        }}">
-                            {{ $order->status }}
-                        </span>
+                        @php $status = \App\Enums\OrderStatus::tryFrom($order->lifecycle_status ?? $order->status); @endphp
+                        <span class="status-badge bg-blue-100 text-blue-800">{{ $status?->label() ?? $order->status }}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="status-badge {{ 
-                            $order->payment_status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' 
-                        }}">
-                            {{ $order->payment_status }}
-                        </span>
+                        <span class="status-badge bg-gray-100 text-gray-800">{{ ['unpaid' => 'غير مدفوع', 'paid' => 'مدفوع', 'failed' => 'فشل الدفع'][$order->payment_status] ?? $order->payment_status }}</span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
                     <td class="px-6 py-4 text-right">
@@ -171,9 +155,4 @@
         {{ $orders->links() }}
     </div>
 </div>
-@endsection
-
-@section('script')
-<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
-@vite(['resources/js/admin/orders.js'])
 @endsection

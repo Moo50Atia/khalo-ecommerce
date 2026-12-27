@@ -23,7 +23,7 @@ class CategoryTest extends TestCase
     {
         $category = Category::factory()->create(['name' => 'Electronics']);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.categories.index'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.categories.index'));
 
         $response->assertStatus(200);
         $response->assertSee('Electronics');
@@ -31,7 +31,7 @@ class CategoryTest extends TestCase
 
     public function test_admin_can_create_category()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.categories.store'), [
                 'name' => 'Fashion',
                 'description' => 'Latest trends',
@@ -46,7 +46,7 @@ class CategoryTest extends TestCase
     {
         Category::factory()->create(['name' => 'Books']);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.categories.store'), [
                 'name' => 'Books',
             ]);
@@ -58,7 +58,7 @@ class CategoryTest extends TestCase
     {
         $category = Category::factory()->create(['name' => 'Old Name']);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.categories.update', $category->id), [
                 'name' => 'New Name',
                 'is_active' => true,
@@ -72,7 +72,7 @@ class CategoryTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->delete(route('admin.categories.destroy', $category->id));
 
         $response->assertRedirect(route('admin.categories.index'));

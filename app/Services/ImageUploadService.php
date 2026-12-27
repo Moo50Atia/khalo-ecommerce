@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Models\Image;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Eloquent\Model;
 
 class ImageUploadService
 {
@@ -15,12 +15,12 @@ class ImageUploadService
     public function uploadSingleImage(UploadedFile $file, Model $model, string $type = 'default', string $disk = 'public'): Image
     {
         $path = $file->store($this->getStoragePath($type), $disk);
-        
+
         return Image::create([
             'url' => $path,
             'type' => $type,
             'imageable_type' => get_class($model),
-            'imageable_id' => $model->id
+            'imageable_id' => $model->id,
         ]);
     }
 
@@ -30,11 +30,11 @@ class ImageUploadService
     public function uploadMultipleImages(array $files, Model $model, string $type = 'default', string $disk = 'public'): array
     {
         $images = [];
-        
+
         foreach ($files as $file) {
             $images[] = $this->uploadSingleImage($file, $model, $type, $disk);
         }
-        
+
         return $images;
     }
 
@@ -48,7 +48,7 @@ class ImageUploadService
         if ($existingImage) {
             $this->deleteImage($existingImage, $disk);
         }
-        
+
         return $this->uploadSingleImage($file, $model, $type, $disk);
     }
 
@@ -61,7 +61,7 @@ class ImageUploadService
         if (Storage::disk($disk)->exists($image->url)) {
             Storage::disk($disk)->delete($image->url);
         }
-        
+
         // Delete image record
         return $image->delete();
     }
@@ -73,11 +73,11 @@ class ImageUploadService
     {
         $images = $model->images;
         $deleted = true;
-        
+
         foreach ($images as $image) {
             $deleted = $deleted && $this->deleteImage($image, $disk);
         }
-        
+
         return $deleted;
     }
 
@@ -86,7 +86,7 @@ class ImageUploadService
      */
     private function getStoragePath(string $type): string
     {
-        return match($type) {
+        return match ($type) {
             'avatar' => 'avatars',
             'card' => 'products',
             'detail' => 'product',
@@ -103,8 +103,8 @@ class ImageUploadService
     {
         $allowedMimes = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif'];
         $maxSize = 2048; // 2MB in KB
-        
-        return in_array($file->getMimeType(), $allowedMimes) && 
+
+        return in_array($file->getMimeType(), $allowedMimes) &&
                $file->getSize() <= ($maxSize * 1024);
     }
 
@@ -114,9 +114,9 @@ class ImageUploadService
     public function getImageUrl(string $path, string $disk = 'public'): string
     {
         if ($disk === 'public') {
-            return asset('storage/' . $path);
+            return asset('storage/'.$path);
         }
-        
+
         // For other disks, return the path as is
         return $path;
     }

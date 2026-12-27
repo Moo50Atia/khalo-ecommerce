@@ -66,6 +66,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        abort_unless(in_array($user->role, ['user', 'vendor'], true), 403);
+
+        if ($user->orders()->exists()) {
+            return back()->withErrors([
+                'password' => 'لا يمكن حذف الحساب لوجود طلبات مرتبطة به. يرجى التواصل مع الإدارة.',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 

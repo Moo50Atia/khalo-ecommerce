@@ -134,7 +134,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             ->getQuery()
             ->where('is_active', true)
             ->whereHas('variants', function ($q) {
-                $q->where('stock', '>', 0);
+                $q->where('stock', '>', 0)->where('is_available', true);
             })
             ->with(['variants', 'image'])
             ->get();
@@ -165,12 +165,17 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         $totalVariants = $this->model->newQuery()->ForAdmin($user)
             ->join('product_variants', 'products.id', '=', 'product_variants.product_id')
             ->count('product_variants.id');
+        $outOfStock = $this->model->newQuery()->ForAdmin($user)
+            ->whereDoesntHave('variants', fn ($query) => $query->where('is_available', true)->where('stock', '>', 0))
+            ->count();
 
         return [
             'total_products' => $stats->total_products ?? 0,
             'active_products' => $stats->active_products ?? 0,
             'inactive_products' => $stats->inactive_products ?? 0,
             'total_variants' => $totalVariants,
+            'out_of_stock' => $outOfStock,
+            'avg_price' => $stats->average_price ?? 0,
             'average_price' => $stats->average_price ?? 0,
             'total_value' => $stats->total_value ?? 0,
         ];
