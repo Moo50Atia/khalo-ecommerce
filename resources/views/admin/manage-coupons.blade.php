@@ -52,6 +52,7 @@
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.coupons.show', $coupon) }}" class="text-blue-700 underline">عرض</a>
                             <a href="{{ route('admin.coupons.edit', $coupon) }}" class="text-blue-600 hover:text-blue-900">تعديل</a>
                             <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" onsubmit="return confirm('هل أنت متأكد؟')">
                                 @csrf

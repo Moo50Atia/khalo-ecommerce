@@ -67,8 +67,10 @@
         <div class="mb-4">
             <label class="block mb-1">Role</label>
             <select name="role" class="w-full border rounded px-3 py-2">
-                <option value="admin" {{ $user->role === 'admin' ? 'selected' : '' }}>Admin</option>
-                <option value="user" {{ $user->role === 'user' ? 'selected' : '' }}>User</option>
+                <option value="user" @selected(old('role', $user->role) === 'user')>Customer</option>
+                @if(auth()->user()->role === 'superadmin')
+                    <option value="admin" @selected(old('role', $user->role) === 'admin')>Admin</option>
+                @endif
             </select>
         </div>
 

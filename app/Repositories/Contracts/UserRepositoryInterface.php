@@ -61,7 +61,7 @@ interface UserRepositoryInterface extends RepositoryInterface
     /**
      * Get user statistics
      */
-    public function getStatistics(): array;
+    public function getStatistics(?User $admin = null): array;
 
     /**
      * Get recent users

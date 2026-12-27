@@ -8,7 +8,6 @@ use App\Models\Blog;
 use App\Models\Image;
 use App\Models\User;
 use App\Repositories\Contracts\BlogRepositoryInterface;
-use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,14 +15,10 @@ class BlogController extends Controller
 {
     protected $blogRepository;
 
-    protected $userRepository;
-
     public function __construct(
-        BlogRepositoryInterface $blogRepository,
-        UserRepositoryInterface $userRepository
+        BlogRepositoryInterface $blogRepository
     ) {
         $this->blogRepository = $blogRepository;
-        $this->userRepository = $userRepository;
     }
 
     public function index(Request $request)
@@ -69,7 +64,7 @@ class BlogController extends Controller
         $this->authorize('create', Blog::class);
 
         // Get authors using optimized repository method
-        $authors = $this->userRepository->getAuthorsList();
+        $authors = $this->authors();
 
         return view('admin.blogs.create', compact('authors'));
     }
@@ -79,6 +74,7 @@ class BlogController extends Controller
         $this->authorize('create', Blog::class);
 
         $user = Auth::user();
+        $this->ensureAuthor($request->integer('author_id') ?: null);
 
         // Use repository to create blog
         $blog = $this->blogRepository->create([
@@ -116,7 +112,7 @@ class BlogController extends Controller
     {
         $this->authorize('update', $blog);
 
-        $authors = $this->userRepository->getAuthorsList();
+        $authors = $this->authors();
 
         return view('admin.blogs.edit', compact('blog', 'authors'));
     }
@@ -125,6 +121,7 @@ class BlogController extends Controller
     {
         $this->authorize('update', $blog);
         $user = Auth::user();
+        $this->ensureAuthor($request->integer('author_id') ?: null);
 
         // Use repository to update blog
         $this->blogRepository->update($blog->id, [
@@ -154,6 +151,20 @@ class BlogController extends Controller
         }
 
         return redirect()->route('admin.blogs.index')->with('success', 'تم تحديث المدونة بنجاح');
+    }
+
+    private function authors()
+    {
+        return User::query()->forAdmin(Auth::user())
+            ->whereIn('role', ['admin', 'superadmin'])
+            ->select('id', 'name')->orderBy('name')->get();
+    }
+
+    private function ensureAuthor(?int $authorId): void
+    {
+        if ($authorId !== null) {
+            abort_unless($this->authors()->contains('id', $authorId), 403);
+        }
     }
 
     public function destroy(Blog $blog)

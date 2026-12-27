@@ -31,7 +31,7 @@ class CouponTest extends TestCase
             'valid_to' => now()->addDays(7),
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.coupons.index'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.coupons.index'));
 
         $response->assertStatus(200);
         $response->assertSee('SAVE50');
@@ -39,7 +39,7 @@ class CouponTest extends TestCase
 
     public function test_admin_can_create_coupon()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.coupons.store'), [
                 'code' => 'WELCOME10',
                 'description' => 'Welcome discount',
@@ -56,7 +56,7 @@ class CouponTest extends TestCase
 
     public function test_coupon_requires_valid_discount_value()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.coupons.store'), [
                 'code' => 'BAD',
                 'description' => 'Invalid coupon',
@@ -77,7 +77,7 @@ class CouponTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->actingAs($this->admin)->delete(route('admin.coupons.destroy', $coupon->id));
+        $this->actingAsVerifiedStaff($this->admin)->delete(route('admin.coupons.destroy', $coupon->id));
 
         $this->assertDatabaseMissing('coupons', ['id' => $coupon->id]);
     }

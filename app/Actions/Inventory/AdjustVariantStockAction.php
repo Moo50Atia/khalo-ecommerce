@@ -30,6 +30,11 @@ class AdjustVariantStockAction
                     'quantity' => __('checkout.validation.insufficient_stock'),
                 ]);
             }
+            if ($newStock > 2_147_483_647) {
+                throw ValidationException::withMessages([
+                    'quantity' => __('admin.inventory.adjustment_quantity_out_of_range'),
+                ]);
+            }
 
             $variant->stock = $newStock;
             $variant->save();

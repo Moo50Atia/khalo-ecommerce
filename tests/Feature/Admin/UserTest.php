@@ -23,7 +23,7 @@ class UserTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Regular User']);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.users.index'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.users.index'));
 
         $response->assertStatus(200);
         $response->assertSee('Regular User');
@@ -31,7 +31,7 @@ class UserTest extends TestCase
 
     public function test_admin_can_create_user()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.users.store'), [
                 'name' => 'John Doe',
                 'email' => 'john@example.com',
@@ -51,7 +51,7 @@ class UserTest extends TestCase
             'password' => Hash::make('old_password'),
         ]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.users.update', $user->id), [
                 'name' => 'New Name',
                 'email' => $user->email,
@@ -69,11 +69,11 @@ class UserTest extends TestCase
     {
         User::factory()->create(['email' => 'taken@example.com']);
 
-        $response = $this->actingAs($this->admin)->post(route('admin.check.email'), ['email' => 'taken@example.com']);
+        $response = $this->actingAsVerifiedStaff($this->admin)->post(route('admin.check.email'), ['email' => 'taken@example.com']);
 
         $response->assertJson(['exists' => true]);
 
-        $response = $this->actingAs($this->admin)->post(route('admin.check.email'), ['email' => 'free@example.com']);
+        $response = $this->actingAsVerifiedStaff($this->admin)->post(route('admin.check.email'), ['email' => 'free@example.com']);
         $response->assertJson(['exists' => false]);
     }
 }

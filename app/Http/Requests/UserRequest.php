@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
@@ -15,9 +16,9 @@ class UserRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->route('user'))],
             'email_verified_at' => 'nullable|date',
-            'password' => 'nullable|string|min:6',
+            'password' => [$this->routeIs('admin.users.store') ? 'required' : 'nullable', 'string', 'min:6'],
             'phone' => 'nullable|string|max:30',
             'avatar' => 'nullable|file|image|max:2048',
             'role' => 'nullable|string|in:admin,user',

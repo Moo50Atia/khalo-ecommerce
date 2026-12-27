@@ -76,8 +76,8 @@
 
                     <!-- Product Description -->
                     <div class="form-group md:col-span-2">
-                        <label for="description" class="form-label">وصف المنتج</label>
-                        <textarea id="description" name="description" class="form-textarea">{{ old('description') }}</textarea>
+                        <label for="description" class="form-label">وصف المنتج *</label>
+                        <textarea id="description" name="description" class="form-textarea" required>{{ old('description') }}</textarea>
                         @error('description')
                             <p class="error-message">{{ $message }}</p>
                         @enderror
@@ -91,7 +91,7 @@
 
                     <div class="form-group">
                         <label for="category_id" class="form-label">التصنيف</label>
-                        <select id="category_id" name="category_id" class="form-input">
+                        <select id="category_id" name="category_id" class="form-input" required>
                             <option value="">اختر التصنيف</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
@@ -99,6 +99,37 @@
                         </select>
                         @error('category_id')<p class="error-message">{{ $message }}</p>@enderror
                     </div>
+
+                    <fieldset class="form-group md:col-span-2 rounded-lg border border-gray-200 p-4">
+                        <legend class="px-2 font-semibold text-gray-800">الخيار الأول والمخزون</legend>
+                        <p class="mb-4 text-sm text-gray-600">أضف خياراً واحداً على الأقل ليتمكن العميل من شراء المنتج.</p>
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div>
+                                <label for="variant_option_name" class="form-label">اسم الخيار *</label>
+                                <input id="variant_option_name" name="variant_option_name" type="text" class="form-input"
+                                       value="{{ old('variant_option_name', 'Size') }}" maxlength="100" required>
+                                @error('variant_option_name')<p class="error-message">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="variant_option_value" class="form-label">قيمة الخيار *</label>
+                                <input id="variant_option_value" name="variant_option_value" type="text" class="form-input"
+                                       value="{{ old('variant_option_value', 'Standard') }}" maxlength="100" required>
+                                @error('variant_option_value')<p class="error-message">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="variant_sku" class="form-label">رمز المخزون</label>
+                                <input id="variant_sku" name="variant_sku" type="text" class="form-input"
+                                       value="{{ old('variant_sku') }}" maxlength="100">
+                                @error('variant_sku')<p class="error-message">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="variant_stock" class="form-label">الكمية المتاحة *</label>
+                                <input id="variant_stock" name="variant_stock" type="number" class="form-input"
+                                       value="{{ old('variant_stock', 0) }}" min="0" step="1" required>
+                                @error('variant_stock')<p class="error-message">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    </fieldset>
 
                     <!-- Product Image -->
                     <div class="form-group">

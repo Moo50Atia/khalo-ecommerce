@@ -8,6 +8,7 @@ use App\Actions\Orders\CancelOrderAction;
 use App\Actions\Orders\RejectOrderAction;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,6 +16,8 @@ class OrderLifecycleController extends Controller
 {
     public function approve(Request $request, int $id, ApproveOrderAction $approveOrder)
     {
+        Order::query()->forAdmin(Auth::user())->findOrFail($id);
+
         $validated = $request->validate([
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
@@ -26,6 +29,8 @@ class OrderLifecycleController extends Controller
 
     public function reject(Request $request, int $id, RejectOrderAction $rejectOrder)
     {
+        Order::query()->forAdmin(Auth::user())->findOrFail($id);
+
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:500'],
         ]);
@@ -37,6 +42,8 @@ class OrderLifecycleController extends Controller
 
     public function cancel(Request $request, int $id, CancelOrderAction $cancelOrder)
     {
+        Order::query()->forAdmin(Auth::user())->findOrFail($id);
+
         $validated = $request->validate([
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
@@ -48,6 +55,8 @@ class OrderLifecycleController extends Controller
 
     public function advance(Request $request, int $id, AdvanceOrderStatusAction $advanceStatus)
     {
+        Order::query()->forAdmin(Auth::user())->findOrFail($id);
+
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:ready_for_delivery,shipped,delivered'],
             'notes' => ['nullable', 'string', 'max:500'],

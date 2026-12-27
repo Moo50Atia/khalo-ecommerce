@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
+use App\Models\InventoryMovement;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Services\ImageUploadService;
@@ -23,7 +24,12 @@ class UserController extends Controller
 
     public function checkEmail(Request $request)
     {
-        $exists = $this->userRepository->where('email', $request->email)->count() > 0;
+        $request->validate(['email' => ['required', 'email']]);
+        $query = User::query()->where('email', $request->email);
+        if (Auth::user()->role !== UserRole::OWNER->value) {
+            $query->where('role', UserRole::CUSTOMER->value);
+        }
+        $exists = $query->exists();
 
         return response()->json([
             'exists' => $exists,
@@ -36,13 +42,13 @@ class UserController extends Controller
 
         $users = $this->userRepository->getForAdmin($user, [
             'search' => $request->get('search'),
-            'role' => $request->get('role'),
+            'role' => $user->role === UserRole::OWNER->value ? $request->get('role') : UserRole::CUSTOMER->value,
             'status' => $request->get('status'),
             'verified' => $request->get('verified'),
             'per_page' => 15,
         ]);
 
-        $statistics = $this->userRepository->getStatistics();
+        $statistics = $this->userRepository->getStatistics($user);
         $roles = $this->userRepository->getRoles();
         $statuses = $this->userRepository->getStatuses();
 
@@ -54,13 +60,20 @@ class UserController extends Controller
         ));
     }
 
-    public function create(): View
+    public function create()
     {
+        if ($this->hasCityRestriction()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'اطلب من مالك المتجر إنشاء الحساب حتى يتم تحديد نطاقه.');
+        }
+
         return view('admin.users.create');
     }
 
     public function store(UserRequest $request): RedirectResponse
     {
+        abort_if($this->hasCityRestriction(), 403, 'اطلب من مالك المتجر إنشاء الحساب حتى يتم تحديد نطاقه.');
+
         try {
             $actor = Auth::user();
             $data = $request->validated();
@@ -95,17 +108,27 @@ class UserController extends Controller
 
     public function show(User $user): View
     {
+        $this->ensureUserAccess($user);
+
         return view('admin.users.show', compact('user'));
     }
 
     public function edit(User $user): View
     {
+        $this->ensureUserAccess($user);
+        abort_if($user->role === UserRole::OWNER->value, 403, 'The owner account cannot be modified here.');
+
         return view('admin.users.edit', compact('user'));
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
         $actor = Auth::user();
+        $this->ensureUserAccess($user);
+
+        if ($user->role === UserRole::OWNER->value) {
+            abort(403, 'The owner account cannot be modified here.');
+        }
 
         // Protect the Owner account and prevent non-owners from modifying staff or promoting roles.
         if ($user->role === UserRole::OWNER->value && $actor?->role !== UserRole::OWNER->value) {
@@ -144,6 +167,7 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        $this->ensureUserAccess($user);
         $actor = Auth::user();
 
         if ($user->id === $actor?->id) {
@@ -158,8 +182,27 @@ class UserController extends Controller
             abort(403, 'Only the store owner can remove administrator accounts.');
         }
 
+        if ($user->orders()->exists()
+            || InventoryMovement::query()->where('created_by', $user->id)->exists()
+            || $user->blogs()->exists()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'This account has retained records. Suspend it instead.');
+        }
+
         $this->userRepository->delete($user->id);
 
         return redirect()->route('admin.users.index')->with('success', 'Deleted successfully');
+    }
+
+    private function hasCityRestriction(): bool
+    {
+        $user = Auth::user();
+
+        return $user->role === UserRole::ADMIN->value && $user->addresses->pluck('city')->filter()->isNotEmpty();
+    }
+
+    private function ensureUserAccess(User $user): void
+    {
+        abort_if(Auth::user()->role !== UserRole::OWNER->value && $user->role !== UserRole::CUSTOMER->value, 403);
     }
 }

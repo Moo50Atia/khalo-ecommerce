@@ -60,8 +60,9 @@
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-2">
+                            <a href="{{ route('admin.categories.show', $category) }}" class="text-blue-700 underline">عرض</a>
                             <a href="{{ route('admin.categories.edit', $category) }}" class="text-blue-600 hover:text-blue-900">تعديل</a>
-                            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('هل أنت متأكد؟ سيتم حذف جميع التصنيفات الفرعية والمنتجات المرتبطة!')">
+                            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف التصنيف؟')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-red-600 hover:text-red-900">حذف</button>

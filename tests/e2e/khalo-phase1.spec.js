@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ trace: 'off', screenshot: 'off', video: 'off' });
+
 const CUSTOMER_EMAIL = process.env.E2E_CUSTOMER_EMAIL || 'customer@khalo.test';
 const CUSTOMER_PASS = process.env.E2E_CUSTOMER_PASSWORD || 'password';
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@khalo.test';
@@ -29,19 +31,24 @@ test.describe('Khalo Phase 1 RTL E2E Journeys', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
-  test('admin cannot access owner-only staff interface', async ({ page }) => {
+  test('admin must complete MFA before accessing staff administration', async ({ page }) => {
     await page.goto('/login');
     await page.fill('input[name="email"]', ADMIN_EMAIL);
     await page.fill('input[name="password"]', ADMIN_PASS);
     await page.click('button[type="submit"]');
+    await expect(page).toHaveURL(/\/admin\/mfa\/(setup|challenge)$/);
 
     const response = await page.goto('/admin/owner/staff');
-    expect(response?.status()).toBe(403);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/admin\/mfa\/(setup|challenge)$/);
   });
 
   test('customer cart persists across logout and a paymentless order can be canceled', async ({ page }) => {
-    const localFixture = process.env.E2E_BASE_URL === 'http://127.0.0.1:8787' && Boolean(process.env.E2E_SECOND_PASSWORD);
-    test.skip(!localFixture, 'Requires the local seeded second-customer fixture and localhost QA site.');
+    const legacyLocal = process.env.E2E_BASE_URL === 'http://127.0.0.1:8787';
+    const auditLocal = process.env.E2E_AUDIT_LOCAL === '1' && process.env.E2E_BASE_URL === 'http://127.0.0.1:8877'
+      && Boolean(process.env.E2E_SECOND_EMAIL);
+    const localFixture = (legacyLocal || auditLocal) && Boolean(process.env.E2E_SECOND_PASSWORD);
+    test.skip(!localFixture, 'Requires a designated local customer fixture and the local QA site.');
 
     const secondEmail = process.env.E2E_SECOND_EMAIL || 'second@khalo.test';
     await page.goto('/login');
@@ -69,8 +76,7 @@ test.describe('Khalo Phase 1 RTL E2E Journeys', () => {
     const checkoutUrl = page.url();
 
     await page.goto('/products/2');
-    await page.getByRole('button', { name: /Khalo Second/ }).click();
-    await page.getByText('Log Out', { exact: true }).click();
+    await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
     await page.waitForURL('**/');
     await page.goto(checkoutUrl);
     await page.waitForURL('**/login');

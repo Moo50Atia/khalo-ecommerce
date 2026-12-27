@@ -85,6 +85,10 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
+        if ($category->products()->exists() || $category->children()->exists()) {
+            return back()->with('error', 'لا يمكن حذف تصنيف يحتوي على منتجات أو تصنيفات فرعية.');
+        }
+
         // Use repository to delete category
         $this->categoryRepository->delete($category->id);
 

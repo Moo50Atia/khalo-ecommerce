@@ -21,6 +21,7 @@
         </div>
         <div class="flex gap-3">
             <a href="{{ route('admin.orders.index') }}" class="rounded border px-4 py-2">العودة للطلبات</a>
+            <a href="{{ route('admin.orders.edit', $order) }}" class="rounded border px-4 py-2">تعديل الملاحظات</a>
             <button onclick="window.print()" type="button" class="rounded bg-gray-800 px-4 py-2 text-white">{{ __('orders.actions.print_summary') }}</button>
         </div>
     </div>

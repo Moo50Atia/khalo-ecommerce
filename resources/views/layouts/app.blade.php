@@ -11,18 +11,18 @@
         <!-- Tailwind & Animations -->
         {{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
         
-        <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
         <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
         <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
         @yield('style')
     </head>
     <body class="bg-gray-50 text-gray-800">
         <div class="min-h-screen">
-            @if (Auth::user())
+            @if (Auth::user() && in_array(Auth::user()->role, ['admin', 'superadmin'], true))
+                @include('layouts.admin-navigation')
+            @elseif (Auth::user())
                 @include('layouts.navigation')
                 @else
-                @include('layouts.navigations.nav-guest')
+                @include('layouts.navigation')
 
             @endif
         
@@ -30,15 +30,28 @@
             @yield('header')
 
             <main class="max-w-7xl mx-auto p-4" data-aos="fade-up">
+                @foreach(['success', 'done', 'error'] as $key)
+                    @if(session($key))<p role="status" class="mb-4 rounded border p-3">{{ session($key) }}</p>@endif
+                @endforeach
+                @if($errors->any())
+                    <ul role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-800">
+                        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
+                @endif
             {{-- <main class="mx-auto px-4 py-12" data-aos="fade-up"> --}}
                 @yield('content')
             </main>
+            <footer class="border-t bg-white px-4 py-4">
+                <nav aria-label="معلومات المتجر" class="mx-auto flex max-w-7xl flex-wrap gap-4">
+                    <a href="{{ route('about') }}">من نحن</a>
+                    <a href="{{ route('contact') }}">اتصل بنا</a>
+                    <a href="{{ route('faq') }}">الأسئلة الشائعة</a>
+                    <a href="{{ url('/policy') }}">سياسة الخصوصية</a>
+                </nav>
+            </footer>
         </div>
         {{-- <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script> --}}
 
-        <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-        <script>AOS.init();</script> 
         @yield('script')
     </body>
     </html>

@@ -48,7 +48,7 @@ class OrderTest extends TestCase
 
     public function test_admin_can_list_orders()
     {
-        $response = $this->actingAs($this->admin)->get(route('admin.orders.index'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.orders.index'));
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.manage-orders');
@@ -57,7 +57,7 @@ class OrderTest extends TestCase
 
     public function test_admin_can_show_order()
     {
-        $response = $this->actingAs($this->admin)->get(route('admin.orders.show', $this->order->id));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.orders.show', $this->order->id));
 
         $response->assertStatus(200);
         $response->assertViewHas('order');
@@ -67,7 +67,7 @@ class OrderTest extends TestCase
 
     public function test_admin_legacy_update_cannot_directly_mutate_order_status()
     {
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.orders.update', $this->order->id), [
                 'status' => 'delivered',
             ]);
@@ -84,7 +84,7 @@ class OrderTest extends TestCase
     {
         $this->order->update(['status' => 'pending']);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->delete(route('admin.orders.destroy', $this->order->id));
 
         $response->assertForbidden();
@@ -95,7 +95,7 @@ class OrderTest extends TestCase
     {
         $this->order->update(['status' => 'shipped']);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->delete(route('admin.orders.destroy', $this->order->id));
 
         $response->assertForbidden();

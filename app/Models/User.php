@@ -78,6 +78,11 @@ class User extends Authenticatable
         return 'addresses';
     }
 
+    public function isAccountActive(): bool
+    {
+        return $this->status === 'active' && $this->suspended_at === null;
+    }
+
     // Mutators
     public function setNameAttribute($value)
     {

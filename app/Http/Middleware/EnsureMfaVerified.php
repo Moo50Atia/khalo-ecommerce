@@ -16,19 +16,19 @@ class EnsureMfaVerified
             return $next($request);
         }
 
-        if ($user->mfa_enabled && ! $request->session()->get('mfa_verified_for_user_id')) {
-            if ($request->routeIs('admin.mfa.*')) {
-                return $next($request);
+        if (! $user->mfa_enabled) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'يجب إعداد التحقق الثنائي أولاً.'], 403);
             }
 
+            return redirect()->route('admin.mfa.setup');
+        }
+
+        if ((int) $request->session()->get('mfa_verified_for_user_id') !== (int) $user->id) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'مطلوب التحقق الثنائي (MFA).'], 403);
             }
 
-            return redirect()->route('admin.mfa.challenge');
-        }
-
-        if ($user->mfa_enabled && (int) $request->session()->get('mfa_verified_for_user_id') !== (int) $user->id) {
             return redirect()->route('admin.mfa.challenge');
         }
 

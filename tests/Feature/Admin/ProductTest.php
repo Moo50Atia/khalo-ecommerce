@@ -38,7 +38,7 @@ class ProductTest extends TestCase
         Storage::fake('public');
         $file = UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/8ioAAAAASUVORK5CYII='));
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->post(route('admin.products.store'), [
                 'name' => 'New Product',
                 'description' => 'Description goes here',
@@ -60,7 +60,7 @@ class ProductTest extends TestCase
 
     public function test_product_form_includes_required_catalog_fields()
     {
-        $response = $this->actingAs($this->admin)->get(route('admin.products.create'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.products.create'));
 
         $response->assertOk()
             ->assertViewIs('admin.products.create')
@@ -74,7 +74,7 @@ class ProductTest extends TestCase
     {
         $product = Product::factory()->create(['vendor_id' => $this->vendor->id]);
 
-        $response = $this->actingAs($this->admin)
+        $response = $this->actingAsVerifiedStaff($this->admin)
             ->put(route('admin.products.update', $product->id), [
                 'name' => 'Updated Name',
                 'price' => 250.00,
@@ -90,12 +90,12 @@ class ProductTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_delete_product()
+    public function test_admin_can_archive_product()
     {
         $product = Product::factory()->create(['vendor_id' => $this->vendor->id]);
 
-        $this->actingAs($this->admin)->delete(route('admin.products.destroy', $product->id));
+        $this->actingAsVerifiedStaff($this->admin)->delete(route('admin.products.destroy', $product->id));
 
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'is_active' => false]);
     }
 }

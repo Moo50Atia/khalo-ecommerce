@@ -4,6 +4,7 @@ use App\Http\Controllers\all_pages\BlogController;
 use App\Http\Controllers\all_pages\IndexController;
 use App\Http\Controllers\all_pages\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\EnsureMfaVerified;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -33,8 +34,8 @@ Route::view('/about', 'about')->name('about');
 Route::view('/contact', 'contact')->name('contact');
 Route::view('/faq', 'faq')->name('faq');
 
-Route::middleware(['auth', 'role:admin', 'check_blog'])->resource('/blogs', BlogController::class)
-    ->withoutMiddlewareFor(['index', 'show'], ['auth', 'role:admin', 'check_blog'])
+Route::middleware(['auth', 'role:admin', EnsureMfaVerified::class, 'check_blog'])->resource('/blogs', BlogController::class)
+    ->withoutMiddlewareFor(['index', 'show'], ['auth', 'role:admin', EnsureMfaVerified::class, 'check_blog'])
     ->withoutMiddlewareFor(['store', 'create'], ['check_blog']);
 
 // Blog rating route

@@ -15,5 +15,6 @@ return [
     'inventory' => [
         'adjustment_reason_required' => 'يجب توضيح سبب تعديل المخزون.',
         'stock_updated' => 'تم تحديث المخزون وتسجيل الحركة بنجاح.',
+        'adjustment_quantity_out_of_range' => 'كمية تعديل المخزون خارج النطاق المسموح.',
     ],
 ];

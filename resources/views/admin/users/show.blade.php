@@ -18,6 +18,19 @@
       @endforeach
     </div>
 
+    @if($user->role !== 'superadmin')
+      <div class="mt-6 flex flex-wrap gap-4">
+        <a class="underline" href="{{ route('admin.users.edit', $user) }}">Edit user</a>
+        @if($user->id !== auth()->id())
+          <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Delete this account?')">
+            @csrf
+            @method('DELETE')
+            <button class="text-red-700 underline" type="submit">Delete user</button>
+          </form>
+        @endif
+      </div>
+    @endif
+
     <div class="mt-6">
       <h3 class="font-semibold text-gray-800 mb-2">Avatar</h3>
       @php $avatar = $user->images()->where('type','avatar')->first(); @endphp

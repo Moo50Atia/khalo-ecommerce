@@ -81,7 +81,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="stat-label">إجمالي الإيرادات</p>
-                        <p class="stat-number">${{ number_format($totalRevenue ?? 0, 2) }}</p>
+                        <p class="stat-number">{{ number_format($totalRevenue ?? 0, 2) }} EGP</p>
                         <p class="stat-change positive">+{{ $revenueGrowth ?? 0 }}% هذا الشهر</p>
                     </div>
                     <div class="text-yellow-500">
@@ -95,21 +95,18 @@
 
         <!-- Charts and Analytics -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Orders Chart -->
-            <div class="chart-container">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">إحصائيات الطلبات</h3>
-                <div class="relative" style="height: 300px;">
-                    <canvas id="ordersChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Revenue Chart -->
-            <div class="chart-container">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">الإيرادات الشهرية</h3>
-                <div class="relative" style="height: 300px;">
-                    <canvas id="revenueChart"></canvas>
-                </div>
-            </div>
+            @foreach([['إحصائيات الطلبات', $monthlyOrders, 'orders'], ['الإيرادات الشهرية', $monthlyRevenue, 'revenue']] as [$heading, $series, $field])
+                <section class="chart-container">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ $heading }}</h3>
+                    <ul class="space-y-2">
+                        @forelse($series as $entry)
+                            <li class="flex justify-between gap-4"><span>{{ $entry['month'] }}</span><strong>{{ number_format($entry[$field], $field === 'revenue' ? 2 : 0) }} {{ $field === 'revenue' ? 'ج.م' : '' }}</strong></li>
+                        @empty
+                            <li>لا توجد بيانات</li>
+                        @endforelse
+                    </ul>
+                </section>
+            @endforeach
         </div>
 
         <!-- Additional Statistics -->
@@ -230,12 +227,12 @@
                             <p class="text-sm text-gray-600">{{ $order->user->name ?? 'Unknown User' }}</p>
                         </div>
                         <div class="text-right">
-                            <p class="font-medium text-gray-800">${{ number_format($order->grand_total ?? 0, 2) }}</p>
+                            <p class="font-medium text-gray-800">{{ number_format($order->grand_total ?? 0, 2) }} EGP</p>
+                            @php($displayStatus = $order->lifecycle_status ?? $order->status)
                             <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
-                                {{ $order->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
-                                   ($order->status === 'processing' ? 'bg-blue-100 text-blue-800' : 
-                                   ($order->status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800')) }}">
-                                {{ ucfirst($order->status ?? 'Unknown') }}
+                                {{ in_array($displayStatus, ['pending', 'awaiting_approval']) ? 'bg-yellow-100 text-yellow-800' :
+                                   ($displayStatus === 'delivered' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800') }}">
+                                {{ ucfirst($displayStatus ?? 'Unknown') }}
                             </span>
                         </div>
                     </div>
@@ -264,7 +261,7 @@
                                  class="w-10 h-10 rounded object-cover">
                             <div>
                                 <p class="font-medium text-gray-800">{{ Str::limit($product->name ?? 'Unknown Product', 20) }}</p>
-                                <p class="text-sm text-gray-600">${{ number_format($product->price ?? 0, 2) }}</p>
+                                <p class="text-sm text-gray-600">{{ number_format($product->price ?? 0, 2) }} EGP</p>
                             </div>
                         </div>
                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
@@ -322,104 +319,4 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('script')
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-    // Auto-refresh dashboard every 5 minutes
-    setInterval(function() {
-        location.reload();
-    }, 300000);
-
-    // Add click animations to quick actions
-    document.querySelectorAll('.quick-action').forEach(action => {
-        action.addEventListener('click', function() {
-            this.style.transform = 'scale(0.95)';
-            setTimeout(() => {
-                this.style.transform = 'scale(1)';
-            }, 150);
-        });
-    });
-
-    // Chart.js Charts
-    document.addEventListener('DOMContentLoaded', function() {
-        // Orders Chart
-        const ordersCtx = document.getElementById('ordersChart');
-        if (ordersCtx) {
-            new Chart(ordersCtx, {
-                type: 'line',
-                data: {
-                    labels: {!! json_encode($monthlyOrders->pluck('month')) !!},
-                    datasets: [{
-                        label: 'عدد الطلبات',
-                        data: {!! json_encode($monthlyOrders->pluck('orders')) !!},
-                        borderColor: 'rgb(59, 130, 246)',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    aspectRatio: 2,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Revenue Chart
-        const revenueCtx = document.getElementById('revenueChart');
-        if (revenueCtx) {
-            new Chart(revenueCtx, {
-                type: 'bar',
-                data: {
-                    labels: {!! json_encode($monthlyRevenue->pluck('month')) !!},
-                    datasets: [{
-                        label: 'الإيرادات ($)',
-                        data: {!! json_encode($monthlyRevenue->pluck('revenue')) !!},
-                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
-                        borderColor: 'rgb(34, 197, 94)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    aspectRatio: 2,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '$' + value.toLocaleString();
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-    });
-</script>
 @endsection

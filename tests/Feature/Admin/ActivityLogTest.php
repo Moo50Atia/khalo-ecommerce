@@ -22,8 +22,9 @@ class ActivityLogTest extends TestCase
         $this->admin = User::factory()->create(['role' => 'admin']);
     }
 
-    public function test_admin_can_view_activity_logs()
+    public function test_owner_can_view_activity_logs()
     {
+        $owner = User::factory()->create(['role' => 'superadmin']);
         ActivityLog::create([
             'log_type' => 'user',
             'event' => 'Logged in',
@@ -34,7 +35,7 @@ class ActivityLogTest extends TestCase
             'ip_address' => '127.0.0.1',
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.activity-logs.index'));
+        $response = $this->actingAsVerifiedStaff($owner)->get(route('admin.activity-logs.index'));
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.activity-logs.index');
@@ -56,7 +57,7 @@ class ActivityLogTest extends TestCase
             'created_by' => $this->admin->id,
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.inventory.index'));
+        $response = $this->actingAsVerifiedStaff($this->admin)->get(route('admin.inventory.index'));
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.inventory.index');

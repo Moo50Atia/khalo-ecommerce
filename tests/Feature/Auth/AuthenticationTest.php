@@ -46,3 +46,21 @@ test('inactive accounts cannot sign in', function (string $status) {
         ->assertSessionHasErrors('email');
     $this->assertGuest();
 })->with(['suspended', 'banned']);
+
+test('staff sign in through the dashboard and are directed to MFA setup', function (string $role) {
+    $user = User::factory()->create(['role' => $role, 'mfa_enabled' => false]);
+
+    $this->withSession(['url.intended' => '/user/cart'])
+        ->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('admin.dashboard'));
+
+    $this->get(route('admin.dashboard'))->assertRedirect(route('admin.mfa.setup'));
+})->with(['admin', 'superadmin']);
+
+test('customer sign in retains the intended destination', function () {
+    $user = User::factory()->create(['role' => 'user']);
+
+    $this->withSession(['url.intended' => '/user/cart'])
+        ->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect('/user/cart');
+});

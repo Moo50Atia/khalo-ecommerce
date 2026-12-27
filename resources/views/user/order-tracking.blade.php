@@ -27,6 +27,7 @@
 @endsection
 
 @section('content')
+@php($effectiveStatus = $order->lifecycle_status ?? $order->status)
 <div class="container mx-auto px-4 py-12">
     <div class="max-w-3xl mx-auto">
         <div class="flex items-center justify-between mb-12">
@@ -35,7 +36,7 @@
                 <p class="text-gray-600 mt-2">رقم الطلب: #{{ $order->order_number }}</p>
             </div>
             <span class="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg font-bold">
-                {{ strtoupper($order->status) }}
+                {{ __('orders.statuses.'.$effectiveStatus) }}
             </span>
         </div>
 
@@ -47,8 +48,8 @@
                 <div class="relative flex items-start gap-6 step-active">
                     <div class="step-dot mt-2"></div>
                     <div class="flex-1 pb-4">
-                        <h3 class="text-lg font-bold text-gray-900">{{ $order->status === 'processing' ? 'قيد التجهيز' : 'تم استلام الطلب' }}</h3>
-                        <p class="text-gray-600">حالة طلبك الحالية: {{ $order->status }}</p>
+                        <h3 class="text-lg font-bold text-gray-900">{{ __('orders.statuses.'.$effectiveStatus) }}</h3>
+                        <p class="text-gray-600">حالة طلبك الحالية: {{ __('orders.statuses.'.$effectiveStatus) }}</p>
                         <p class="text-sm text-gray-400 mt-2">{{ $order->updated_at?->format('Y-m-d H:i') }}</p>
                     </div>
                 </div>
@@ -59,11 +60,7 @@
                     <div class="flex-1 pb-4 border-b border-gray-50">
                         <div class="flex justify-between items-start mb-1">
                             <h3 class="text-lg font-bold text-gray-900">
-                                {{ $history->to_status === 'pending' ? 'تم استلام الطلب' : 
-                                   ($history->to_status === 'processing' ? 'قيد التجهيز' : 
-                                   ($history->to_status === 'shipped' ? 'جاري التوصيل' : 
-                                   ($history->to_status === 'delivered' ? 'تم التوصيل بنجاح' :
-                                   ($history->to_status === 'canceled' ? 'تم إلغاء الطلب' : 'تحديث الحالة')))) }}
+                                {{ __('orders.statuses.'.$history->to_status) }}
                             </h3>
                             <span class="text-sm text-gray-400 font-medium">{{ $history->created_at->format('Y-m-d H:i') }}</span>
                         </div>

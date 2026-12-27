@@ -20,6 +20,12 @@
             <div class="p-3 rounded bg-green-50 text-green-800 border border-green-200">{{ session('success') }}</div>
         @endif
 
+        @if($errors->any())
+            <ul role="alert" class="rounded border border-red-300 bg-red-50 p-3 text-red-800">
+                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+            </ul>
+        @endif
+
         <form method="POST" action="{{ route('admin.owner.settings.update') }}" class="bg-white rounded-xl shadow p-6 space-y-4">
             @csrf
             @method('PUT')
@@ -36,11 +42,11 @@
 
             @foreach($defaults as $idx => $item)
                 <div class="space-y-1">
-                    <label class="block text-sm font-medium">{{ $item['label'] }}</label>
+                    <label for="setting-{{ $idx }}" class="block text-sm font-medium">{{ $item['label'] }}</label>
                     <input type="hidden" name="settings[{{ $idx }}][key]" value="{{ $item['key'] }}">
                     <input type="hidden" name="settings[{{ $idx }}][group]" value="{{ $item['group'] }}">
-                    <input type="text" name="settings[{{ $idx }}][value]"
-                           value="{{ $byKey->get($item['key'])?->value ?? ($item['key'] === 'currency' ? 'EGP' : '') }}"
+                    <input id="setting-{{ $idx }}" type="text" name="settings[{{ $idx }}][value]"
+                           value="{{ old('settings.'.$idx.'.value', $byKey->get($item['key'])?->value ?? ($item['key'] === 'currency' ? 'EGP' : '')) }}"
                            class="w-full border rounded-lg px-3 py-2">
                 </div>
             @endforeach

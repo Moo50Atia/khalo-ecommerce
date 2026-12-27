@@ -43,7 +43,9 @@
                         </td>
                         <td class="px-6 py-4">
                             @if($log->properties)
-                            <button onclick="showDetails('{{ $log->id }}')" class="text-indigo-600 hover:text-indigo-800 text-sm font-bold">عرض الـ JSON</button>
+                            <details><summary class="cursor-pointer text-indigo-600 text-sm font-bold">عرض التفاصيل</summary>
+                                <pre class="max-w-sm overflow-auto whitespace-pre-wrap text-xs">{{ json_encode($log->properties, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+                            </details>
                             @else
                             <span class="text-gray-400 text-xs">لا توجد قيم</span>
                             @endif

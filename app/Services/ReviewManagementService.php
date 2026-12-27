@@ -83,8 +83,14 @@ class ReviewManagementService
      */
     public function deleteBlogReview(BlogReview $review): array
     {
-        // Check if user is admin or the review owner
-        if (Auth::user()->role !== 'admin' && Auth::user()->id !== $review->user_id) {
+        $user = Auth::user();
+        $ownsReview = $user && $user->id === $review->user_id;
+        $staffVerified = $user && $user->isAccountActive()
+            && in_array($user->role, ['admin', 'superadmin'], true)
+            && $user->mfa_enabled
+            && (int) request()->session()->get('mfa_verified_for_user_id') === (int) $user->id;
+
+        if (! $ownsReview && ! $staffVerified) {
             return [
                 'success' => false,
                 'message' => 'غير مصرح لك بحذف هذا التقييم',

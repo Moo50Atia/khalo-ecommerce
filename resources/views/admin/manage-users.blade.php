@@ -30,12 +30,16 @@
             <h1 class="text-3xl font-bold text-gray-900">إدارة المستخدمين</h1>
             <p class="text-gray-600">التحكم في حسابات المستخدمين، الأدوار، والصلاحيات</p>
         </div>
+        @if(auth()->user()->role === 'admin' && auth()->user()->addresses->pluck('city')->filter()->isNotEmpty())
+            <p class="text-sm text-gray-600">اطلب من مالك المتجر إنشاء الحساب حتى يتم تحديد نطاقه.</p>
+        @else
         <a href="{{ route('admin.users.create') }}" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
             إضافة مستخدم جديد
         </a>
+        @endif
     </div>
 
     <!-- Statistics Grid -->
@@ -109,7 +113,11 @@
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <img src="{{ $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name='.urlencode($user->name) }}" class="w-10 h-10 rounded-full object-cover">
+                            @if($user->avatar)
+                                <img src="{{ asset('storage/' . $user->avatar) }}" alt="" class="w-10 h-10 rounded-full object-cover">
+                            @else
+                                <span aria-hidden="true" class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">{{ mb_substr($user->name, 0, 1) }}</span>
+                            @endif
                             <div>
                                 <div class="font-bold text-gray-900">{{ $user->name }}</div>
                                 <div class="text-xs text-gray-400">{{ $user->email }}</div>

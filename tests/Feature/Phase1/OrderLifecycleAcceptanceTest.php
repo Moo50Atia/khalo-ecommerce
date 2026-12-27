@@ -195,7 +195,7 @@ test('TC-08: admin cancels order during preparation and restores stock', functio
 
     app(ApproveOrderAction::class)->execute($order->id, $admin->id);
 
-    $this->actingAs($admin)
+    $this->actingAsVerifiedStaff($admin)
         ->post(route('admin.orders.cancel', $order->id), ['reason' => 'Out of stock'])
         ->assertRedirect(route('admin.orders.show', $order->id));
 
@@ -210,7 +210,7 @@ test('TC-09: admin rejects awaiting_approval order with reason and restores stoc
     [$product, $variant] = makeCatalogItem(stock: 5);
     $order = submitRealCartCheckout($customer, $product, $variant, qty: 3);
 
-    $this->actingAs($admin)
+    $this->actingAsVerifiedStaff($admin)
         ->post(route('admin.orders.reject', $order->id), ['reason' => 'Unable to verify phone'])
         ->assertRedirect(route('admin.orders.show', $order->id));
 
@@ -379,8 +379,8 @@ test('TC-19: suspended account is logged out and blocked', function () {
 test('TC-21: regular admin is denied owner-only endpoints', function () {
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
 
-    $this->actingAs($admin)->getJson(route('admin.owner.staff.index'))->assertForbidden();
-    $this->actingAs($admin)->putJson(route('admin.owner.settings.update'), ['settings' => []])->assertForbidden();
+    $this->actingAsVerifiedStaff($admin)->getJson(route('admin.owner.staff.index'))->assertForbidden();
+    $this->actingAsVerifiedStaff($admin)->putJson(route('admin.owner.settings.update'), ['settings' => []])->assertForbidden();
 });
 
 test('TC-22: submitted order deletion is denied for admins and owners', function () {
@@ -391,8 +391,8 @@ test('TC-22: submitted order deletion is denied for admins and owners', function
     [$product, $variant] = makeCatalogItem(stock: 5);
     $order = submitRealCartCheckout($customer, $product, $variant, qty: 1);
 
-    $this->actingAs($admin)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
-    $this->actingAs($owner)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
+    $this->actingAsVerifiedStaff($admin)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
+    $this->actingAsVerifiedStaff($owner)->delete(route('admin.orders.destroy', $order->id))->assertForbidden();
     expect(Order::query()->whereKey($order->id)->exists())->toBeTrue();
 });
 

@@ -43,9 +43,9 @@ class OrderController extends Controller
 
         $statistics = $this->orderRepository->getAdminStatistics($user);
 
-        $statuses = $this->orderRepository->getStatusesForAdmin($user);
+        $statuses = collect(OrderStatus::cases())->mapWithKeys(fn ($status) => [$status->value => $status->label()]);
         $paymentMethods = $this->orderRepository->getPaymentMethodsForAdmin($user);
-        $paymentStatuses = $this->orderRepository->getPaymentStatusesForAdmin($user);
+        $paymentStatuses = ['unpaid' => 'غير مدفوع', 'paid' => 'مدفوع', 'failed' => 'فشل الدفع'];
 
         return view('admin.manage-orders', compact(
             'orders',

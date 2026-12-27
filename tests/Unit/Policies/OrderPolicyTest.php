@@ -5,10 +5,13 @@ namespace Tests\Unit\Policies;
 use App\Models\Order;
 use App\Models\User;
 use App\Policies\OrderPolicy;
-use PHPUnit\Framework\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class OrderPolicyTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected OrderPolicy $policy;
 
     protected function setUp(): void
@@ -19,24 +22,26 @@ class OrderPolicyTest extends TestCase
 
     public function test_view_any_returns_true(): void
     {
-        $this->assertTrue($this->policy->viewAny(new User));
+        $this->assertTrue($this->policy->viewAny((new User)->forceFill(['role' => 'user', 'status' => 'active'])));
     }
 
     public function test_view_returns_true_for_admin(): void
     {
-        $this->assertTrue($this->policy->view(new User(['role' => 'admin']), new Order));
+        $admin = User::factory()->create(['role' => 'admin']);
+        $order = Order::factory()->create();
+        $this->assertTrue($this->policy->view($admin, $order));
     }
 
     public function test_view_returns_true_for_order_owner(): void
     {
-        $user = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $user = (new User)->forceFill(['role' => 'user', 'status' => 'active', 'id' => 1]);
         $order = (new Order)->forceFill(['user_id' => 1]);
         $this->assertTrue($this->policy->view($user, $order));
     }
 
     public function test_view_returns_false_for_another_user(): void
     {
-        $user = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $user = (new User)->forceFill(['role' => 'user', 'status' => 'active', 'id' => 1]);
         $order = (new Order)->forceFill(['user_id' => 2]);
         $this->assertFalse($this->policy->view($user, $order));
     }
@@ -49,14 +54,14 @@ class OrderPolicyTest extends TestCase
         $this->assertFalse($this->policy->view($user, $order));
     }
 
-    public function test_update_returns_true_for_admin(): void
+    public function test_update_denies_direct_admin_mutation(): void
     {
-        $this->assertTrue($this->policy->update((new User)->forceFill(['role' => 'admin']), new Order));
+        $this->assertFalse($this->policy->update((new User)->forceFill(['role' => 'admin', 'status' => 'active']), new Order));
     }
 
     public function test_customer_can_update_only_own_pending_order(): void
     {
-        $customer = (new User)->forceFill(['role' => 'user', 'id' => 1]);
+        $customer = (new User)->forceFill(['role' => 'user', 'status' => 'active', 'id' => 1]);
         $this->assertTrue($this->policy->update($customer, (new Order)->forceFill(['user_id' => 1, 'status' => 'pending'])));
         $this->assertFalse($this->policy->update($customer, (new Order)->forceFill(['user_id' => 1, 'status' => 'processing'])));
         $this->assertFalse($this->policy->update($customer, (new Order)->forceFill(['user_id' => 2, 'status' => 'pending'])));

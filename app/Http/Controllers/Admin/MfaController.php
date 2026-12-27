@@ -21,6 +21,9 @@ class MfaController extends Controller
     public function showSetup(Request $request)
     {
         $user = Auth::user();
+        if ($user->mfa_enabled && (int) $request->session()->get('mfa_verified_for_user_id') !== (int) $user->id) {
+            return redirect()->route('admin.mfa.challenge');
+        }
         $secret = $request->session()->get('mfa_pending_secret');
 
         if (! $user->mfa_enabled && ! $secret) {
@@ -46,6 +49,7 @@ class MfaController extends Controller
         ]);
 
         $user = Auth::user();
+        abort_if($user->mfa_enabled, 403);
         $secret = (string) $request->session()->get('mfa_pending_secret', '');
 
         if ($secret === '' || ! $this->mfa->verifyCode($secret, $request->string('code')->toString())) {
@@ -72,6 +76,10 @@ class MfaController extends Controller
 
     public function showChallenge()
     {
+        if (! Auth::user()->mfa_enabled) {
+            return redirect()->route('admin.mfa.setup');
+        }
+
         return view('admin.mfa.challenge');
     }
 
@@ -82,6 +90,7 @@ class MfaController extends Controller
         ]);
 
         $user = Auth::user();
+        abort_unless($user->mfa_enabled, 403);
         $rateKey = 'mfa-verify:'.$user->id;
 
         if (RateLimiter::tooManyAttempts($rateKey, 5)) {

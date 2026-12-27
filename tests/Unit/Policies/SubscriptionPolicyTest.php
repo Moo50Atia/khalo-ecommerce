@@ -19,10 +19,10 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_view_any_returns_true_for_admin()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
         $user->role = 'user';
 
         $this->assertTrue($this->policy->viewAny($admin));
@@ -31,14 +31,14 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_view_returns_true_for_admin_or_owner()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $owner = new User;
+        $owner = (new User)->forceFill(['status' => 'active']);
         $owner->role = 'user';
         $owner->id = 1;
 
-        $other = new User;
+        $other = (new User)->forceFill(['status' => 'active']);
         $other->role = 'user';
         $other->id = 2;
 
@@ -50,18 +50,19 @@ class SubscriptionPolicyTest extends TestCase
         $this->assertFalse($this->policy->view($other, $subscription));
     }
 
-    public function test_create_returns_true_for_everyone()
+    public function test_create_returns_true_for_active_customer()
     {
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
+        $user->role = 'user';
         $this->assertTrue($this->policy->create($user));
     }
 
     public function test_update_returns_true_only_for_admin()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
         $user->role = 'user';
 
         $subscription = new Subscription;
@@ -72,10 +73,10 @@ class SubscriptionPolicyTest extends TestCase
 
     public function test_delete_returns_true_only_for_admin()
     {
-        $admin = new User;
+        $admin = (new User)->forceFill(['status' => 'active']);
         $admin->role = 'admin';
 
-        $user = new User;
+        $user = (new User)->forceFill(['status' => 'active']);
         $user->role = 'user';
 
         $subscription = new Subscription;

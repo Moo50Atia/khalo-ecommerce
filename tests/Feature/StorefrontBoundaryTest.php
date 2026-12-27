@@ -44,7 +44,7 @@ test('staff cannot change their own authorization city via profile', function ()
 });
 
 test('staff can open category and coupon forms and see stored values', function () {
-    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    $this->actingAsVerifiedStaff(User::factory()->create(['role' => 'admin']));
     $category = Category::factory()->create();
     $coupon = Coupon::factory()->create();
     foreach (['categories' => [$category, 'name'], 'coupons' => [$coupon, 'code']] as $resource => [$model, $field]) {
@@ -69,8 +69,10 @@ test('customer and order records respect staff city on direct URLs', function ()
 
 test('staff detail and edit pages render stored data without password hashes', function () {
     $admin = User::factory()->create(['role' => 'admin']);
-    $this->actingAs($admin);
-    $this->get(route('admin.users.show', $admin))->assertOk()->assertDontSee($admin->password, false);
+    $this->actingAsVerifiedStaff($admin);
+    $customer = User::factory()->create(['role' => 'user']);
+    $this->get(route('admin.users.show', $customer))->assertOk()->assertDontSee($customer->password, false);
+    $this->get(route('admin.users.show', $admin))->assertForbidden();
     $product = Product::factory()->create();
     $blog = Blog::factory()->create(['author_id' => $admin->id]);
     foreach (['products' => [$product, 'name'], 'blogs' => [$blog, 'title']] as $resource => [$model, $field]) {

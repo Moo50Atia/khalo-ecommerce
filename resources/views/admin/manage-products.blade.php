@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('style')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 <style>
     .product-card {
         transition: all 0.3s ease;
@@ -35,18 +34,17 @@
             <p class="text-gray-600">عرض وإدارة جميع المنتجات المتاحة في المتجر</p>
         </div>
         <div class="flex gap-2">
+            @if(auth()->user()->role === 'admin' && auth()->user()->addresses->pluck('city')->filter()->isNotEmpty())
+                <p class="text-sm text-gray-600">اطلب من مالك المتجر إنشاء منتج حتى يتم تحديد نطاقه.</p>
+            @else
             <a href="{{ route('admin.products.create') }}" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4"></path>
                 </svg>
                 إضافة منتج جديد
             </a>
-            <button onclick="exportProducts()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                تصدير
-            </button>
+            @endif
+
         </div>
     </div>
 
@@ -67,7 +65,7 @@
         </div>
         <div class="stats-card border-l-yellow-500">
             <p class="text-sm font-medium text-gray-500">متوسط السعر</p>
-            <p class="text-2xl font-bold text-gray-900">${{ number_format($statistics['avg_price'] ?? 0, 2) }}</p>
+            <p class="text-2xl font-bold text-gray-900">{{ number_format($statistics['avg_price'] ?? 0, 2) }} ج.م</p>
         </div>
     </div>
     @endif
@@ -96,6 +94,7 @@
                     <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>غير نشط</option>
                 </select>
             </div>
+            <button type="submit" class="rounded bg-indigo-700 px-4 py-2 text-white">تصفية</button>
         </form>
     </div>
 
@@ -125,7 +124,7 @@
                         </div>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">{{ $product->category->name ?? 'N/A' }}</td>
-                    <td class="px-6 py-4 font-bold text-gray-900">${{ number_format($product->price, 2) }}</td>
+                    <td class="px-6 py-4 font-bold text-gray-900">{{ number_format($product->price, 2) }} ج.م</td>
                     <td class="px-6 py-4 text-sm">
                         <span class="{{ $product->total_stock <= 5 ? 'text-red-600 font-bold' : 'text-gray-600' }}">
                             {{ $product->total_stock }} وحدة
@@ -165,20 +164,4 @@
         {{ $products->links() }}
     </div>
 </div>
-@endsection
-
-@section('script')
-<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const selects = document.querySelectorAll('select');
-        selects.forEach(select => {
-            select.addEventListener('change', () => select.closest('form').submit());
-        });
-    });
-
-    function exportProducts() {
-        alert('جاري تجهيز البيانات للتصدير...');
-    }
-</script>
 @endsection

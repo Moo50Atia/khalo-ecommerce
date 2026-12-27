@@ -12,16 +12,16 @@ class CartPolicy
 
     public function view(User $user, Cart $cart): bool
     {
-        return $user->id === $cart->user_id;
+        return $user->isAccountActive() && $user->role === 'user' && $user->id === $cart->user_id;
     }
 
     public function update(User $user, Cart $cart): bool
     {
-        return $user->id === $cart->user_id;
+        return $this->view($user, $cart);
     }
 
     public function delete(User $user, Cart $cart): bool
     {
-        return $user->id === $cart->user_id;
+        return $this->view($user, $cart);
     }
 }
