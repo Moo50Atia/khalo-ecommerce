@@ -3,9 +3,13 @@
 namespace App\Services;
 
 use App\Models\Image;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class ImageUploadService
 {
@@ -14,14 +18,14 @@ class ImageUploadService
      */
     public function uploadSingleImage(UploadedFile $file, Model $model, string $type = 'default', string $disk = 'public'): Image
     {
-        $path = $file->store($this->getStoragePath($type), $disk);
+        $path = $this->storeFile($file, $type, $disk);
 
-        return Image::create([
-            'url' => $path,
-            'type' => $type,
-            'imageable_type' => get_class($model),
-            'imageable_id' => $model->id,
-        ]);
+        try {
+            return $this->createRecord($path, $model, $type);
+        } catch (Throwable $exception) {
+            Storage::disk($disk)->delete($path);
+            throw $exception;
+        }
     }
 
     /**
@@ -43,13 +47,79 @@ class ImageUploadService
      */
     public function updateOrCreateImage(UploadedFile $file, Model $model, string $type = 'default', string $disk = 'public'): Image
     {
-        // Delete old image if exists
-        $existingImage = $model->images()->where('type', $type)->first();
-        if ($existingImage) {
-            $this->deleteImage($existingImage, $disk);
+        // Store the new file first. A failed upload leaves the current image intact.
+        $path = $this->storeFile($file, $type, $disk);
+
+        try {
+            $image = DB::transaction(function () use ($model, $type, $disk, $path) {
+                // Serialize replacements for the same owner, including when no image exists yet.
+                $model->newQuery()->whereKey($model->getKey())->lockForUpdate()->firstOrFail();
+                $existing = Image::query()
+                    ->where('imageable_type', $model->getMorphClass())
+                    ->where('imageable_id', $model->getKey())
+                    ->where('type', $type)
+                    ->lockForUpdate()
+                    ->get();
+                $replacement = $this->createRecord($path, $model, $type);
+                $oldPaths = $existing->pluck('url')->unique()->all();
+                foreach ($existing as $oldImage) {
+                    $oldImage->delete();
+                }
+
+                DB::afterCommit(function () use ($oldPaths, $disk) {
+                    foreach ($oldPaths as $oldPath) {
+                        $this->deleteUnreferencedFile($oldPath, $disk);
+                    }
+                });
+
+                return $replacement;
+            });
+        } catch (Throwable $exception) {
+            $this->deleteUnreferencedFile($path, $disk);
+            throw $exception;
         }
 
-        return $this->uploadSingleImage($file, $model, $type, $disk);
+        $model->unsetRelation('image');
+        $model->unsetRelation('images');
+        if ($model instanceof Product) {
+            DB::afterCommit(static fn () => DashboardService::clearCache());
+        }
+
+        return $image;
+    }
+
+    private function storeFile(UploadedFile $file, string $type, string $disk): string
+    {
+        $path = $file->store($this->getStoragePath($type), $disk);
+        if ($path === false) {
+            throw new RuntimeException('Unable to store image.');
+        }
+
+        return $path;
+    }
+
+    private function createRecord(string $path, Model $model, string $type): Image
+    {
+        return Image::query()->create([
+            'url' => $path,
+            'type' => $type,
+            'imageable_type' => $model->getMorphClass(),
+            'imageable_id' => $model->getKey(),
+        ]);
+    }
+
+    private function deleteUnreferencedFile(string $path, string $disk): void
+    {
+        // Legacy records may share a file with a gallery or another model.
+        // Keep the file if any image record still references it.
+        try {
+            if ($path !== '' && ! str_contains($path, '..') && ! str_starts_with($path, '/')
+                && ! Image::query()->where('url', $path)->exists()) {
+                Storage::disk($disk)->delete($path);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     /**

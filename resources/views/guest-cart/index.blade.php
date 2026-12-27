@@ -60,3 +60,11 @@
         @endif
     </div>
 @endsection
+
+@section('script')
+    <script>
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) window.location.reload();
+        });
+    </script>
+@endsection

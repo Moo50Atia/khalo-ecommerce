@@ -90,7 +90,9 @@ class Product extends Model
 
     public function image(): MorphOne
     {
-        return $this->morphOne(Image::class, 'imageable')->where('type', 'card');
+        return $this->morphOne(Image::class, 'imageable')
+            ->ofMany(['id' => 'max'], static fn ($query) => $query->where('type', 'card'))
+            ->where('type', 'card');
     }
 
     public function images(): MorphMany

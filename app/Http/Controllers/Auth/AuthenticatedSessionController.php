@@ -58,6 +58,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('user.checkout', $mergedCart->id);
         }
 
+        if ($mergedCart && ! $intended) {
+            return redirect()->route('user.cart')->with('success', 'تم دمج سلة الزائر مع سلتك.');
+        }
+
         return redirect()->intended(route('index', absolute: false));
     }
 
