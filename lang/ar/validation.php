@@ -37,6 +37,7 @@ return [
         'password' => 'كلمة المرور',
         'password_confirmation' => 'تأكيد كلمة المرور',
         'address' => 'العنوان',
+        'shipping_address' => 'عنوان الشحن',
         'street' => 'الشارع',
         'city' => 'المدينة',
         'state' => 'المحافظة',

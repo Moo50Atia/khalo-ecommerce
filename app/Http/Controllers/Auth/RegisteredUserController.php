@@ -39,6 +39,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'phone' => $request->input('phone'),
             'role' => 'user',
+            'status' => 'active',
         ]);
 
         event(new Registered($user));
@@ -64,6 +65,10 @@ class RegisteredUserController extends Controller
             $request->session()->forget('url.intended');
 
             return redirect()->route('user.checkout', $mergedCart->id);
+        }
+
+        if ($mergedCart && ! $intended) {
+            return redirect()->route('user.cart')->with('success', 'تم حفظ منتجات سلة الزائر في سلتك.');
         }
 
         return redirect()->intended(route('index', absolute: false));

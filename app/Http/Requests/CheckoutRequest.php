@@ -69,6 +69,9 @@ class CheckoutRequest extends FormRequest
             'city.required' => 'المدينة أو الحي مطلوب.',
             'street.required' => 'اسم الشارع مطلوب.',
             'building_number.required' => 'رقم العمارة أو المبنى مطلوب.',
+            'shipping_address.required' => 'عنوان الشحن مطلوب.',
+            'shipping_address.string' => 'يرجى إدخال عنوان شحن نصي صحيح.',
+            'shipping_address.max' => 'يجب ألا يتجاوز عنوان الشحن :max حرفاً.',
         ];
     }
 }

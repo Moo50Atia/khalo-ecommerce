@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Cart\AddToCartAction;
 use App\Actions\Cart\MergeGuestCartAction;
 use App\Actions\Pricing\CalculateOrderTotalsAction;
 use App\Models\Cart;
@@ -10,13 +11,18 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class GuestCartController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $sessionItems = $request->session()->get('guest_cart.items', []);
+        if ($request->user()?->role === 'user' && $sessionItems === []) {
+            return redirect()->route('user.cart')->header('Cache-Control', 'no-store, private');
+        }
+
+        abort_if($request->user() && $request->user()->role !== 'user', 403);
         $items = [];
         $totalPiastres = 0;
 
@@ -53,13 +59,13 @@ class GuestCartController extends Controller
             $totalPiastres += $lineTotal;
         }
 
-        return view('guest-cart.index', [
+        return response()->view('guest-cart.index', [
             'items' => $items,
             'total' => CalculateOrderTotalsAction::fromPiastres($totalPiastres),
-        ]);
+        ])->header('Cache-Control', 'no-store, private');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AddToCartAction $addToCart): RedirectResponse
     {
         $data = $request->validate([
             'variant_id' => ['required', 'integer', 'min:1'],
@@ -68,6 +74,17 @@ class GuestCartController extends Controller
 
         $variant = ProductVariant::query()->with('product')->find((int) $data['variant_id']);
         $this->assertAvailable($variant, (int) $data['quantity']);
+
+        if ($request->user()) {
+            abort_unless($request->user()->role === 'user', 403);
+            $addToCart->execute((int) $request->user()->id, [
+                'product_id' => $variant->product_id,
+                'variant_id' => $variant->id,
+                'quantity' => (int) $data['quantity'],
+            ]);
+
+            return redirect()->route('user.cart')->with('success', 'أُضيف المنتج إلى سلة التسوق.');
+        }
 
         $items = $request->session()->get('guest_cart.items', []);
         $quantity = (int) ($items[$variant->id] ?? 0) + (int) $data['quantity'];
@@ -82,6 +99,10 @@ class GuestCartController extends Controller
 
     public function update(Request $request, int $variantId): RedirectResponse
     {
+        if ($request->user()?->role === 'user' && $request->session()->get('guest_cart.items', []) === []) {
+            return redirect()->route('user.cart');
+        }
+
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
@@ -100,6 +121,10 @@ class GuestCartController extends Controller
 
     public function destroy(Request $request, int $variantId): RedirectResponse
     {
+        if ($request->user()?->role === 'user' && $request->session()->get('guest_cart.items', []) === []) {
+            return redirect()->route('user.cart');
+        }
+
         $items = $request->session()->get('guest_cart.items', []);
         unset($items[$variantId]);
         $request->session()->put('guest_cart.items', $items);

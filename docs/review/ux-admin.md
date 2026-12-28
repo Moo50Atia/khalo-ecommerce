@@ -39,3 +39,9 @@ The final read-only Chromium pass opened 17 admin and owner pages at both 1440px
 
 - The admin browser pass checked rendered pages and a defined set of English control labels. It does not establish translation coverage for every possible dynamic record or validation message.
 - The email template was checked for Arabic status and bidi-safe EGP formatting; this UX pass did not send a new lifecycle email through Mailpit.
+
+## Product card replacement
+
+- The product card relationship selects the newest card by ID when legacy duplicates exist. Replacement stores the new file first, locks the product during the database change, removes prior card records, and deletes unreferenced old files after commit. Gallery and shared files remain referenced. The product image relations and dashboard cache are invalidated.
+- Focused tests passed with 3 tests and 12 assertions covering lazy and eager selection, replacement with a shared gallery file, cache invalidation, and record failure cleanup.
+- Chromium on the isolated audit stack uploaded and replaced a synthetic product image through the admin form. The new image loaded in admin detail, admin list and storefront detail. The old file was removed and no browser errors were observed. Three synthetic products remain from the diagnostic and final runs.
