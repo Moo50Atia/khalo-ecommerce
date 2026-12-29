@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" fill="none">
+  <defs>
+    <linearGradient id="wall" x1="95" y1="0" x2="645" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C5EEDF"/><stop offset="1" stop-color="#9AD8C8"/>
+    </linearGradient>
+    <linearGradient id="front" x1="224" y1="180" x2="417" y2="381" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#157C79"/><stop offset=".56" stop-color="#09646A"/><stop offset="1" stop-color="#004956"/>
+    </linearGradient>
+    <linearGradient id="side" x1="389" y1="209" x2="443" y2="368" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#09535B"/><stop offset="1" stop-color="#003844"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="464" y1="225" x2="611" y2="364" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9E8"/><stop offset="1" stop-color="#EAD9A8"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="142" y1="260" x2="222" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C86A42"/><stop offset=".22" stop-color="#F1A36B"/><stop offset=".58" stop-color="#F5AE78"/><stop offset="1" stop-color="#CB7049"/>
+    </linearGradient>
+    <linearGradient id="pedestal" x1="120" y1="348" x2="600" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7F2E7"/><stop offset="1" stop-color="#B0DDCE"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-100%" width="160%" height="300%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 1h5M1 0v5" stroke="#D0F1DF" stroke-opacity=".15" stroke-width=".55"/>
+    </pattern>
+    <clipPath id="bagClip"><path d="m232 184 164 12-13 168-159-11z"/></clipPath>
+  </defs>
+  <rect width="720" height="480" rx="32" fill="url(#wall)"/>
+  <path d="M0 307 720 258v222H0z" fill="#A6DCCB"/>
+  <path d="m0 308 720-49" stroke="#83C9B7" stroke-width="1.5"/>
+  <g stroke="#E6F9EF" stroke-opacity=".62" stroke-width="1.5">
+    <path d="M-35 235C73 96 171 32 304-22"/>
+    <path d="M-34 256C87 110 189 46 333-18"/>
+    <path d="M-27 276C101 125 210 61 364-14"/>
+    <path d="M-11 294C127 139 237 70 394-9"/>
+    <path d="M420-24c118 38 221 99 326 213"/>
+    <path d="M447-26c118 41 223 109 304 199"/>
+    <path d="M475-30c110 42 205 106 280 185"/>
+  </g>
+  <ellipse cx="371" cy="399" rx="280" ry="30" fill="#367F72" opacity=".27" filter="url(#shadow)"/>
+  <path d="m99 362 427-41 105 40-429 48z" fill="#E2F6E9"/>
+  <path d="m99 362 103 47v30l-103-48z" fill="#A2D3C2"/>
+  <path d="m202 409 429-48v30l-429 48z" fill="url(#pedestal)"/>
+  <path d="m202 409 429-48" stroke="#E8F9EF" stroke-width="2"/>
+  <ellipse cx="317" cy="357" rx="122" ry="13" fill="#315F57" opacity=".25" filter="url(#shadow)"/>
+  <ellipse cx="526" cy="361" rx="91" ry="11" fill="#315F57" opacity=".26" filter="url(#shadow)"/>
+  <ellipse cx="175" cy="365" rx="45" ry="8" fill="#315F57" opacity=".3" filter="url(#shadow)"/>
+  <!-- Canvas tote, with a folded side gusset and woven surface. -->
+  <path d="m232 184 164 12 35-17-162-11z" fill="#003E49"/>
+  <path d="M267 188c-1-51 8-82 37-83 32-1 44 34 47 89" stroke="#003E49" stroke-width="13" stroke-linecap="round"/>
+  <path d="M268 185c-1-51 8-81 36-82 31-1 44 33 47 88" stroke="#258784" stroke-width="5" stroke-linecap="round"/>
+  <path d="m396 196 35-17-10 166-38 19z" fill="url(#side)"/>
+  <path d="m232 184 164 12-13 168-159-11z" fill="url(#front)"/>
+  <g clip-path="url(#bagClip)"><rect x="219" y="180" width="184" height="191" fill="url(#weave)"/></g>
+  <path d="m234 190 158 12M227 345l153 12" stroke="#6BB6A6" stroke-opacity=".65" stroke-width="1.5"/>
+  <path d="M262 202c-2-43 5-74 34-77 30-3 45 28 48 83" stroke="#004956" stroke-width="13" stroke-linecap="round"/>
+  <path d="M262 201c-2-43 5-74 34-77 30-3 45 28 48 83" stroke="#32918A" stroke-width="5" stroke-linecap="round"/>
+  <path d="m273 269 46 4-2 35-46-4z" fill="#D8EAD4" opacity=".95"/>
+  <path d="m282 281 27 2m-28 5 22 2m-23 5 15 1" stroke="#4F8178" stroke-width="2" stroke-linecap="round"/>
+  <path d="m395 201-12 159 33-18" stroke="#2D8581" stroke-width="1.5" opacity=".8"/>
+  <!-- Terracotta bottle with a paper label. -->
+  <path d="M149 244c0-10 5-17 13-22l2-19h29l2 19c9 6 14 13 14 24l-2 107c0 10-56 12-59 2z" fill="url(#bottle)"/>
+  <ellipse cx="178" cy="204" rx="15" ry="4" fill="#B65F3D"/>
+  <path d="M162 187c0-5 31-6 33-1v17c-5 5-28 5-33 1z" fill="#154E52"/>
+  <ellipse cx="178.5" cy="187" rx="16.5" ry="4.4" fill="#387875"/>
+  <path d="M167 190v11m5-12v13m6-13v14m6-14v13m5-14v12" stroke="#86B5A8" stroke-opacity=".48"/>
+  <path d="M149 271c17 4 39 4 60-1l-1 48c-18 5-40 6-59 2z" fill="#F5E6C9"/>
+  <path d="m162 287 33-1m-31 7 26-1m-25 8 17-1" stroke="#A87155" stroke-width="2" stroke-linecap="round"/>
+  <path d="M154 245c0-7 3-13 8-17" stroke="#FFD0A0" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <!-- Folded linen on the left edge of the pedestal. -->
+  <path d="m465 306 110-31 45 32-116 36z" fill="#C8B880"/>
+  <path d="m465 305 39 32 116-32v16l-116 37-39-35z" fill="#D4C393"/>
+  <path d="m504 337 116-32v16l-116 37z" fill="#E0D1A0"/>
+  <path d="m466 292 110-32 44 31-116 35z" fill="url(#cream)"/>
+  <path d="m466 292 38 34 116-35v15l-116 36-38-33z" fill="#EDDFB3"/>
+  <path d="m504 326 116-35v15l-116 36z" fill="#E3D2A2"/>
+  <path d="m472 299 32 28 110-33m-107 39 108-33m-108 48 108-34" stroke="#BDAE7C" stroke-width="1.3" opacity=".75"/>
+  <path d="m489 291 88-25 25 18-91 28z" stroke="#CFC08E" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <path d="m528 273 18 13 26-8" stroke="#FDF6DB" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

@@ -13,6 +13,9 @@
                 <a class="button button-quiet" href="{{ route('blogs.index') }}">{{ __('storefront.nav.blog') }}</a>
             </div>
         </div>
+        <div class="store-hero-art" aria-hidden="true">
+            <img src="{{ asset('images/storefront-still-life.svg') }}" alt="" width="720" height="480" fetchpriority="high">
+        </div>
     </section>
 
     <section class="mt-12" aria-labelledby="featured-products-heading">
