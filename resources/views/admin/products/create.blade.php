@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.product_create'))
+
 @section('style')
 <style>
     .form-group {

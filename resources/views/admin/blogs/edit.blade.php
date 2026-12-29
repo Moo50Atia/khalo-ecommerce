@@ -1,4 +1,6 @@
 @extends('layouts.app')
+
+@section('title', __('admin.titles.blog_edit'))
 @section('content')
     <h1 class="text-2xl font-semibold">تعديل المقال</h1>
     <form class="my-6 grid max-w-xl gap-4" method="post" enctype="multipart/form-data" action="{{ route('admin.blogs.update', $blog) }}">

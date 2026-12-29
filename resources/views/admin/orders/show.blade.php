@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.order_details'))
+
 @section('content')
 @php
     $effectiveStatus = $order->lifecycle_status ?? $order->status;
@@ -16,8 +18,8 @@
 
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">طلب #{{ $order->order_number }}</h1>
-            <p class="text-gray-600">تاريخ الإرسال: {{ $order->created_at?->format('Y-m-d H:i') }}</p>
+            <h1 class="text-2xl font-bold">طلب <bdi dir="ltr">#{{ $order->order_number }}</bdi></h1>
+            <p class="text-gray-600">تاريخ الإرسال: <bdi dir="ltr">{{ $order->created_at?->format('d/m/Y H:i') }}</bdi></p>
         </div>
         <div class="flex gap-3">
             <a href="{{ route('admin.orders.index') }}" class="rounded border px-4 py-2">العودة للطلبات</a>
@@ -30,7 +32,7 @@
         <section class="rounded bg-white p-6 shadow">
             <h2 class="mb-3 text-lg font-semibold">بيانات العميل والحالة</h2>
             <p>{{ $order->user?->name ?? 'عميل غير معروف' }}</p>
-            <p class="text-gray-600">{{ $order->user?->email }}</p>
+            <p class="text-gray-600" dir="ltr">{{ $order->user?->email }}</p>
             <p class="mt-3">الحالة الحالية: <strong>{{ $statusLabel }}</strong></p>
             <p class="text-sm text-gray-600">الدفع: {{ $order->payment_method ?? 'مؤجل / لم يُحدد' }}</p>
         </section>
@@ -39,7 +41,7 @@
             <h2 class="mb-3 text-lg font-semibold">عنوان التوصيل</h2>
             <p>{{ is_array($order->shipping_address) ? ($order->shipping_address['address'] ?? '') : $order->shipping_address }}</p>
             @if(is_array($order->shipping_address) && !empty($order->shipping_address['phone']))
-                <p class="mt-2 text-sm text-gray-600">{{ $order->shipping_address['phone'] }}</p>
+                <p class="mt-2 text-sm text-gray-600"><bdi dir="ltr">{{ $order->shipping_address['phone'] }}</bdi></p>
             @endif
         </section>
     </div>
@@ -138,7 +140,7 @@
                         <td class="p-3">{{ $history->from_status ? __('orders.statuses.' . $history->from_status) : '—' }}</td>
                         <td class="p-3">{{ __('orders.statuses.' . $history->to_status) }}</td>
                         <td class="p-3">{{ $history->notes ?? '—' }}</td>
-                        <td class="p-3">{{ $history->created_at?->format('Y-m-d H:i') }}</td>
+                        <td class="p-3"><bdi dir="ltr">{{ $history->created_at?->format('d/m/Y H:i') }}</bdi></td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="p-6 text-center text-gray-500">لا يوجد سجل تغييرات بعد.</td></tr>

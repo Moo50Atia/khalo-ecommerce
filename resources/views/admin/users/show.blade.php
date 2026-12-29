@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.user_details'))
+
 @section('content')
 
 

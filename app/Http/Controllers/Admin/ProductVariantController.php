@@ -21,7 +21,7 @@ class ProductVariantController extends Controller
             $sku = trim((string) ($data['sku'] ?? ''));
             if ($sku === '') {
                 do {
-                    $sku = 'KHALO-'.$product->id.'-'.strtoupper(bin2hex(random_bytes(4)));
+                    $sku = 'SKU-'.$product->id.'-'.strtoupper(bin2hex(random_bytes(4)));
                 } while (ProductVariant::query()->where('sku', $sku)->exists());
             }
             $variant = $product->variants()->create([

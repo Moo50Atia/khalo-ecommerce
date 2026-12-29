@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.inventory'))
+
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <div class="flex justify-between items-center mb-8">
@@ -44,7 +46,7 @@
                         {{ $movement->createdByUser?->name ?? 'النظام' }}
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
-                        {{ $movement->created_at->format('Y-m-d H:i') }}
+                        <bdi dir="ltr">{{ $movement->created_at->format('d/m/Y H:i') }}</bdi>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-400">
                         {{ $movement->reason ?? '—' }}

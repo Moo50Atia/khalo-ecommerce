@@ -1,4 +1,6 @@
 @extends('layouts.app')
+
+@section('title', __('admin.titles.blog_details'))
 @section('content')
     <article class="space-y-5 rounded bg-white p-6">
         <x-image-fallback :src="$blog->image?->url" :alt="$blog->title" class="h-64 w-full rounded-xl" />

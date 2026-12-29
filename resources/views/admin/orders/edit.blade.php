@@ -1,7 +1,9 @@
 @extends('layouts.app')
+
+@section('title', __('admin.titles.order_notes'))
 @section('content')
 <div class="container mx-auto max-w-3xl px-4 py-8" dir="rtl">
-    <h1 class="mb-4 text-2xl font-bold">ملاحظات الطلب {{ $order->order_number }}</h1>
+    <h1 class="mb-4 text-2xl font-bold">ملاحظات الطلب <bdi dir="ltr">{{ $order->order_number }}</bdi></h1>
     <p class="mb-4">لتغيير حالة الطلب استخدم إجراءات دورة الحياة في صفحة التفاصيل.</p>
     <form action="{{ route('admin.orders.update', $order) }}" method="POST" class="space-y-4 rounded bg-white p-6 shadow">
         @csrf

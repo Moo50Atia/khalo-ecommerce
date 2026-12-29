@@ -24,7 +24,7 @@
                     <dl class="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
                         <div>
                             <dt class="text-xs font-semibold text-slate-500">{{ __('storefront.account.date') }}</dt>
-                            <dd class="mt-1 text-sm text-slate-800"><bdi dir="ltr">{{ $order->created_at?->format('d/m/Y') }}</bdi></dd>
+                            <dd class="mt-1 text-sm text-slate-800"><bdi dir="ltr">{{ $order->created_at?->format('d/m/Y H:i') }}</bdi></dd>
                         </div>
                         <div>
                             <dt class="text-xs font-semibold text-slate-500">{{ __('storefront.account.total') }}</dt>

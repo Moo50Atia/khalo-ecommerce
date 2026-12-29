@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', $product->name)
+
 @section('content')
     @php
         $imageUrl = $product->image?->url ? asset('storage/'.$product->image->url) : null;

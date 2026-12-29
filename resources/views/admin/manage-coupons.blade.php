@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.coupons'))
+
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <div class="flex justify-between items-center mb-8">
@@ -28,7 +30,7 @@
                 @forelse($coupons as $coupon)
                 <tr class="hover:bg-gray-50 transition-colors">
                     <td class="px-6 py-4">
-                        <span class="px-3 py-1 bg-indigo-50 text-indigo-700 font-mono font-bold rounded border border-indigo-100">
+                        <span class="px-3 py-1 bg-indigo-50 text-indigo-700 font-mono font-bold rounded border border-indigo-100" dir="ltr">
                             {{ $coupon->code }}
                         </span>
                     </td>
@@ -43,7 +45,7 @@
                         <bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($coupon->minimum_amount ?? 0) }}</bdi>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-500">
-                        {{ $coupon->expires_at ? $coupon->expires_at->format('Y-m-d') : 'دائم' }}
+                        @if($coupon->expires_at)<bdi dir="ltr">{{ $coupon->expires_at->format('d/m/Y') }}</bdi>@elseدائم@endif
                     </td>
                     <td class="px-6 py-4">
                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $coupon->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">

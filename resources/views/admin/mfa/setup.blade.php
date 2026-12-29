@@ -56,7 +56,7 @@
             </div>
         @else
             <div class="p-4 rounded bg-green-50 border border-green-200 text-green-900">
-                التحقق الثنائي مفعل على حسابك منذ {{ $user->mfa_confirmed_at?->format('Y-m-d H:i') }}.
+                التحقق الثنائي مفعل على حسابك منذ <bdi dir="ltr">{{ $user->mfa_confirmed_at?->format('d/m/Y H:i') }}</bdi>.
             </div>
 
             <form method="POST" action="{{ route('admin.mfa.recovery.regenerate') }}" class="space-y-3 border-t pt-4">

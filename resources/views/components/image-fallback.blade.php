@@ -6,8 +6,8 @@
 
 @php
     $fallback = $kind === 'avatar'
-        ? asset('images/khalo-avatar-placeholder.svg')
-        : asset('images/khalo-product-placeholder.svg');
+        ? asset('images/avatar-placeholder.svg')
+        : asset('images/product-placeholder.svg');
     $candidate = filled($src) ? (string) $src : null;
     $path = $candidate ? (parse_url($candidate, PHP_URL_PATH) ?: $candidate) : null;
     $path = $path ? ltrim($path, '/') : null;

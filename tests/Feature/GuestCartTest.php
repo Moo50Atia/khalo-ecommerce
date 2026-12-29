@@ -202,7 +202,7 @@ class GuestCartTest extends TestCase
             ->assertViewHas('subtotal', 20.0)
             ->assertViewHas('discount', 2.0)
             ->assertViewHas('total', 18.0)
-            ->assertSee('Subtotal')
+            ->assertSee(__('checkout.subtotal'))
             ->assertSee('GUEST10')
             ->assertSee('18.00 ج.م');
 

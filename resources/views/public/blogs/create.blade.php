@@ -2,6 +2,8 @@
 
 @extends('layouts.app')
 
+@section('title', __('admin.titles.blog_create'))
+
 @section('content')
     <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-lg shadow" data-aos="fade-up">
         <h2 class="text-xl font-bold mb-6">إنشاء مقال جديد</h2>
@@ -64,13 +66,13 @@
 {{-- 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block mb-1 font-medium">Meta Title</label>
+                    <label class="block mb-1 font-medium">عنوان Meta</label>
                     <input type="text" name="meta_title" value="{{ old('meta_title') }}" class="w-full border rounded px-3 py-2">
                     @error("meta_title") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <label class="block mb-1 font-medium">Meta Description</label>
+                    <label class="block mb-1 font-medium">وصف Meta</label>
                     <input type="text" name="meta_description" value="{{ old('meta_description') }}" class="w-full border rounded px-3 py-2">
                     @error("meta_description") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
                 </div>

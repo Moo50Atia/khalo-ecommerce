@@ -14,7 +14,7 @@ class ImageFallbackComponentTest extends TestCase
 
         $html = Blade::render('<x-image-fallback src="products/missing.jpg" alt="A product" />');
 
-        $this->assertStringContainsString('/images/khalo-product-placeholder.svg', $html);
+        $this->assertStringContainsString('/images/product-placeholder.svg', $html);
         $this->assertStringNotContainsString('/storage/products/missing.jpg', $html);
     }
 
@@ -27,7 +27,7 @@ class ImageFallbackComponentTest extends TestCase
 
         $this->assertStringContainsString('/storage/products/present.jpg', $html);
         $this->assertStringContainsString('onerror=', $html);
-        $this->assertStringContainsString('/images/khalo-product-placeholder.svg', $html);
+        $this->assertStringContainsString('/images/product-placeholder.svg', $html);
     }
 
     public function test_missing_avatar_path_uses_avatar_specific_fallback(): void
@@ -36,7 +36,7 @@ class ImageFallbackComponentTest extends TestCase
 
         $html = Blade::render('<x-image-fallback src="avatars/missing.jpg" alt="Customer" kind="avatar" />');
 
-        $this->assertStringContainsString('/images/khalo-avatar-placeholder.svg', $html);
+        $this->assertStringContainsString('/images/avatar-placeholder.svg', $html);
         $this->assertStringNotContainsString('/storage/avatars/missing.jpg', $html);
     }
 
@@ -46,7 +46,7 @@ class ImageFallbackComponentTest extends TestCase
 
         foreach (['../private.jpg', 'products/%2e%2e/private.jpg', 'products\\private.jpg'] as $path) {
             $html = Blade::render('<x-image-fallback :src="$path" />', compact('path'));
-            $this->assertStringContainsString('/images/khalo-product-placeholder.svg', $html);
+            $this->assertStringContainsString('/images/product-placeholder.svg', $html);
         }
     }
 }

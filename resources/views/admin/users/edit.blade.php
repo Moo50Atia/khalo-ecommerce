@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.user_edit'))
+
 @section('content')
 
 <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded shadow" data-aos="fade-up">
@@ -38,12 +40,12 @@
 
         <div class="mb-4">
             <label class="block mb-1">البريد الإلكتروني</label>
-            <input type="email" name="email" class="w-full border rounded px-3 py-2" value="{{ $user->email }}">
+            <input type="email" name="email" class="w-full border rounded px-3 py-2" value="{{ $user->email }}" dir="ltr">
         </div>
 
         <div class="mb-4">
             <label class="block mb-1">تاريخ التحقق من البريد</label>
-            <input type="datetime-local" name="email_verified_at" class="w-full border rounded px-3 py-2" value="{{ \Carbon\Carbon::parse($user->email_verified_at)->format('Y-m-d\TH:i') }}">
+            <input type="datetime-local" name="email_verified_at" class="w-full border rounded px-3 py-2" value="{{ \Carbon\Carbon::parse($user->email_verified_at)->format('Y-m-d\TH:i') }}" dir="ltr">
         </div>
 
         <div class="mb-4">
@@ -53,7 +55,7 @@
 
         <div class="mb-4">
             <label class="block mb-1">رقم الهاتف</label>
-            <input type="text" name="phone" class="w-full border rounded px-3 py-2" value="{{ $user->phone }}">
+            <input type="text" name="phone" class="w-full border rounded px-3 py-2" value="{{ $user->phone }}" dir="ltr">
         </div>
 
         <div class="mb-4">

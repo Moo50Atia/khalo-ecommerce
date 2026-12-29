@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.activity_logs'))
+
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <div class="mb-8">

@@ -26,7 +26,7 @@
                     <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                         <div>
                             <p class="font-bold text-slate-950">{{ __('storefront.account.order_number') }} <bdi dir="ltr">#{{ $order->order_number }}</bdi></p>
-                            <p class="mt-1 text-sm text-slate-600"><bdi dir="ltr">{{ $order->created_at?->format('d/m/Y') }}</bdi></p>
+                            <p class="mt-1 text-sm text-slate-600"><bdi dir="ltr">{{ $order->created_at?->format('d/m/Y H:i') }}</bdi></p>
                         </div>
                         <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-900">{{ data_get(__('orders.statuses'), $effectiveStatus, __('storefront.account.unknown_status')) }}</span>
                         <a class="font-bold underline" href="{{ route('user.order-details', $order->id) }}">{{ __('storefront.account.details') }}</a>
