@@ -23,7 +23,7 @@ class OrderLifecycleMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "{$this->headline} — طلب رقم #{$this->order->order_number}",
+            subject: "مسلة — {$this->headline} — طلب رقم #{$this->order->order_number}",
         );
     }
 

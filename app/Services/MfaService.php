@@ -18,7 +18,7 @@ class MfaService
         return $this->base32Encode(random_bytes($bytes));
     }
 
-    public function getProvisioningUri(User $user, string $secret, string $issuer = 'Khalo Commerce'): string
+    public function getProvisioningUri(User $user, string $secret, string $issuer = 'مسلة'): string
     {
         $label = rawurlencode($issuer.':'.$user->email);
         $params = http_build_query([
