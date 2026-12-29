@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#f8fafc">
     <meta name="description" content="@yield('meta_description', __('storefront.meta_description'))">
     <title>@hasSection('title')@yield('title') · {{ __('storefront.brand') }}@else{{ __('storefront.brand') }}@endif</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/masalla-mark.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand-mark.svg') }}">
     <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
     <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
     @yield('style')
