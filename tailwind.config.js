@@ -15,12 +15,12 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['IBM Plex Sans Arabic', ...defaultTheme.fontFamily.sans],
             }, colors: {
-                primary: '#1D4ED8', // الأزرق الأساسي
-                secondary: '#E0F2FE', // أزرق فاتح مريح
-                dark: '#1E293B',
-                light: '#F8FAFC',
+                primary: '#004956',
+                secondary: '#D2F1E6',
+                dark: '#16343A',
+                light: '#F5FAF8',
             },
         },
     },
