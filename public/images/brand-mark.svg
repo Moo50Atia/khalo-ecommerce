@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="مسلة">
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="#174c42"/>
+  <path d="m20 6 5 7-1.4 16h-7.2L15 13z" fill="#f6d69b"/>
+  <path d="m20 6 5 7-1.4 16H20z" fill="#c18a43"/>
+  <path d="M13 30h14v2H13z" fill="#f6d69b"/>
+  <path d="M17.5 17h2m-2.2 4h2" stroke="#a66e31" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

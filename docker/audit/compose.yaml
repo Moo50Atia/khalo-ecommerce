@@ -29,7 +29,7 @@ services:
     volumes:
       - uploads:/srv/khalo/storage/app/public
     environment:
-      APP_NAME: Khalo
+      APP_NAME: مسلة
       APP_ENV: local
       APP_KEY: ${KHALO_KEY:?Missing local key}
       APP_DEBUG: "false"

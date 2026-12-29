@@ -5,7 +5,7 @@
 @section('content')
     <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+            <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }}</p>
             <h1 class="mt-1 text-3xl font-extrabold text-slate-950">{{ __('storefront.blog.title') }}</h1>
             <p class="mt-2 text-slate-600">{{ __('storefront.blog.intro') }}</p>
         </div>

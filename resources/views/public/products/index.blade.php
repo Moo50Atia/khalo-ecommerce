@@ -4,7 +4,7 @@
 
 @section('content')
     <header class="mb-7">
-        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }}</p>
         <h1 class="mt-1 text-3xl font-extrabold text-slate-950">{{ __('storefront.catalog.title') }}</h1>
         <p class="mt-2 max-w-2xl text-slate-600">{{ __('storefront.catalog.intro') }}</p>
     </header>

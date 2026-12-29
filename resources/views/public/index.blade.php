@@ -5,7 +5,7 @@
 @section('content')
     <section class="overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-amber-50 px-5 py-12 shadow-sm sm:px-10 md:py-16">
         <div class="max-w-3xl">
-            <p class="mb-3 text-sm font-bold tracking-wide text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+            <p class="mb-3 text-sm font-bold tracking-wide text-emerald-800">{{ __('storefront.brand') }}</p>
             <h1 class="text-3xl font-extrabold leading-tight text-slate-950 sm:text-5xl">{{ __('storefront.home.title') }}</h1>
             <p class="mt-4 max-w-2xl text-base leading-8 text-slate-700 sm:text-lg">{{ __('storefront.home.intro') }}</p>
             <div class="mt-7 flex flex-wrap gap-3">

@@ -6,7 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f8fafc">
     <meta name="description" content="@yield('meta_description', __('storefront.meta_description'))">
-    <title>@yield('title', __('storefront.brand')) · {{ __('storefront.brand_latin') }}</title>
+    <title>@hasSection('title')@yield('title') · {{ __('storefront.brand') }}@else{{ __('storefront.brand') }}@endif</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand-mark.svg') }}">
     <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
     <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
     @yield('style')
@@ -28,7 +29,7 @@
 
         <footer class="site-footer" dir="rtl">
             <div class="site-footer-inner">
-                <a class="footer-brand" href="{{ route('index') }}">{{ __('storefront.brand') }} <span lang="en">Khalo</span></a>
+                <a class="footer-brand" href="{{ route('index') }}">{{ __('storefront.brand') }}</a>
                 <nav aria-label="{{ __('storefront.nav.information') }}" class="footer-links">
                     <a href="{{ route('about') }}">{{ __('storefront.nav.about') }}</a>
                     <a href="{{ route('contact') }}">{{ __('storefront.nav.contact') }}</a>

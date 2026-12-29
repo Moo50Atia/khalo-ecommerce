@@ -4,7 +4,7 @@
 
 @section('content')
     <section class="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }} <span lang="en">Khalo</span></p>
+        <p class="text-sm font-bold text-emerald-800">{{ __('storefront.brand') }}</p>
         <h1 class="mt-2 text-3xl font-extrabold text-slate-950">{{ __('storefront.contact.title') }}</h1>
 
         <div class="app-alert app-alert-info mt-6" role="status">

@@ -12,7 +12,10 @@
 @endphp
 <nav aria-label="قائمة الإدارة" dir="rtl" class="border-b bg-white px-4 py-3">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3">
-        <a class="font-bold text-indigo-700" href="{{ route('admin.dashboard') }}">إدارة خالو</a>
+        <a class="inline-flex items-center gap-2 font-bold text-indigo-700" href="{{ route('admin.dashboard') }}">
+            <x-application-logo />
+            <span>الإدارة</span>
+        </a>
         <div class="hidden flex-1 flex-wrap items-center gap-3 lg:flex">
             @foreach($adminLinks as $route => $label)
                 <a class="rounded px-2 py-1 hover:bg-gray-100" href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif>{{ $label }}</a>
