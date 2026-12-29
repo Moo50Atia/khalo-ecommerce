@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.blog_create'))
+
 @section('style')
 <style>
     .form-container { @apply bg-white rounded-lg shadow-md p-6; }

@@ -10,5 +10,13 @@
     "Whoops!": "حدث خطأ",
     "Hello!": "مرحباً!",
     "Regards,": "مع التحية،",
-    "All rights reserved.": "جميع الحقوق محفوظة."
+    "All rights reserved.": "جميع الحقوق محفوظة.",
+    "Pagination Navigation": "التنقل بين الصفحات",
+    "Go to page :page": "الانتقال إلى الصفحة ⁨:page⁩",
+    "Go to previous page": "الانتقال إلى الصفحة السابقة",
+    "Go to next page": "الانتقال إلى الصفحة التالية",
+    "Showing": "عرض",
+    "to": "إلى",
+    "of": "من أصل",
+    "results": "نتيجة"
 }

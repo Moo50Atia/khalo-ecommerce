@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.dashboard'))
+
 @section('style')
 <style>
     .stat-card { @apply bg-white rounded-lg shadow-md p-6 border-l-4; }
@@ -84,9 +86,9 @@
                         <p class="stat-number"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($totalRevenue ?? 0) }}</bdi></p>
                         <p class="stat-change positive">+{{ $revenueGrowth ?? 0 }}% هذا الشهر</p>
                     </div>
-                    <div class="text-yellow-500">
+                    <div class="text-yellow-500" aria-hidden="true">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-3m4 3V8m4 7V5m4 10v-5"></path>
                         </svg>
                     </div>
                 </div>
@@ -221,7 +223,7 @@
                     @forelse($recentOrders ?? [] as $order)
                     <div class="recent-item">
                         <div>
-                            <p class="font-medium text-gray-800">#{{ $order->order_number }}</p>
+                            <p class="font-medium text-gray-800"><bdi dir="ltr">#{{ $order->order_number }}</bdi></p>
                             <p class="text-sm text-gray-600">{{ $order->user->name ?? 'عميل غير معروف' }}</p>
                         </div>
                         <div class="text-right">
@@ -300,7 +302,7 @@
                         </svg>
                     </div>
                     <p class="font-medium text-gray-800">آخر تحديث</p>
-                    <p class="text-sm text-gray-600">{{ now()->format('Y-m-d H:i') }}</p>
+                    <p class="text-sm text-gray-600"><bdi dir="ltr">{{ now()->format('d/m/Y H:i') }}</bdi></p>
                 </div>
                 
                 <div class="text-center">

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.blogs'))
+
 @section('style')
 <style>
     .blog-card {
@@ -113,7 +115,7 @@
                         </span>
                     </td>
                     <td class="px-6 py-4 text-sm text-gray-600">{{ number_format($blog->views_count ?? 0) }}</td>
-                    <td class="px-6 py-4 text-sm text-gray-500">{{ $blog->created_at->format('Y-m-d') }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500"><bdi dir="ltr">{{ $blog->created_at->format('d/m/Y') }}</bdi></td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex items-center gap-3">
                             <a href="{{ route('admin.blogs.show', $blog) }}" class="text-blue-600 hover:text-blue-900" title="عرض">

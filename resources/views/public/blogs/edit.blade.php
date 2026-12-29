@@ -79,6 +79,8 @@
 </div> --}}
 @extends('layouts.app')
 
+@section('title', __('admin.titles.blog_edit'))
+
 @section('content')
     <div class="max-w-4xl mx-auto mt-10 p-6 bg-white rounded-lg shadow" data-aos="fade-up">
         <h2 class="text-xl font-bold mb-6">تعديل المقال</h2>
@@ -117,25 +119,25 @@
             @method("PATCH")
 
             <div>
-                <label class="block mb-1 font-medium">title</label>
+                <label class="block mb-1 font-medium">عنوان المقال</label>
                 <input type="text" name="title" value="{{ old('title', $blog->title) }}" class="w-full border rounded px-3 py-2">
                 @error("title") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
             </div>
 
                 <div>
-                <label class="block mb-1 font-medium">short-description</label>
+                <label class="block mb-1 font-medium">الوصف المختصر</label>
                 <input type="text" name="short_description" value="{{ old('short_description', $blog->short_description) }}" class="w-full border rounded px-3 py-2">
                 @error("short_description") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="block mb-1 font-medium">content</label>
+                <label class="block mb-1 font-medium">محتوى المقال</label>
                 <textarea name="content" rows="4" class="w-full border rounded px-3 py-2">{{ old('content', $blog->content) }}</textarea>
                 @error("content") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="block mb-1 font-medium">author_id</label>
+                <label class="block mb-1 font-medium">الكاتب</label>
                 <input type="hidden" name="author_id" value="{{ $blog->author_id }}">
                 <span class="text-gray-600">{{ $blog->author->name ?? 'غير محدد' }}</span>
             </div>
@@ -151,7 +153,7 @@
                 class="w-full border rounded px-3 py-2">
                 
                 @if($blog->featured_image)
-                    <img src="{{ asset('storage/' . $blog->featured_image) }}" alt="current image" class="w-20 h-20 mt-2">
+                    <img src="{{ asset('storage/' . $blog->featured_image) }}" alt="الصورة الحالية" class="w-20 h-20 mt-2">
                 @endif
                 
                 @error("featured_image") <p class="text-red-500 text-sm">{{ $message }}</p> @enderror

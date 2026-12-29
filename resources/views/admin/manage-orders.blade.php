@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.orders'))
+
 @section('style')
 <style>
     .order-card {
@@ -112,10 +114,10 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse($orders as $order)
                 <tr class="hover:bg-gray-50 transition-colors">
-                    <td class="px-6 py-4 font-mono font-bold text-blue-600">#{{ $order->order_number }}</td>
+                    <td class="px-6 py-4 font-mono font-bold text-blue-600"><bdi dir="ltr">#{{ $order->order_number }}</bdi></td>
                     <td class="px-6 py-4">
                         <div class="font-bold text-gray-900">{{ $order->user->name ?? 'عميل غير معروف' }}</div>
-                        <div class="text-xs text-gray-400">{{ $order->user->email ?? '' }}</div>
+                        <div class="text-xs text-gray-400" dir="ltr">{{ $order->user->email ?? '' }}</div>
                     </td>
                     <td class="px-6 py-4 font-bold text-gray-900"><bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($order->grand_total) }}</bdi></td>
                     <td class="px-6 py-4">
@@ -125,7 +127,7 @@
                     <td class="px-6 py-4">
                         <span class="status-badge bg-gray-100 text-gray-800">{{ ['unpaid' => 'غير مدفوع', 'paid' => 'مدفوع', 'failed' => 'فشل الدفع'][$order->payment_status] ?? $order->payment_status }}</span>
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-500">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500"><bdi dir="ltr">{{ $order->created_at->format('d/m/Y H:i') }}</bdi></td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex items-center gap-3">
                             <a href="{{ route('admin.orders.show', $order) }}" class="text-blue-600 hover:text-blue-900" title="عرض">

@@ -1,10 +1,12 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.users'))
+
 @section('content')
 
 
   <div class="container mx-auto">
-    <h2 class="text-3xl font-bold mb-6 text-center text-blue-800" data-aos="fade-down">Users List</h2>
+    <h2 class="text-3xl font-bold mb-6 text-center text-blue-800" data-aos="fade-down">{{ __('admin.titles.users') }}</h2>
 
     <div class="flex justify-end mb-4">
       <a href="{{ route('admin.users.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md shadow-md transition" data-aos="fade-left">+ إضافة حساب</a>
@@ -16,21 +18,21 @@
           <tr>
             <th class="px-4 py-3">الاسم</th>
             <th class="px-4 py-3">البريد الإلكتروني</th>
-            <th class="px-4 py-3">Verified At</th>
+            <th class="px-4 py-3">تاريخ تأكيد البريد الإلكتروني</th>
             <th class="px-4 py-3">الهاتف</th>
             <th class="px-4 py-3">الصورة الشخصية</th>
             <th class="px-4 py-3">الدور</th>
             <th class="px-4 py-3">الحالة</th>
-            <th class="px-4 py-3 text-center">Actions</th>
+            <th class="px-4 py-3 text-center">الإجراءات</th>
           </tr>
         </thead>
         <tbody>
           @foreach ($users as $item)
             <tr class="border-b hover:bg-gray-50 transition">
               <td class="px-4 py-3">{{ $item->name }}</td>
-              <td class="px-4 py-3">{{ $item->email }}</td>
-              <td class="px-4 py-3">{{ $item->email_verified_at ?? '-' }}</td>
-              <td class="px-4 py-3">{{ $item->phone }}</td>
+              <td class="px-4 py-3" dir="ltr">{{ $item->email }}</td>
+              <td class="px-4 py-3"><bdi dir="ltr">{{ $item->email_verified_at?->format('d/m/Y H:i') ?? '-' }}</bdi></td>
+              <td class="px-4 py-3"><bdi dir="ltr">{{ $item->phone }}</bdi></td>
               <td class="px-4 py-3">
                 <div class="w-12 h-12 rounded-full overflow-hidden mx-auto">
                   @php($avatar = $item->images->first())

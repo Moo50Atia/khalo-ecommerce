@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.products'))
+
 @section('style')
 <style>
     .product-card {

@@ -1,4 +1,6 @@
 @extends('layouts.app')
+
+@section('title', __('admin.titles.product_edit'))
 @section('content')
     <h1 class="text-2xl font-semibold">تعديل المنتج</h1>
     <form class="my-6 grid max-w-xl gap-4" method="post" enctype="multipart/form-data" action="{{ route('admin.products.update', $product) }}">

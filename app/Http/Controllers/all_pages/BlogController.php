@@ -59,7 +59,7 @@ class BlogController extends Controller
             ]);
         }
 
-        return redirect()->route('blogs.index')->with('success', 'Created successfully');
+        return redirect()->route('blogs.index')->with('success', __('admin.blog_messages.created'));
     }
 
     public function show(Blog $blog): View
@@ -92,14 +92,14 @@ class BlogController extends Controller
             ]);
         }
 
-        return redirect()->route('blogs.index')->with('success', 'Updated successfully');
+        return redirect()->route('blogs.index')->with('success', __('admin.blog_messages.updated'));
     }
 
     public function destroy(Blog $blog): RedirectResponse
     {
         $blog->delete();
 
-        return redirect()->route('blogs.index')->with('success', 'Deleted successfully');
+        return redirect()->route('blogs.index')->with('success', __('admin.blog_messages.deleted'));
     }
 
     public function rate(Request $request, Blog $blog): RedirectResponse

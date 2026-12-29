@@ -1,4 +1,6 @@
 @extends('layouts.app')
+
+@section('title', __('admin.titles.product_details'))
 @section('content')
     <main class="mx-auto max-w-5xl space-y-6">
         <article class="space-y-5 rounded bg-white p-6 shadow">
@@ -36,7 +38,7 @@
                         <h3 class="font-semibold">تعديل {{ $variant->option_name }}: {{ $variant->option_value }}</h3>
                         <label>اسم الخيار <input class="block w-full rounded border p-2" name="option_name" value="{{ $variant->option_name }}" required></label>
                         <label>القيمة <input class="block w-full rounded border p-2" name="option_value" value="{{ $variant->option_value }}" required></label>
-                        <label>SKU <input class="block w-full rounded border p-2" name="sku" value="{{ $variant->sku }}"></label>
+                        <label>SKU <input class="block w-full rounded border p-2" name="sku" value="{{ $variant->sku }}" dir="ltr"></label>
                         <label>تعديل السعر <input class="block w-full rounded border p-2" type="number" step="0.01" min="{{ max(-99999999.99, -$product->price) }}" max="{{ min(99999999.99, 9999999999.99 - $product->price) }}" name="price_modifier" value="{{ $variant->price_modifier }}"></label>
                         <p class="rounded bg-gray-50 p-2">الرصيد الحالي: {{ $variant->stock }}. استخدم نموذج تعديل المخزون لتغيير الرصيد.</p>
                         <label><input type="checkbox" name="is_available" value="1" @checked($variant->is_available)> متاح للبيع</label>

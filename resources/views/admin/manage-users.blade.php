@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', __('admin.titles.users'))
+
 @section('style')
 <style>
     .stats-card {
@@ -117,7 +119,7 @@
                             <x-image-fallback :src="$avatar?->url" :alt="$user->name" kind="avatar" class="w-10 h-10 rounded-full" />
                             <div>
                                 <div class="font-bold text-gray-900">{{ $user->name }}</div>
-                                <div class="text-xs text-gray-400">{{ $user->email }}</div>
+                                <div class="text-xs text-gray-400" dir="ltr">{{ $user->email }}</div>
                             </div>
                         </div>
                     </td>
@@ -144,7 +146,7 @@
                         <span class="text-xs text-gray-400">غير مؤكد</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-500">{{ $user->created_at->format('Y-m-d') }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500"><bdi dir="ltr">{{ $user->created_at->format('d/m/Y') }}</bdi></td>
                     <td class="px-6 py-4 text-right">
                         <div class="flex items-center gap-3">
                             <a href="{{ route('admin.users.show', $user) }}" class="text-blue-600 hover:text-blue-900" title="عرض">

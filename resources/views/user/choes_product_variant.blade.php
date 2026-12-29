@@ -12,7 +12,7 @@
                 @foreach($product->variants as $variant)
                     <option value="{{ $variant->id }}" @disabled(!$variant->is_available || $variant->stock < 1)>
                         {{ $variant->option_name }} · {{ $variant->option_value }}
-                        ({{ number_format($variant->price_modifier + $product->price, 2) }} ج.م)
+                        (<bdi dir="ltr">{{ \App\Support\MoneyFormatter::egp($variant->price_modifier + $product->price) }}</bdi>)
                         @if(!$variant->is_available || $variant->stock < 1) — غير متاح @endif
                     </option>
                 @endforeach
