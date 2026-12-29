@@ -81,7 +81,7 @@ class ProductTest extends TestCase
         $this->actingAsVerifiedStaff($this->admin)
             ->get(route('admin.products.index'))
             ->assertOk()
-            ->assertSee('images/khalo-product-placeholder.svg')
+            ->assertSee('images/product-placeholder.svg')
             ->assertDontSee('storage/products/missing-file.png');
     }
 

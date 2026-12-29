@@ -29,17 +29,18 @@ class ProductVariantAdminTest extends TestCase
             'category_id' => $category->id,
             'variant_option_name' => 'Size',
             'variant_option_value' => 'Medium',
-            'variant_sku' => 'KHALO-MEDIUM-001',
             'variant_stock' => 6,
             'is_active' => '1',
         ])->assertRedirect(route('admin.products.index'));
 
         $product = Product::query()->where('name', 'Variant Ready Product')->firstOrFail();
+        $variant = $product->variants()->firstOrFail();
+        $this->assertMatchesRegularExpression('/^SKU-'.$product->id.'-[A-Z0-9]{6}$/', $variant->sku);
         $this->assertDatabaseHas('product_variants', [
             'product_id' => $product->id,
             'option_name' => 'Size',
             'option_value' => 'Medium',
-            'sku' => 'KHALO-MEDIUM-001',
+            'sku' => $variant->sku,
             'stock' => 6,
             'is_available' => true,
         ]);
@@ -72,7 +73,7 @@ class ProductVariantAdminTest extends TestCase
             'price_modifier' => 10, 'stock' => 3, 'reason' => 'Opening batch', 'is_available' => '1',
         ])->assertRedirect(route('admin.products.show', $product));
         $created = $product->variants()->where('option_value', 'Large')->firstOrFail();
-        $this->assertNotEmpty($created->sku);
+        $this->assertMatchesRegularExpression('/^SKU-'.$product->id.'-[A-F0-9]{8}$/', $created->sku);
 
         $this->put(route('admin.products.variants.update', [$product, $created]), [
             'option_name' => 'Size', 'option_value' => 'XL', 'sku' => '',

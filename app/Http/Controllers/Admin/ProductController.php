@@ -85,7 +85,7 @@ class ProductController extends Controller
             $variant = $product->variants()->create([
                 'option_name' => $data['variant_option_name'] ?? 'Version',
                 'option_value' => $data['variant_option_value'] ?? 'Standard',
-                'sku' => ($data['variant_sku'] ?? null) ?: 'KHALO-'.$product->id.'-'.Str::upper(Str::random(6)),
+                'sku' => ($data['variant_sku'] ?? null) ?: 'SKU-'.$product->id.'-'.Str::upper(Str::random(6)),
                 'stock' => (int) ($data['variant_stock'] ?? 0),
                 'price_modifier' => 0,
                 'is_available' => true,
