@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f8fafc">
-    <title>@yield('title', __('storefront.brand')) · {{ __('storefront.brand_latin') }}</title>
+    <title>@hasSection('title')@yield('title') · {{ __('storefront.brand') }}@else{{ __('storefront.brand') }}@endif</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/masalla-mark.svg') }}">
     <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
     <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
 </head>
-<body class="auth-body">
+<body class="auth-body storefront">
     <div class="auth-shell">
         <header class="auth-header">
             <a href="{{ route('index') }}" class="brand-link" aria-label="{{ __('storefront.brand') }} — {{ __('storefront.nav.home') }}">
@@ -19,7 +20,7 @@
         </header>
         <main id="main-content" class="auth-main" tabindex="-1">
             <div class="auth-intro">
-                <span class="auth-eyebrow">{{ __('storefront.brand_latin') }}</span>
+                <span class="auth-eyebrow">{{ __('storefront.brand') }}</span>
                 <p>{{ __('storefront.auth.welcome') }}</p>
             </div>
             <x-flash-messages />
@@ -30,7 +31,7 @@
         <footer class="auth-footer">
             <a href="{{ route('faq') }}">{{ __('storefront.nav.faq') }}</a>
             <a href="{{ route('contact') }}">{{ __('storefront.nav.contact') }}</a>
-            <span>{{ __('storefront.brand') }} · <span lang="en">Khalo</span></span>
+            <span>{{ __('storefront.brand') }}</span>
         </footer>
     </div>
     @yield('script')
