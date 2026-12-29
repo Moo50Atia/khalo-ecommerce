@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ vite_asset('resources/css/app.css') }}">
     <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
 </head>
-<body class="auth-body storefront">
+<body class="auth-body">
     <div class="auth-shell">
         <header class="auth-header">
             <a href="{{ route('index') }}" class="brand-link" aria-label="{{ __('storefront.brand') }} — {{ __('storefront.nav.home') }}">

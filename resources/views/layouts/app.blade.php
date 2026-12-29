@@ -12,7 +12,7 @@
     <script type="module" src="{{ vite_asset('resources/js/app.js') }}"></script>
     @yield('style')
 </head>
-<body class="app-body @unless(auth()->check() && in_array(auth()->user()->role, ['admin', 'superadmin'], true)) storefront @endunless">
+<body class="app-body">
     <div class="app-shell">
         @if(auth()->check() && in_array(auth()->user()->role, ['admin', 'superadmin'], true))
             @include('layouts.admin-navigation')
