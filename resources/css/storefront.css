@@ -28,7 +28,7 @@
     font-display: swap;
 }
 
-.storefront {
+:is(.app-body:has(.site-header), .auth-body) {
     --ink: #16343a;
     --muted: #50676b;
     --brand-900: #003b46;
@@ -43,15 +43,15 @@
     font-family: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
     line-height: 1.75;
 }
-.storefront :focus-visible {
+:is(.app-body:has(.site-header), .auth-body) :focus-visible {
     outline: 3px solid #217d84;
     outline-offset: 3px;
 }
-.storefront .app-main {
+:is(.app-body:has(.site-header), .auth-body) .app-main {
     width: min(100% - 3rem, 76rem);
     padding-block: clamp(1.5rem, 3vw, 3rem);
 }
-.storefront .site-header {
+:is(.app-body:has(.site-header), .auth-body) .site-header {
     position: sticky;
     inset-block-start: 0;
     z-index: 40;
@@ -59,19 +59,19 @@
     background: #fff;
     box-shadow: none;
 }
-.storefront .site-nav-inner {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-inner {
     width: min(100% - 3rem, 80rem);
     min-height: 4.75rem;
     gap: clamp(1rem, 2vw, 2rem);
 }
-.storefront .brand-link,
-.storefront .footer-brand {
+:is(.app-body:has(.site-header), .auth-body) .brand-link,
+:is(.app-body:has(.site-header), .auth-body) .footer-brand {
     color: var(--brand-800);
 }
-.storefront .site-nav-links {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-links {
     gap: 0.15rem;
 }
-.storefront .site-nav-link {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-link {
     position: relative;
     min-height: 4.75rem;
     border-radius: 0;
@@ -81,12 +81,12 @@
     font-weight: 600;
     white-space: nowrap;
 }
-.storefront .site-nav-link:hover,
-.storefront .site-nav-link[aria-current="page"] {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-link:hover,
+:is(.app-body:has(.site-header), .auth-body) .site-nav-link[aria-current="page"] {
     color: var(--brand-800);
     background: transparent;
 }
-.storefront .site-nav-link[aria-current="page"]::after {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-link[aria-current="page"]::after {
     position: absolute;
     inset-inline: 0.7rem;
     inset-block-end: 0;
@@ -95,19 +95,19 @@
     background: var(--brand-700);
     content: "";
 }
-.storefront .site-nav-actions .button-quiet {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-actions .button-quiet {
     border-color: transparent;
     background: transparent;
 }
-.storefront .site-nav-actions .button-quiet:hover {
+:is(.app-body:has(.site-header), .auth-body) .site-nav-actions .button-quiet:hover {
     background: var(--brand-100);
 }
-.storefront .site-menu-panel {
+:is(.app-body:has(.site-header), .auth-body) .site-menu-panel {
     border-color: var(--line);
     border-radius: 1rem;
     box-shadow: 0 8px 24px rgb(0 73 86 / 10%);
 }
-.storefront .button {
+:is(.app-body:has(.site-header), .auth-body) .button {
     min-height: 2.8rem;
     border-radius: 0.65rem;
     padding: 0.65rem 1.1rem;
@@ -115,48 +115,48 @@
     line-height: 1.35;
     transform: none;
 }
-.storefront .button-primary {
+:is(.app-body:has(.site-header), .auth-body) .button-primary {
     border-color: var(--brand-800);
     background: var(--brand-800);
     color: white;
 }
-.storefront .button-primary:hover {
+:is(.app-body:has(.site-header), .auth-body) .button-primary:hover {
     border-color: var(--brand-900);
     background: var(--brand-900);
     color: white;
 }
-.storefront .button-quiet {
+:is(.app-body:has(.site-header), .auth-body) .button-quiet {
     border-color: #bfd4ce;
     background: white;
     color: var(--brand-800);
 }
-.storefront .button-quiet:hover {
+:is(.app-body:has(.site-header), .auth-body) .button-quiet:hover {
     border-color: var(--brand-700);
     background: #edf8f3;
     color: var(--brand-900);
 }
-.storefront .button:disabled {
+:is(.app-body:has(.site-header), .auth-body) .button:disabled {
     cursor: not-allowed;
     opacity: 0.6;
 }
-.storefront .nav-count {
+:is(.app-body:has(.site-header), .auth-body) .nav-count {
     background: var(--brand-800);
 }
-.storefront .site-footer {
+:is(.app-body:has(.site-header), .auth-body) .site-footer {
     margin-block-start: 2rem;
     border-color: var(--line);
     background: #e7f5ef;
 }
-.storefront .site-footer-inner {
+:is(.app-body:has(.site-header), .auth-body) .site-footer-inner {
     padding-block: 1.7rem;
 }
-.storefront .footer-links a,
-.storefront .auth-footer a {
+:is(.app-body:has(.site-header), .auth-body) .footer-links a,
+:is(.app-body:has(.site-header), .auth-body) .auth-footer a {
     color: var(--brand-800);
 }
 
 /* The home hero keeps its existing content and adds the illustration beside it. */
-.storefront .app-main section:has(> .store-hero-art) {
+:is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
     align-items: center;
@@ -168,18 +168,18 @@
     padding: clamp(1.25rem, 3vw, 3rem);
     box-shadow: none;
 }
-.storefront .app-main section:has(> .store-hero-art) > div:first-child {
+:is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) > div:first-child {
     min-width: 0;
     padding-block: 0.5rem;
 }
-.storefront section:has(> .store-hero-art) > div:first-child > p:first-child {
+:is(.app-body:has(.site-header), .auth-body) section:has(> .store-hero-art) > div:first-child > p:first-child {
     margin-block-end: 0.55rem;
     color: var(--brand-700);
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0;
 }
-.storefront .app-main section:has(> .store-hero-art) h1 {
+:is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) h1 {
     max-width: 12em;
     color: var(--brand-800);
     font-size: clamp(2.1rem, 3.65vw, 3.55rem);
@@ -187,97 +187,96 @@
     line-height: 1.27;
     letter-spacing: -0.035em;
 }
-.storefront .app-main section:has(> .store-hero-art) h1 + p {
+:is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) h1 + p {
     max-width: 33rem;
     margin-block-start: 1rem;
     color: #315b5e;
     font-size: clamp(1rem, 1.4vw, 1.15rem);
     line-height: 1.85;
 }
-.storefront section:has(> .store-hero-art) > div:first-child > div {
+:is(.app-body:has(.site-header), .auth-body) section:has(> .store-hero-art) > div:first-child > div {
     gap: 0.7rem;
     margin-block-start: 1.5rem;
 }
-.storefront .store-hero-art {
+:is(.app-body:has(.site-header), .auth-body) .store-hero-art {
     min-width: 0;
     overflow: hidden;
     border-radius: clamp(1rem, 2vw, 1.75rem);
     background: #b9e7d7;
 }
-.storefront .store-hero-art img {
+:is(.app-body:has(.site-header), .auth-body) .store-hero-art img {
     display: block;
     width: 100%;
     height: auto;
 }
 
-.storefront .app-main h1,
-.storefront .auth-card h1,
-.storefront .auth-card h2 {
+:is(.app-body:has(.site-header), .auth-body) .app-main h1,
+:is(.app-body:has(.site-header), .auth-body) .auth-card h1,
+:is(.app-body:has(.site-header), .auth-body) .auth-card h2 {
     color: var(--brand-800);
     font-weight: 700;
 }
-.storefront .app-main h2,
-.storefront .app-main h3 {
+:is(.app-body:has(.site-header), .auth-body) .app-main h2,
+:is(.app-body:has(.site-header), .auth-body) .app-main h3 {
     color: var(--ink);
 }
-.storefront .app-main :is(article, section, aside, form).rounded-2xl,
-.storefront .app-main :is(article, section, aside, form).rounded-3xl,
-.storefront .app-main :is(article, section, aside, form).rounded-xl {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(article, section, aside, form).rounded-2xl,
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(article, section, aside, form).rounded-3xl,
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(article, section, aside, form).rounded-xl {
     border-color: var(--line);
     border-radius: 1.15rem;
 }
-.storefront .app-main .shadow-sm,
-.storefront .app-main .shadow-md,
-.storefront .auth-card {
+:is(.app-body:has(.site-header), .auth-body) .app-main .shadow-sm,
+:is(.app-body:has(.site-header), .auth-body) .app-main .shadow-md,
+:is(.app-body:has(.site-header), .auth-body) .auth-card {
     box-shadow: none;
 }
-.storefront .app-main article:hover {
+:is(.app-body:has(.site-header), .auth-body) .app-main article:hover {
     transform: none;
     box-shadow: none;
 }
-.storefront .app-main :is(header, section).bg-gradient-to-bl,
-.storefront .app-main :is(header, section).bg-gradient-to-br {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(header, section).bg-gradient-to-bl,
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(header, section).bg-gradient-to-br {
     background: var(--brand-100);
 }
-.storefront .app-main article > a > img,
-.storefront .app-main article > img {
+:is(.app-body:has(.site-header), .auth-body) .app-main article > a > img,
+:is(.app-body:has(.site-header), .auth-body) .app-main article > img {
     background-color: #e9f4ef;
 }
-.storefront .app-main :is(.text-emerald-800, .text-emerald-900, .text-emerald-950) {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(.text-emerald-800, .text-emerald-900, .text-emerald-950) {
     color: var(--brand-800);
 }
-.storefront .app-main :is(.text-slate-500, .text-slate-600, .text-gray-600) {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(.text-slate-500, .text-slate-600, .text-gray-600) {
     color: var(--muted);
 }
-.storefront .app-main :is(.bg-emerald-50, .bg-emerald-100) {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(.bg-emerald-50, .bg-emerald-100) {
     background-color: #e2f4eb;
 }
-.storefront .app-main :is(.border-emerald-100, .border-emerald-200) {
+:is(.app-body:has(.site-header), .auth-body) .app-main :is(.border-emerald-100, .border-emerald-200) {
     border-color: #c3e5d8;
 }
-.storefront .form-control,
-.storefront .auth-card .form-control {
+:is(.app-body:has(.site-header), .auth-body) .form-control,
+:is(.app-body:has(.site-header), .auth-body) .auth-card .form-control {
     min-height: 2.9rem;
     border-color: #c4d7d1;
     border-radius: 0.65rem;
     box-shadow: none;
     color: var(--ink);
 }
-.storefront .form-control:focus {
+:is(.app-body:has(.site-header), .auth-body) .form-control:focus {
     border-color: var(--brand-700);
 }
-.storefront .field-label {
+:is(.app-body:has(.site-header), .auth-body) .field-label {
     color: var(--ink);
     font-weight: 600;
 }
-.storefront .auth-body,
-.storefront.auth-body {
+.auth-body {
     background: var(--page);
 }
-.storefront .auth-shell {
+:is(.app-body:has(.site-header), .auth-body) .auth-shell {
     width: min(100% - 3rem, 76rem);
 }
-.storefront .auth-header {
+:is(.app-body:has(.site-header), .auth-body) .auth-header {
     position: sticky;
     inset-block-start: 0;
     z-index: 20;
@@ -285,76 +284,76 @@
     border-bottom: 1px solid var(--line);
     background: var(--page);
 }
-.storefront .auth-return {
+:is(.app-body:has(.site-header), .auth-body) .auth-return {
     color: var(--brand-800);
 }
-.storefront .auth-main {
+:is(.app-body:has(.site-header), .auth-body) .auth-main {
     width: min(100%, 32rem);
     padding-block: 2rem 3rem;
     gap: 1.1rem;
 }
-.storefront .auth-intro {
+:is(.app-body:has(.site-header), .auth-body) .auth-intro {
     border-inline-start: 3px solid var(--brand-700);
     padding-inline-start: 0.8rem;
 }
-.storefront .auth-eyebrow {
+:is(.app-body:has(.site-header), .auth-body) .auth-eyebrow {
     color: var(--brand-800);
     letter-spacing: 0;
     text-transform: none;
 }
-.storefront .auth-card {
+:is(.app-body:has(.site-header), .auth-body) .auth-card {
     border: 1px solid var(--line);
     border-radius: 1.25rem;
     background: white;
     padding: clamp(1.25rem, 3vw, 2rem);
 }
-.storefront .auth-card > div:first-child {
+:is(.app-body:has(.site-header), .auth-body) .auth-card > div:first-child {
     margin-block-end: 1rem;
 }
-.storefront .auth-card h1 {
+:is(.app-body:has(.site-header), .auth-body) .auth-card h1 {
     font-size: clamp(1.6rem, 3vw, 2.1rem);
 }
-.storefront .auth-footer {
+:is(.app-body:has(.site-header), .auth-body) .auth-footer {
     border-top: 1px solid var(--line);
 }
 
 @media (max-width: 1100px) {
-    .storefront .site-nav-desktop {
+    :is(.app-body:has(.site-header), .auth-body) .site-nav-desktop {
         display: none;
     }
-    .storefront .site-menu-mobile {
+    :is(.app-body:has(.site-header), .auth-body) .site-menu-mobile {
         display: block;
     }
 }
 @media (max-width: 760px) {
-    .storefront .app-main section:has(> .store-hero-art) {
+    :is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) {
         grid-template-columns: 1fr;
         gap: 1.15rem;
     }
-    .storefront .store-hero-art {
+    :is(.app-body:has(.site-header), .auth-body) .store-hero-art {
         max-width: 36rem;
         width: 100%;
         margin-inline: auto;
     }
-    .storefront .app-main section:has(> .store-hero-art) h1 {
+    :is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) h1 {
         max-width: 18em;
         font-size: clamp(2rem, 7vw, 3rem);
     }
 }
 @media (max-width: 480px) {
-    .storefront .app-main,
-    .storefront .site-nav-inner,
-    .storefront .auth-shell {
+    :is(.app-body:has(.site-header), .auth-body) .app-main,
+    :is(.app-body:has(.site-header), .auth-body) .site-nav-inner,
+    :is(.app-body:has(.site-header), .auth-body) .auth-shell {
         width: calc(100% - 1.25rem);
     }
-    .storefront .site-nav-inner,
-    .storefront .auth-header {
+    :is(.app-body:has(.site-header), .auth-body) .site-nav-inner,
+    :is(.app-body:has(.site-header), .auth-body) .auth-header {
         min-height: 4.15rem;
     }
-    .storefront .app-main section:has(> .store-hero-art) {
+    :is(.app-body:has(.site-header), .auth-body) .app-main section:has(> .store-hero-art) {
         padding: 1.1rem;
     }
-    .storefront section:has(> .store-hero-art) > div:first-child > div .button {
+    :is(.app-body:has(.site-header), .auth-body) section:has(> .store-hero-art) > div:first-child > div .button {
         flex: 1 1 auto;
     }
 }
